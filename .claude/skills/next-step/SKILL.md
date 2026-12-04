@@ -90,7 +90,8 @@ Kind of session, from the arguments or the plan:
   step's record, so start it "Step NN: …" and say what was built and how it was tested, with the
   details of any one-off check. Then run `scripts/check-docs.py`, and a separate agent
   fact-checks every changed doc against the code; fix what it finds.
-- Update `state.md` (a current snapshot: rewrite, don't append). If this step changed how we work
+- Update `state.md` (a current snapshot: rewrite, don't append; follow the rules at its top:
+  "Now" is the current batch only, nothing repeated from other docs, rules never cut). If this step changed how we work
   in a way that isn't specific to this project, add a line under "Workflow changes to upstream".
   Tell the owner in one line that `state.md` was updated.
 - Merge into `main`, then test `main`. If `git status --short` shows uncommitted changes, stop and
@@ -107,7 +108,7 @@ Kind of session, from the arguments or the plan:
   checkout isn't on `main` or has uncommitted changes, stop and tell the owner.
 - Tell the owner what changed and what to try, with the one command that runs it.
 - If this step ends a batch: run the batch-end checks in `docs/howto.md` (code-only read of the
-  docs, fresh-eyes code review, and any project-specific ones listed there), deal with what they
+  docs, fresh-eyes code review, trimming `state.md`, and any project-specific ones listed there), deal with what they
   find, note each under "Batch-end checks" in `docs/plan.md`; then suggest tagging `main`
   (`v1.1`, …) and picking the next batch with the owner.
 - Don't start the next step unasked.

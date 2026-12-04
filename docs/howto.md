@@ -97,6 +97,14 @@ history, which catches faults that many step reviews pass.
    - not taken: add it to "Not taken" in `docs/ideas.md` with the reason, so it isn't raised
      again. Points already on that list are dropped without a note.
 
+### Trimming `state.md`
+
+One fresh agent reads `state.md` against `docs/plan.md`, the feature pages and the code, and
+*lists* (doesn't edit): lines about finished batches, lines that repeat another doc, and lines
+that are no longer true. Check each one against the rules at the top of `state.md`: a line that
+holds something written nowhere else gets a home before it's deleted; rule sections are never cut
+to save space. Then rewrite and note the result (lines before and after) under "Batch-end checks".
+
 ### Project-specific checks
 
 <!-- step 0 or later: e.g. a validation or sanitizer run of the whole suite, a dependency audit. -->

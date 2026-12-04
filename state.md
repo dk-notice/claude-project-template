@@ -4,7 +4,18 @@ Updated: <date> (<what just finished>)
 
 A current snapshot, rewritten at the end of every step, never appended to. How a feature behaves
 belongs on its page in `docs/features/`; working rules are in `CLAUDE.md` and `docs/plan.md`.
-Don't repeat those here.
+Don't repeat those here: point to them.
+
+Keeping it short without losing anything:
+- **"Now" covers the current batch only.** Finished batches are in `docs/plan.md`'s table; a
+  finished step's detail is on its feature page and in its merge commit.
+- **Nothing here repeats another doc.** A line that would is a pointer instead.
+- **Rules are never cut to save space.** A rule leaves this file only to a place every session
+  reads, or when a test enforces it (then name the test).
+- **Before deleting a line, give it a home** if it holds anything not written elsewhere (a feature
+  page, `docs/plan.md`, `docs/ideas.md`, `docs/tweaks.md`).
+- At each batch end, a fresh agent lists stale or repeated lines (`docs/howto.md`, "Batch-end
+  checks").
 
 ## Now
 
