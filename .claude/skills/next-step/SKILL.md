@@ -6,7 +6,7 @@ description: Start the next step of this project the way the owner works - read 
 # Next step
 
 The owner starts each session with this command. Arguments, if any, name the step or say what to
-work on ("15", "housekeeping", "fix: the export hangs when…"). Without arguments, take the next
+work on ("15", "fix: the export hangs when…"). Without arguments, take the next
 unfinished step of the current batch in `docs/plan.md`.
 
 If `TEMPLATE.md` still exists, the project hasn't been set up: run `/start-project` instead.
@@ -32,8 +32,8 @@ Only when the step is of that kind:
 
 Once you know which step it is, rename the session to the step number and its short name, e.g.
 "Step 17a: Export dialog" (a session-title tool, if one is available; load it with ToolSearch if
-it's deferred). For other kinds of session use the kind and a few words: "Housekeeping: small
-tweaks", "Bug: export hangs", "Cleanup: model".
+it's deferred). For other kinds of session use the kind and a few words: "Bug: export hangs",
+"Cleanup: model".
 
 ## 2. Propose, then stop
 
@@ -54,10 +54,11 @@ tweaks", "Bug: export hangs", "Cleanup: model".
 
 Kind of session, from the arguments or the plan:
 - **Feature step:** the full process below.
-- **Housekeeping:** the list in `docs/tweaks.md`: list them with what each will do, do them
-  together, one review, remove them from the list when done.
-- **Bug:** from `docs/bugs.md` or the owner's report: reproduce it first (a failing test if at all
-  possible), then fix; the test stays. Delete its entry from `docs/bugs.md` in the fixing commit.
+- **Housekeeping** (tweaks, small fixes): stop and suggest `/light-step` instead; it has its own,
+  shorter process.
+- **Bug** too big for `/light-step`: from `docs/bugs.md` or the owner's report. Reproduce it first
+  (a failing test if at all possible), then fix; the test stays. Delete its entry from
+  `docs/bugs.md` in the fixing commit.
 - **Cleanup:** `/simplify` on one area at a time, no behaviour change; tests and any stored
   reference outputs must stay identical (`docs/howto.md`, "Checking a cleanup").
 

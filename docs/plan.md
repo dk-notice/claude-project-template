@@ -28,9 +28,8 @@ How it works (keep this; adjust with the owner):
   and written here before they're built. Finish a batch, the owner uses the result for a while,
   then re-read the next batch's outline with them and adjust it. Step numbers carry on from
   Part 1.
-- **Kinds of session:** feature steps, housekeeping (the tweaks in `docs/tweaks.md`, together),
-  one session per bug, and a cleanup every few steps. How each runs: `/next-step`, "Kind of
-  session".
+- **Kinds of session:** feature steps, bugs and a cleanup every few steps run through
+  `/next-step` ("Kind of session"); tweaks and small bugs run through `/light-step`.
 - **Versions:** tag `main` at the end of each batch (`v1.1`, `v1.2`, …).
 - **End of a batch:** before tagging, the batch-end checks in `docs/howto.md`. What each found is
   noted under "Batch-end checks" above.

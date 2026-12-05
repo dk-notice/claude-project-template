@@ -8,7 +8,9 @@ organised enough that a fresh session can pick it up cleanly.
 
 Read `state.md` at the start of every session. Start a step with `/next-step`
 (`.claude/skills/next-step/`): it holds the whole process, from reading to merging. The rules below
-hold in every session, with or without it. A new project starts with `/start-project`.
+hold in every session, with or without it. Small work (tweaks, small bugs) starts with
+`/light-step` instead: Claude reads, offers a menu, and the owner picks. A new project starts with
+`/start-project`.
 
 ## How we work
 
