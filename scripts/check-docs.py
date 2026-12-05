@@ -9,6 +9,8 @@ GENERATED = ("build/",)
 PATH_PREFIXES = ()
 # File extensions to check besides the usual ones.
 EXTRA_EXTENSIONS = set()
+# Names the docs mention that aren't repository files (inside a user's document, on another machine).
+IGNORE = set()
 
 # template:start main
 """Mechanical checks on the docs: things a script can settle exactly, so readers needn't.
@@ -22,8 +24,8 @@ EXTRA_EXTENSIONS = set()
    repository. Generated paths (GENERATED, e.g. `build/`) are skipped. Checked in the current
    docs only: the README, docs/*.md and docs/features/, except NOT_CURRENT (the plan and the ideas
    list name files not written yet). Placeholders (`X.swift`, `<name>`) are skipped. A bare file
-   name passes if any tracked file has that name; a path passes if it exists with one of
-   PATH_PREFIXES in front.
+   name passes if any tracked file has that name; a path passes if it exists beside the doc or
+   with one of PATH_PREFIXES in front. Names in IGNORE and bare extensions (`.json`) are skipped.
 3. docs/ideas.md holds only ideas not yet built: no "**Planned: step N**" naming a step in the
    finished-steps table of docs/plan.md, and no "**Done" or "**Built" marker.
 4. The text shared with the template wasn't edited by hand (`scripts/template.py check`).
@@ -43,6 +45,7 @@ root = Path(__file__).resolve().parent.parent
 NOT_CURRENT = globals().get("NOT_CURRENT", {"plan.md", "ideas.md", "references.md", "_template.md"})
 GENERATED = tuple(globals().get("GENERATED", ("build/",)))
 PATH_PREFIXES = tuple(globals().get("PATH_PREFIXES", ()))
+IGNORE = set(globals().get("IGNORE", set()))
 EXTENSIONS = {"md", "py", "sh", "js", "ts", "tsx", "jsx", "json", "toml", "yaml", "yml", "swift",
               "metal", "h", "c", "cc", "cpp", "rs", "go", "rb", "java", "kt", "html", "css",
               "sql"} | set(globals().get("EXTRA_EXTENSIONS", set()))
@@ -69,8 +72,9 @@ def report(path, line_no, message):
 
 
 def anchor(heading):
-    """GitHub's anchor for a heading: lower case, punctuation dropped, spaces to hyphens."""
-    text = re.sub(r"[`*_]", "", heading.strip().lower())
+    """GitHub's anchor for a heading: a link keeps only its text; lower case; punctuation other
+    than hyphens and underscores dropped; spaces to hyphens."""
+    text = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", heading).strip().lower()
     text = re.sub(r"[^\w\- ]", "", text)
     return text.replace(" ", "-")
 
@@ -103,7 +107,7 @@ def lines_outside_code(path):
 for md in markdown:
     for no, line in lines_outside_code(md):
         for target in re.findall(r"\]\(([^)\s]+)\)", line):
-            if re.match(r"[a-z]+:", target) or target.startswith("/"):
+            if re.match(r"<?[a-z]+:", target) or target.startswith("/"):   # also <https:…>
                 continue
             file_part, _, section = target.partition("#")
             dest = (md.parent / file_part).resolve() if file_part else md
@@ -119,17 +123,28 @@ for md in current:
             name = name.rstrip("/")
             if name.startswith(GENERATED) or name.startswith(("/", "-", "$", "~", "http")):
                 continue
-            ext = name.rsplit(".", 1)[-1] if "." in Path(name).name else ""
-            # A slash path without a known extension (an owner/repo name, a folder) is checked
-            # only when it starts in one of the repository's own top-level folders.
-            if (ext not in EXTENSIONS and name.split("/")[0] not in top_level
-                    and not any((p + name).split("/")[0] in top_level for p in PATH_PREFIXES)):
+            if name in IGNORE or (name.startswith(".") and "/" not in name
+                                  and name not in existing):   # an extension: `.json`
                 continue
-            if re.search(r"[<>*{}()]|\bX\.", name) or Path(name).stem in {"X", "x", "name"}:
+            base = Path(name).name
+            ext = base.rsplit(".", 1)[-1] if "." in base.lstrip(".") else ""
+            # A slash path without a known extension (an owner/repo name, a folder) is checked
+            # only when it starts in one of the repository's own folders.
+            first = name.split("/")[0]
+            in_repo = "/" in name and (first in top_level
+                                       or any(p + first in dirs for p in PATH_PREFIXES))
+            if ext not in EXTENSIONS and not in_repo:
+                continue
+            # Placeholders: `X.swift`, `XSheets.swift`, `<name>`, `NN-notes.md`, `name.exr.json`.
+            if (re.search(r"[<>*{}()…]|(^|/|\+)(X[A-Z.]|NN-)", name)
+                    or base.split(".")[0] in {"X", "x", "name"}):
                 continue
             if name in existing or name in dirs or ("/" not in name and name in names):
                 continue
             if any(p + name in existing or p + name in dirs for p in PATH_PREFIXES):
+                continue
+            beside = (md.parent / name).resolve()   # relative to the doc itself
+            if beside.exists() and root in beside.parents:
                 continue
             report(md, no, f"names a file that doesn't exist: {name}")
 
@@ -145,12 +160,15 @@ if plan.exists() and ideas.exists():
             in_table = False
         elif in_table and line.startswith("|"):
             cell = line.split("|")[1].strip()
-            finished |= set(re.findall(r"\d+[a-z]?", cell))
+            # "15", "27a", "27a–c" (27a, 27b and 27c), "34c-2", "31a, 31b".
+            for num, a, b in re.findall(r"(\d+)([a-z])[–-]([a-z])", cell):
+                finished |= {num + chr(c) for c in range(ord(a), ord(b) + 1)}
+            finished |= set(re.findall(r"\d+[a-z]?(?:-\d+)?", cell))
     for no, line in lines_outside_code(ideas):
-        for step in re.findall(r"\*\*Planned: step (\d+[a-z]?)", line):
+        for step in re.findall(r"\*\*Planned: step (\d+[a-z]?(?:-\d+)?)", line):
             if step in finished:
                 report(ideas, no, f"idea planned for finished step {step}: delete it")
-        if re.search(r"\*\*(Done|Built)", line):
+        if re.search(r"\*\*(Done|Built)\b", line):
             report(ideas, no, "built idea left in ideas.md: delete it")
 
 # 4. Shared template text not edited by hand.
@@ -167,5 +185,7 @@ if template_script.exists() and (root / ".template-lock.json").exists():
 # template:start report
 for p in problems:
     print(p)
+print(f"{len(problems)} problem(s) in {len(markdown)} Markdown files." if problems
+      else f"Docs check passed: {len(markdown)} Markdown files.")
 sys.exit(1 if problems else 0)
 # template:end report

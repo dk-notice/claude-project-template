@@ -17,8 +17,8 @@
     "docs/howto.md#writing-a-test": "b77c7d4dad497329",
     "docs/ideas.md#intro": "759d5ccd096d7cf7",
     "docs/tweaks.md#intro": "df07e71b63473cdb",
-    "scripts/check-docs.py#main": "19ab52c522ffdf26",
-    "scripts/check-docs.py#report": "a43661ed36688777",
+    "scripts/check-docs.py#main": "1e6c85ca44c434c9",
+    "scripts/check-docs.py#report": "21a7dd5f8d944c34",
     "state.md#state-rules": "7db72745764d8aac"
   }
 }
