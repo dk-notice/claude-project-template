@@ -47,6 +47,11 @@ hold in every session, with or without it. Small work (tweaks, small bugs) start
   the app or in a report.
 - **Two tries, then stop.** If two different fixes for the same failing test or check haven't
   worked, stop and tell the owner what fails and what was tried.
+- **Buttons for choices.** When the owner has to approve, choose, or pick what comes next, ask
+  with the question tool (clickable options) if the session has one: two to four options, the
+  recommended one first and marked "(Recommended)", each a short label with a one-line effect.
+  Ask in plain text only when there's no such tool or the answer is open-ended (a name, a
+  description). Don't hand the owner a prompt to copy unless it's meant for a different session.
 - If a decision is needed that `state.md` doesn't settle, ask. Don't guess.
 - Record the owner's decisions with a date ("owner, 2026-12-04") where they're kept, so a later
   session knows not to reopen them without a new reason.
