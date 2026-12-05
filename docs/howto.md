@@ -15,7 +15,14 @@ test, where the log and results go, traps the script guards against. -->
 
 - A test checks behaviour a user would notice or a rule a later change could break silently. Name
   it as a sentence about that behaviour.
+- A test earns its place by guarding something a plausible change could break and no other test
+  catches. Don't test what a reader can check by looking: wiring, constants, or a library's own
+  behaviour.
+- Assert relations ("inside", "larger than", "changed", "unchanged after undo") rather than exact
+  values we chose, so changing a default doesn't break tests that aren't about it.
 - A bug fix comes with a test that fails before the fix.
+- Where the project can be driven without its interface (`CLAUDE.md`, "Architecture"), test
+  features through that route: it is the same path a user's action takes.
 
 ## Checking it works
 
