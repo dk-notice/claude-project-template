@@ -37,8 +37,7 @@ tweaks", "Bug: export hangs", "Cleanup: model".
 
 ## 2. Propose, then stop
 
-- Work on a new branch from `main` in the main checkout. A worktree only when sessions run in
-  parallel (`CLAUDE.md`, "How we work").
+- Work on a new branch from `main` (worktrees: `CLAUDE.md`, "How we work").
 - **Is there a better way?** Before proposing, challenge the step as written: is it still the
   right step, given what earlier steps found? Is there a simpler approach, or a standard technique
   the plan misses? Should an idea from `docs/ideas.md` join or replace part of it? What could go
@@ -65,11 +64,8 @@ Kind of session, from the arguments or the plan:
 ## 3. Build
 
 - Small commits, each working. Keep to the architecture in `CLAUDE.md`.
-- A bug or tiny change noticed on the way that isn't part of the step goes in `docs/bugs.md` or
-  `docs/tweaks.md`, not into the step.
-- A request from the owner that belongs to a later planned step is not built now and doesn't
-  change that step yet: add one line under that step in `docs/plan.md`, starting "Owner asked
-  (date), not yet agreed:", with what is still to settle.
+- Anything noticed or asked for that isn't part of the step (a bug, a tweak, an idea, a request
+  for a later step) is parked, not built: `CLAUDE.md`, "Nothing outside the step gets built".
 - Run the tests with `scripts/test.sh` after each meaningful change; all must pass.
 
 ## 4. Check it works
@@ -84,31 +80,24 @@ Kind of session, from the arguments or the plan:
 - Run `/code-review` (bugs) or `/simplify` (messy code) on the branch's changes; fix what's real
   and re-run the tests. Give `/code-review` its level: `high` for a feature step or a bug fix,
   `medium` for housekeeping. `max` and `ultra` only when the owner asks: they cost much more.
-- Update the docs, following `docs/howto.md`, "Docs for a step". Put each key decision and its
-  reason in the feature page's "Decisions" section, and add the step to the table of finished
-  steps in `docs/plan.md`. There is no separate step note: the merge commit's message is the
-  step's record, so start it "Step NN: …" and say what was built and how it was tested, with the
-  details of any one-off check. Then run `scripts/check-docs.py`, and a separate agent
-  fact-checks every changed doc against the code; fix what it finds.
-- Update `state.md` (a current snapshot: rewrite, don't append; follow the rules at its top:
-  "Now" is the current batch only, nothing repeated from other docs, rules never cut). If this step changed how we work
-  in a way that isn't specific to this project, add a line under "Workflow changes to upstream".
-  Tell the owner in one line that `state.md` was updated.
+- Update the docs: every item of `docs/howto.md`, "Docs for a step", which ends with the
+  fact-check and `state.md`. If this step changed how we work in a way that isn't specific to this
+  project, add a line under "Workflow changes to upstream" in `state.md`. Tell the owner in one
+  line that `state.md` was updated.
 - Merge into `main`, then test `main`. If `git status --short` shows uncommitted changes, stop and
   tell the owner. Otherwise `git checkout main`, `git merge --no-ff <branch> -m "Step NN: …"`,
   then `scripts/test.sh`, and after it passes `git push origin main`. Run the merge as a command
   of its own, with no pipe and no `&&` after it, and read its result before testing: a pipe hides
   a failed merge, and the tests then run on a conflicted checkout. On a conflict, resolve it,
   check `git status` shows nothing unmerged, commit, then test. After the push, delete the step
-  branch with `git branch -d <branch>` (lower-case `-d`; never `-D`). Never force-push. If GitHub
-  refuses the push, stop and tell the owner; never bypass it.
+  branch with `git branch -d <branch>`. The git rules (no force-push, no `-D`, a refused push
+  stops the session): `CLAUDE.md`, "Git".
 - Only in a worktree session (parallel work, rare): merge from where you are, don't `cd` out. The
   first line of `git worktree list` is the main checkout's path; use `git -C <main checkout> …`
   for the merge, test and push, the merge on its own and checked first, as above. If the main
   checkout isn't on `main` or has uncommitted changes, stop and tell the owner.
 - Tell the owner what changed and what to try, with the one command that runs it.
-- If this step ends a batch: run the batch-end checks in `docs/howto.md` (code-only read of the
-  docs, fresh-eyes code review, trimming `state.md`, and any project-specific ones listed there), deal with what they
-  find, note each under "Batch-end checks" in `docs/plan.md`; then suggest tagging `main`
-  (`v1.1`, …) and picking the next batch with the owner.
+- If this step ends a batch: run every check in `docs/howto.md`, "Batch-end checks", and deal
+  with what they find; then suggest tagging `main` (`v1.1`, …) and picking the next batch with the
+  owner.
 - Don't start the next step unasked.
