@@ -13,6 +13,7 @@ test, where the log and results go, traps the script guards against. -->
 
 <!-- step 0: framework, where tests live, naming, helpers. Grows as the project does. -->
 
+<!-- template:start writing-a-test -->
 - A test checks behaviour a user would notice or a rule a later change could break silently. Name
   it as a sentence about that behaviour.
 - A test earns its place by guarding something a plausible change could break and no other test
@@ -23,6 +24,7 @@ test, where the log and results go, traps the script guards against. -->
 - A bug fix comes with a test that fails before the fix.
 - Where the project can be driven without its interface (`CLAUDE.md`, "Architecture"), test
   features through that route: it is the same path a user's action takes.
+<!-- template:end writing-a-test -->
 
 ## Checking it works
 
@@ -30,6 +32,10 @@ test, where the log and results go, traps the script guards against. -->
 desktop app (ask the owner for access first; what it can and can't do), a browser on a local web
 page, running a command and reading its output. List what Claude can't check, so the owner knows
 what to try by hand. -->
+
+<!-- template:start procedures -->
+<!-- Shared by every project made from the template; /update-from-template replaces it.
+This project's own checks go under "Project-specific checks" below. -->
 
 ## Docs for a step
 
@@ -126,6 +132,8 @@ One fresh agent reads `state.md` against `docs/plan.md`, the feature pages and t
 that are no longer true. Check each one against the rules at the top of `state.md`: a line that
 holds something written nowhere else gets a home before it's deleted; rule sections are never cut
 to save space. Then rewrite and note the result (lines before and after) under "Batch-end checks".
+
+<!-- template:end procedures -->
 
 ### Project-specific checks
 

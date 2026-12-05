@@ -2,6 +2,11 @@
 
 <!-- step 0: one or two sentences: what the project is, platform, licence, public or private. -->
 
+<!-- template:start rules -->
+<!-- Shared by every project made from dk-notice/claude-project-template; /update-from-template
+replaces this block. Don't edit it here: this project's own rules go below the block, and a change
+meant for every project goes under "Workflow changes to upstream" in state.md. -->
+
 The owner does not read or review the code. They decide *what* gets built and check results by
 using it. Claude owns *how*. So the code's real reader is the next Claude session: keep the project
 organised enough that a fresh session can pick it up cleanly.
@@ -46,24 +51,6 @@ hold in every session, with or without it. Small work (tweaks, small bugs) start
 - Record the owner's decisions with a date ("owner, 2026-12-04") where they're kept, so a later
   session knows not to reopen them without a new reason.
 
-## Architecture (fixed)
-
-<!-- step 0: the layers or modules, one row each, with the rule that keeps them apart. Fixed means
-a session doesn't change it without the owner's OK. Example shape:
-
-| Layer | Folder | Rules |
-|---|---|---|
-| Model | `src/model/` | Plain data, no UI or I/O imports. The single source of truth. |
-| ... | ... | ... |
-
-Then: platform and language versions, dependency policy (e.g. "no third-party dependencies
-without the owner's OK"), and anything a new file must respect. -->
-
-The table's rules are enforced by a test: <!-- step 0: name the test, e.g.
-`tests/architecture_test.py`, which fails when a folder imports one it may not. --> A failure
-there means the change is in the wrong place, not that the test is wrong. A new folder or layer
-is added to the table and to the test in the same commit, with the owner's OK.
-
 ## Code style
 
 - Plain over clever. No abstractions (interfaces, generics, plugins) until a second concrete case
@@ -73,7 +60,6 @@ is added to the table and to the test in the same commit, with the owner's OK.
   technique came from when it was borrowed.
 - Debugging aids (debug views, verbose modes, inspection commands) are first-class: keep them
   working.
-<!-- step 0: language-specific rules (formatter, naming, spelling of user-facing text). -->
 
 ## Documentation
 
@@ -111,3 +97,33 @@ covers:
   touches code you haven't read. `/next-step` lists the reading by kind of step.
 - `docs/howto.md`: before testing, checking it works, or extending the project in a way it
   documents.
+<!-- template:end rules -->
+
+<!-- Everything below is this project's own: /update-from-template never changes it. -->
+
+## Architecture (fixed)
+
+<!-- step 0: the layers or modules, one row each, with the rule that keeps them apart. Fixed means
+a session doesn't change it without the owner's OK. Example shape:
+
+| Layer | Folder | Rules |
+|---|---|---|
+| Model | `src/model/` | Plain data, no UI or I/O imports. The single source of truth. |
+| ... | ... | ... |
+
+Then: platform and language versions, dependency policy (e.g. "no third-party dependencies
+without the owner's OK"), and anything a new file must respect. -->
+
+The table's rules are enforced by a test: <!-- step 0: name the test, e.g.
+`tests/architecture_test.py`, which fails when a folder imports one it may not. --> A failure
+there means the change is in the wrong place, not that the test is wrong. A new folder or layer
+is added to the table and to the test in the same commit, with the owner's OK.
+
+## Code style for this project
+
+<!-- step 0: language-specific rules (formatter, naming, spelling of user-facing text). -->
+
+## Testing in this project
+
+<!-- step 0: what the chosen test tool changes: where tests live, how a group or a test is named
+for scripts/test.sh, opt-in suites. -->

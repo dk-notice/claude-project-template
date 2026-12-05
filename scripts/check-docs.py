@@ -1,4 +1,5 @@
 #!/usr/bin/env python3
+# template:start main
 """Mechanical checks on the docs: things a script can settle exactly, so readers needn't.
 
     scripts/check-docs.py
@@ -13,9 +14,10 @@
    file name passes if any tracked file has that name.
 3. docs/ideas.md holds only ideas not yet built: no "**Planned: step N**" naming a step in the
    finished-steps table of docs/plan.md, and no "**Done" or "**Built" marker.
+4. The text shared with the template wasn't edited by hand (`scripts/template.py check`).
 
-Add project-specific checks below (test names named in the docs exist, a count in a doc matches the
-code). Prints each problem as file:line and exits 1 if there were any. It cannot tell whether a
+Add project-specific checks between the two shared blocks below (test names named in the docs
+exist, a count in a doc matches the code). Prints each problem as file:line and exits 1 if there were any. It cannot tell whether a
 sentence is true: that is the fact-check agent's job (docs/howto.md, "Docs for a step").
 """
 import re
@@ -133,6 +135,19 @@ if plan.exists() and ideas.exists():
         if re.search(r"\*\*(Done|Built)", line):
             report(ideas, no, "built idea left in ideas.md: delete it")
 
+# 4. Shared template text not edited by hand.
+template_script = root / "scripts" / "template.py"
+if template_script.exists() and (root / ".template-lock.json").exists():
+    result = subprocess.run([sys.executable, str(template_script), "check"],
+                            capture_output=True, text=True)
+    if result.returncode != 0:
+        problems.extend(line for line in result.stdout.splitlines() if line.strip())
+# template:end main
+
+# Project-specific checks go here; report each problem with report(path, line_no, message).
+
+# template:start report
 for p in problems:
     print(p)
 sys.exit(1 if problems else 0)
+# template:end report

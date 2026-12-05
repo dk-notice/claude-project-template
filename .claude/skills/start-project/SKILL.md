@@ -68,11 +68,15 @@ In plain language, briefly:
 
 ## 4. Fill in
 
-On a branch `step-0`:
+On a branch `step-0`. Fill in only outside the shared blocks (the text between
+`template:start` and `template:end` markers, which `/update-from-template` replaces later). If
+a shared rule doesn't fit this project, tell the owner; the project's own rule goes outside the
+block, and a change every project would want goes under "Workflow changes to upstream" in
+`state.md`. Keep `.template-lock.json`.
 
-- `CLAUDE.md`: the title, the description, the Architecture section, language-specific code style,
-  and anything in "Testing" that the chosen tool changes. Record in Architecture whether actions
-  run without the interface, and where. Remove every `<!-- step 0 -->` comment.
+- `CLAUDE.md`: the title, the description, "Architecture (fixed)", "Code style for this project"
+  and "Testing in this project". Record in Architecture whether actions run without the
+  interface, and where. Remove every `<!-- step 0 -->` comment.
 - **The architecture test:** a test, run by `scripts/test.sh`, that reads the project's source
   files and fails when a folder imports one the table forbids. It passes on the skeleton and is
   named in `CLAUDE.md`'s Architecture section. Prove once that it catches a violation (add a
@@ -94,13 +98,14 @@ On a branch `step-0`:
   committed or fetched.
 - `.gitignore` for the language and tools chosen. `.claude/settings.json` as agreed.
 - `scripts/check-docs.py`: if the project has a natural extra check (test names named in docs
-  exist, a count in a doc matches the code), add it now or note it in `docs/tweaks.md`.
+  exist, a count in a doc matches the code), add it now, between the two shared blocks, or note
+  it in `docs/tweaks.md`.
 - Delete `TEMPLATE.md`. Keep `.claude/skills/start-project/` only if the owner wants it; it does
   nothing once the template is set up.
 
 ## 5. Finish
 
-- Run `scripts/check-docs.py` and fix what it finds.
+- Run `scripts/check-docs.py` and fix what it finds. It also fails if shared text was edited.
 - Commit, merge into `main` with `git merge --no-ff step-0 -m "Step 0: project set up from template"`
   (as a command on its own, result read before going on), push, delete the branch.
 - Check that CI passed on GitHub for that push (`/next-step`, step 5, says how). If it fails,
