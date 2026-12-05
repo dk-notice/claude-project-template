@@ -2,7 +2,7 @@
 
 A starting point for a project built with Claude Code, taken from the Foldscape workflow
 (`dk-notice/foldscape`, steps 0–34). The owner decides *what* gets built and checks the results;
-Claude decides *how*, and keeps the repository organised for the next Claude session.
+Claude decides *how*, and keeps the repository organized for the next Claude session.
 
 ## Starting a project from it
 

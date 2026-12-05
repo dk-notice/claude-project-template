@@ -67,7 +67,7 @@ Kind of session, from the arguments or the plan:
 - **Bug** too big for `/light-step`: from `docs/bugs.md` or the owner's report. Reproduce it first
   (a failing test if at all possible), then fix; the test stays. Delete its entry from
   `docs/bugs.md` in the fixing commit.
-- **Cleanup:** `/simplify` on one area at a time, no behaviour change; tests and any stored
+- **Cleanup:** `/simplify` on one area at a time, no behavior change; tests and any stored
   reference outputs must stay identical (`docs/howto.md`, "Checking a cleanup").
 
 ## 3. Build
@@ -87,8 +87,8 @@ Kind of session, from the arguments or the plan:
 ## 5. Review and merge
 
 - Run `/code-review` (bugs) or `/simplify` (messy code) on the branch's changes; fix what's real
-  and re-run the tests. Give `/code-review` its level: `high` for a feature step or a bug fix,
-  `medium` for housekeeping. `max` and `ultra` only when the owner asks: they cost much more.
+  and re-run the tests. Give `/code-review` its level: `high` for a feature step or a bug fix
+  (`/light-step` uses `medium`). `max` and `ultra` only when the owner asks: they cost much more.
 - Update the docs: every item of `docs/howto.md`, "Docs for a step", which ends with the
   fact-check and `state.md`. If this step changed how we work in a way that isn't specific to this
   project, add a line under "Workflow changes to upstream" in `state.md`. Tell the owner in one
@@ -111,7 +111,9 @@ Kind of session, from the arguments or the plan:
   first line of `git worktree list` is the main checkout's path; use `git -C <main checkout> …`
   for the merge, test and push, the merge on its own and checked first, as above. If the main
   checkout isn't on `main` or has uncommitted changes, stop and tell the owner.
-- Tell the owner what changed and what to try, with the one command that runs it, and which
+- Tell the owner what changed and what to try, with the one command that runs it (the built
+  result, from `main` after the merge, not a command that builds first; how: `docs/howto.md`,
+  "Build and run"), and which
   checks ran (tests, CI, doc checks, fact-check, checking it works) and which didn't
   (`CLAUDE.md`, "Report only what happened").
 - If this step ends a batch: run every check in `docs/howto.md`, "Batch-end checks", and deal
