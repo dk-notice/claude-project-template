@@ -249,7 +249,8 @@ def cmd_update(root, source, apply, force):
         show_diff(f"{rel} [{name}]", old, new)
         lines = here_text.splitlines()
         start, end = spans[name]
-        lines[start:end] = new.splitlines()
+        # split("\n"), not splitlines(): a block that ends in a blank line keeps it.
+        lines[start:end] = new.split("\n") if new else []
         texts[rel] = "\n".join(lines) + ("\n" if here_text.endswith("\n") else "")
         writes[rel] = texts[rel]
     retired = [k for k in p_blocks if k not in t_lock["blocks"]]
