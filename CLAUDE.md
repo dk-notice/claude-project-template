@@ -25,7 +25,14 @@ hold in every session, with or without it. Small work (tweaks, small bugs) start
 - Keep commits small, so any bad change can be undone cleanly.
 - **Worktrees only for parallel work.** One session at a time works in the main checkout on a step
   branch. In parallel work, the orchestrating session gives each file-editing subagent its own
-  worktree and merges their branches. Read-only agents don't need one.
+  worktree and merges their branches. Read-only agents don't need one. While a step is in
+  progress the main checkout is on the step branch, so the owner shouldn't build or run the
+  project from it until the merge.
+- **Side sessions** (a `/btw` side chat or a fork beside a step session) don't edit `.claude/`,
+  `CLAUDE.md`, code or docs: they share the checkout, and `.claude/` edits are blocked there. They
+  send what they found or decided (ideas, bugs, tweaks, research, a workflow change, written out
+  exactly) to the step session with SendMessage, and the step session commits it. Don't ask the
+  owner which.
 - **A step is done when** it works the way a user would use it (checked by Claude: `docs/howto.md`,
   "Checking it works"), the tests pass, it has had a review, and the docs are current (below).
   Then tell the owner what changed and what to try.
@@ -37,7 +44,8 @@ hold in every session, with or without it. Small work (tweaks, small bugs) start
   passing goes in `docs/bugs.md`, a tiny change in `docs/tweaks.md`; neither is fixed mid-step
   unasked. A request from the owner that belongs to a later planned step is not built now and
   doesn't change that step yet: add one line under that step in `docs/plan.md`, "Owner asked
-  (date), not yet agreed: …", with what is still to settle; that step's proposal raises it.
+  (date), not yet agreed: …", with what is still to settle; that step's proposal raises it, and
+  once agreed the line is rewritten into the step.
 - **Git:** `main` plus one branch per step, deleted after its merge (`git branch -d`, never `-D`).
   Claude pushes `main` only after a merge whose tests passed. Never force-push. If GitHub refuses
   a push (secret scanning, say), stop and tell the owner; never bypass it. The merge commands

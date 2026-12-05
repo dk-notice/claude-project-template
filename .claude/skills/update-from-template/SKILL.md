@@ -40,11 +40,20 @@ move to that layout. Do this first, and show it to the owner as part of step 4:
 2. Rearrange the project's files to the template's layout: the same markers with the same block
    names, in the same places. Move each project-specific piece outside its block, into the
    matching project section the template has (in `CLAUDE.md`: "Architecture (fixed)", "Code style
-   for this project", "Testing in this project"; in `docs/howto.md`: the project sections and
-   "Project-specific checks"; below the block in `.gitignore`; between the blocks in
-   `check-docs.py`). Copy the template's whole files the project lacks only through the script, in
-   step 5.
-3. Keep a list of every piece moved and every project rule that differs from the template's: the
+   for this project", "Testing in this project", or a new project section after those; in
+   `docs/howto.md`: the project sections, "Reading by kind of step", "Project-specific checks" and
+   "Project additions"; below the block in `.gitignore`; in `check-docs.py`, the settings at the top
+   and checks between the blocks). Give a project section the template's name where one exists
+   (e.g. "Checking it works"), and fix the project's links and pointers to any section renamed.
+   Copy the template's whole files the project lacks only through the script, in step 5.
+3. **The project's skills** (`.claude/skills/` files the template owns): compare each with the
+   template's. A step that only fits this project moves to the project's docs where the
+   template's skill already looks: "Checking it works" (access to ask for, how to launch),
+   "Reading by kind of step", "Project additions", `CLAUDE.md`'s project sections. A step every
+   project would want, missing from the template, is a template change: list it for the owner
+   and stop the update until the template has it (or the owner drops it); otherwise the update
+   would lose it.
+4. Keep a list of every piece moved and every project rule that differs from the template's: the
    owner sees it in step 4. Nothing project-specific may be dropped; when unsure whether a line is
    generic or the project's, treat it as the project's and move it out.
 
