@@ -15,6 +15,10 @@ If `TEMPLATE.md` still exists, run `/start-project` instead.
 
 ## 1. Read (short)
 
+- First, `git fetch`: cloud sessions and pull requests can update GitHub's `main` while this
+  checkout is behind. If `origin/main` is ahead of `main`, bring `main` up to date
+  (`git merge --ff-only origin/main` on `main`) before reading on. If both have commits the other
+  lacks, stop and tell the owner.
 - `state.md`, `CLAUDE.md`.
 - `docs/tweaks.md`, `docs/bugs.md`, `docs/ideas.md` (skim for anything one session could do).
 - `docs/plan.md`: the status line and any "Owner asked … not yet agreed" lines.

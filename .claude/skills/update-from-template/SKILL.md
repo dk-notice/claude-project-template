@@ -16,6 +16,9 @@ The template is `dk-notice/claude-project-template` unless `state.md` names anot
 
 - `git status --short` must be empty and the current branch `main`; otherwise stop and tell the
   owner.
+- `git fetch`: cloud sessions and pull requests can update GitHub's `main` while this checkout
+  is behind. If `origin/main` is ahead of `main`, `git merge --ff-only origin/main` first. If both
+  have commits the other lacks, stop and tell the owner.
 - Read `state.md`, including "Workflow changes to upstream": those lines may now be in the
   template, or may be lost by the update if they were made inside shared text.
 - Clone the template into a fresh temporary folder outside the project:
