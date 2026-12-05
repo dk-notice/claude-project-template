@@ -27,11 +27,8 @@ Only what a step in any area must respect, one line each, with who decided and w
 
 ### Project
 
-- Git: `main` plus one branch per step, deleted after its merge. Claude pushes `main` after a
-  merge that passed its tests; never force-pushes. A push refused by GitHub (secret scanning) is
-  never bypassed: stop and tell the owner.
-- Worktrees are off by default: one session at a time works in the main checkout on a step
-  branch (`CLAUDE.md`, "How we work").
+<!-- step 0: project-level decisions (with "owner, date"). Git and worktree rules are in
+`CLAUDE.md`, "How we work"; don't repeat them here. -->
 
 ### Rules a step in any area can break
 
@@ -60,7 +57,7 @@ Changes to how we work that aren't specific to this project, to copy back into
 | `docs/plan.md` | Finished steps, the current batch, later batches |
 | `docs/features/` | One page per feature, with its Decisions |
 | `docs/how-it-works.md` | Terms, folders, layers |
-| `docs/howto.md` | Testing, checking it works, docs for a step, batch-end checks |
+| `docs/howto.md` | Testing, checking it works, docs for a step, undoing a step, batch-end checks |
 | `docs/testing.md` | What's tested and what isn't |
 | `docs/ideas.md`, `docs/bugs.md`, `docs/tweaks.md` | Parked ideas, known bugs, tiny changes |
 

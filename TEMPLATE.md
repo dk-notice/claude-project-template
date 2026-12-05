@@ -11,7 +11,8 @@ Claude decides *how*, and keeps the repository organised for the next Claude ses
 3. In the first session, type **`/start-project`**. It interviews you about the project, fills in
    the placeholders (`CLAUDE.md`'s architecture, the test command, `docs/plan.md`'s first steps,
    `state.md`), deletes this file and commits the result as step 0.
-4. From then on, start every session with **`/next-step`**.
+4. From then on, start a step with **`/next-step`**, and small work (tweaks, small bugs) with
+   **`/light-step`**: it reads the lists, offers a menu, and you pick.
 
 ## What's in it
 
@@ -21,6 +22,7 @@ Claude decides *how*, and keeps the repository organised for the next Claude ses
 | `state.md` | A current snapshot: where things stand, decisions that steer future work, open questions. Rewritten, never appended |
 | `.claude/skills/start-project/` | Step 0: turns the template into a project |
 | `.claude/skills/next-step/` | The whole session loop: read → propose → wait → build → check → review → docs → merge |
+| `.claude/skills/light-step/` | Small work: reads the lists, offers a menu, owner picks, lighter doc checks |
 | `.claude/settings.json` | Denies MCP servers a coding project doesn't need, to keep context small |
 | `docs/plan.md` | Finished steps, the current batch, outlines of later batches |
 | `docs/ideas.md`, `docs/bugs.md`, `docs/tweaks.md` | Parked ideas, known bugs, tiny changes. Nothing here is built mid-step |
