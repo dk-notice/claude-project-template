@@ -15,6 +15,10 @@ If `TEMPLATE.md` still exists, the project hasn't been set up: run `/start-proje
 
 Every step:
 
+- First, `git fetch`: cloud sessions and pull requests can update GitHub's `main` while this
+  checkout is behind. If `origin/main` is ahead of `main`, bring `main` up to date
+  (`git merge --ff-only origin/main` on `main`) before reading on. If both have commits the other
+  lacks, stop and tell the owner.
 - `state.md` in full: current status, decisions, open questions, known limits.
 - `CLAUDE.md` (rules), the step's own section of `docs/plan.md` and the top of its part (how
   batches work), and "Tests" and "Docs for a step" in `docs/howto.md`.
