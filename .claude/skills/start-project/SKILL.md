@@ -27,10 +27,11 @@ ask what you can propose yourself: offer a recommendation and let the owner corr
   (the owner's machine and the oldest one to support). Hardware can settle a design question
   (a GPU feature, memory, speed). Any hard constraints (no dependencies, offline).
 - **Outside material:** models, images, data, fonts or code from elsewhere. For each: where it
-  comes from and its licence, checked before anything is committed. Material that can't be
-  redistributed under the project's licence is fetched by a script, not committed; code under a
-  licence that doesn't fit (e.g. GPL in an MIT project) is a source of ideas only. Record sources
-  and licences in an `ASSETS.md` (or similar) at step 0.
+  comes from and its license, checked before anything is committed. Material that can't be
+  redistributed under the project's license is fetched by a script, not committed; code under a
+  license that doesn't fit (e.g. GPL in an MIT project) is a source of ideas only. Record sources
+  and licenses in an `ASSETS.md` (or similar) at step 0. Material measured from but not
+  redistributed sits in a folder git ignores (e.g. `reference/`).
 - **How the owner checks results:** running an app, reading output files, a web page, an API.
   This decides "Checking it works".
 - **Driven without its interface?** Only for a project with a visual interface (a desktop or web
@@ -40,7 +41,7 @@ ask what you can propose yourself: offer a recommendation and let the owner corr
   can check a feature works by running it directly instead of clicking through screenshots, and
   tests drive the real features. Not needed for command-line tools, scripts, libraries or web
   APIs: they are driven without an interface already.
-- **Preferences** the owner already has: spelling of user-facing text, licence, public or private
+- **Preferences** the owner already has: spelling of user-facing text, license, public or private
   repository, how often to push.
 
 ## 3. Propose, then stop
@@ -86,7 +87,8 @@ block, and a change every project would want goes under "Workflow changes to ups
   `TEMPLATE.md` exists.
 - `scripts/test.sh`: replace the stub with the real wrapper. Its header says how to run all, one
   group and one test, and what traps it guards against. Short summary on screen, full log in
-  `build/test.log`, exit code 0 only when every test passed. Make it executable.
+  `build/test.log`, exit code 0 only when every test passed. Make it executable. If the tool runs
+  several test targets with a summary line each (SwiftPM does), add them all up, not just the last.
 - `docs/howto.md`: fill in "Build and run", "Tests", "Writing a test" and "Checking it works".
   Add project-specific batch-end checks if any (e.g. a validation run, a dependency audit).
   "Reading by kind of step" and "Project additions" start empty and grow with the project.
@@ -97,7 +99,7 @@ block, and a change every project would want goes under "Workflow changes to ups
 - `README.md`: what it is, how to build and run (even if "not yet").
 - `state.md`: rewrite "Now", the project decisions (with today's date and "owner"), Part 1's
   "done" list, "Owner's direction", "Machine setup".
-- `ASSETS.md` if the project uses outside material: each item's source, licence and whether it's
+- `ASSETS.md` if the project uses outside material: each item's source, license and whether it's
   committed or fetched.
 - `.gitignore` for the language and tools chosen. `.claude/settings.json` as agreed.
 - `scripts/check-docs.py`: if the project has a natural extra check (test names named in docs
@@ -114,5 +116,6 @@ block, and a change every project would want goes under "Workflow changes to ups
 - Check that CI passed on GitHub for that push (`/next-step`, step 5, says how). If it fails,
   fix it now: a project whose CI starts red stays red.
 - Tell the owner what was set up, which checks ran, and that the next session starts with
-  `/next-step` (step 1).
+  `/next-step` (step 1). Mention that Finder hides `.claude/`, `.git` and `.gitignore`: moving
+  the project's visible files by hand leaves them behind; move the whole folder instead.
 - Don't start step 1 unasked.

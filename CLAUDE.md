@@ -1,6 +1,6 @@
 # <Project> — instructions for Claude Code
 
-<!-- step 0: one or two sentences: what the project is, platform, licence, public or private. -->
+<!-- step 0: one or two sentences: what the project is, platform, license, public or private. -->
 
 <!-- template:start rules -->
 <!-- Shared by every project made from dk-notice/claude-project-template; /update-from-template
@@ -9,7 +9,7 @@ meant for every project goes under "Workflow changes to upstream" in state.md. -
 
 The owner does not read or review the code. They decide *what* gets built and check results by
 using it. Claude owns *how*. So the code's real reader is the next Claude session: keep the project
-organised enough that a fresh session can pick it up cleanly.
+organized enough that a fresh session can pick it up cleanly.
 
 Read `state.md` at the start of every session. Start a step with `/next-step`
 (`.claude/skills/next-step/`): it holds the whole process, from reading to merging. The rules below
@@ -51,7 +51,7 @@ hold in every session, with or without it. Small work (tweaks, small bugs) start
   a push (secret scanning, say), stop and tell the owner; never bypass it. The merge commands
   and their order: `/next-step`, step 5.
 - **Report only what happened.** Tell the owner which checks ran and which didn't; never report a
-  check that didn't run as passed. Never present partial or placeholder behaviour as working, in
+  check that didn't run as passed. Never present partial or placeholder behavior as working, in
   the app or in a report.
 - **Two tries, then stop.** If two different fixes for the same failing test or check haven't
   worked, stop and tell the owner what fails and what was tried.
@@ -60,6 +60,9 @@ hold in every session, with or without it. Small work (tweaks, small bugs) start
   recommended one first and marked "(Recommended)", each a short label with a one-line effect.
   Ask in plain text only when there's no such tool or the answer is open-ended (a name, a
   description). Don't hand the owner a prompt to copy unless it's meant for a different session.
+- **Look facts up; ask for decisions.** When a fact is uncertain (a spec, an API, a measurement),
+  look it up online first and use it if a source is convincing, saying where it came from. Ask the
+  owner only for decisions, or when sources conflict.
 - If a decision is needed that `state.md` doesn't settle, ask. Don't guess.
 - Record the owner's decisions with a date ("owner, 2026-12-04") where they're kept, so a later
   session knows not to reopen them without a new reason.
@@ -76,7 +79,7 @@ hold in every session, with or without it. Small work (tweaks, small bugs) start
 
 ## Documentation
 
-- The docs are for a stranger reading on GitHub first, organised by feature; a fresh Claude
+- The docs are for a stranger reading on GitHub first, organized by feature; a fresh Claude
   session is the second reader. Update a doc in the same commit as the change that would make it
   wrong.
 - Which doc a step must update, how decisions are recorded, and the fact-check before merging:

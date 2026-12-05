@@ -14,11 +14,11 @@ test, where the log and results go, traps the script guards against. -->
 <!-- step 0: framework, where tests live, naming, helpers. Grows as the project does. -->
 
 <!-- template:start writing-a-test -->
-- A test checks behaviour a user would notice or a rule a later change could break silently. Name
-  it as a sentence about that behaviour.
+- A test checks behavior a user would notice or a rule a later change could break silently. Name
+  it as a sentence about that behavior.
 - A test earns its place by guarding something a plausible change could break and no other test
   catches. Don't test what a reader can check by looking: wiring, constants, or a library's own
-  behaviour.
+  behavior.
 - Assert relations ("inside", "larger than", "changed", "unchanged after undo") rather than exact
   values we chose, so changing a default doesn't break tests that aren't about it.
 - A bug fix comes with a test that fails before the fix.
@@ -79,7 +79,7 @@ Every step leaves the docs as true as the code (`CLAUDE.md`). Before merging:
 
 ## Checking a cleanup
 
-A cleanup must not change behaviour. Before starting, record what the code produces on the old
+A cleanup must not change behavior. Before starting, record what the code produces on the old
 commit (stored reference outputs, a throwaway test that writes results to a file in a stable
 form, e.g. JSON with sorted keys); do the same on the new commit and compare byte for byte. Delete
 the throwaway test and record the check as a one-off ("Docs for a step", 6). A tidy-up that could
@@ -94,7 +94,7 @@ merge.
 For the owner, when a merged step turns out wrong and no session has the context. Every step is
 one merge commit on `main`, so it can be undone as a unit.
 
-- **Undo step 7:** find its merge with `git log --oneline --merges --grep "Step 7"` (sessions
+- **Undo step 7:** find its merge with `git log --oneline --merges --grep "^Step 7:"` (sessions
   that aren't steps say "Bug: …", "Light: …" or "Template update: …"), then
   `git revert -m 1 <commit>`, run `scripts/test.sh`, and `git push`. This adds a new commit that
   reverses the step; nothing is erased.
@@ -138,7 +138,7 @@ history, which catches faults that many step reviews pass.
 2. Ask for at most ten points, most serious first, each with the file and line, what could go
    wrong (a concrete case) and a suggested fix: places where a future change breaks something
    silently, rules that live in the wrong layer, code that two places must keep in step by hand,
-   tests that would pass while the behaviour is wrong. Not style, not naming.
+   tests that would pass while the behavior is wrong. Not style, not naming.
 3. Check every point against the code. Then sort them:
    - real and small: fix now, with a test where one fits, before the tag;
    - real and bigger: propose a step to the owner, or park it in `docs/ideas.md` with the reason;
