@@ -1,4 +1,15 @@
 #!/usr/bin/env python3
+# This project's settings for the shared checks below (the project's own: an update never changes
+# them).
+# Docs in docs/ that name files not written yet, or files of other projects: check 2 skips them.
+NOT_CURRENT = {"plan.md", "ideas.md", "references.md", "_template.md"}
+# Paths that tools write and git ignores, so the docs may name them before they exist.
+GENERATED = ("build/",)
+# Folders a path in the docs may leave out at its start (e.g. "src/" for `model/Scene.py`).
+PATH_PREFIXES = ()
+# File extensions to check besides the usual ones.
+EXTRA_EXTENSIONS = set()
+
 # template:start main
 """Mechanical checks on the docs: things a script can settle exactly, so readers needn't.
 
@@ -8,17 +19,19 @@
    (GitHub's rule for heading anchors). Checked in every tracked .md file.
 2. Every file path named in backticks (`src/model/Scene.py`, `scripts/test.sh`) exists. Checked:
    names with a known extension, and slash paths that start in a top-level folder of the
-   repository. Generated paths (GENERATED, e.g. `build/`) are skipped. Checked in the current docs only: the README,
-   docs/*.md and docs/features/. The plan and the ideas list name files not written yet; files
-   listed in NOT_CURRENT are skipped too. Placeholders (`X.swift`, `<name>`) are skipped. A bare
-   file name passes if any tracked file has that name.
+   repository. Generated paths (GENERATED, e.g. `build/`) are skipped. Checked in the current
+   docs only: the README, docs/*.md and docs/features/, except NOT_CURRENT (the plan and the ideas
+   list name files not written yet). Placeholders (`X.swift`, `<name>`) are skipped. A bare file
+   name passes if any tracked file has that name; a path passes if it exists with one of
+   PATH_PREFIXES in front.
 3. docs/ideas.md holds only ideas not yet built: no "**Planned: step N**" naming a step in the
    finished-steps table of docs/plan.md, and no "**Done" or "**Built" marker.
 4. The text shared with the template wasn't edited by hand (`scripts/template.py check`).
 
-Add project-specific checks between the two shared blocks below (test names named in the docs
-exist, a count in a doc matches the code). Prints each problem as file:line and exits 1 if there were any. It cannot tell whether a
-sentence is true: that is the fact-check agent's job (docs/howto.md, "Docs for a step").
+The settings above the shared block are the project's. Add project-specific checks between the
+two shared blocks below (test names named in the docs exist, a count in a doc matches the code).
+Prints each problem as file:line and exits 1 if there were any. It cannot tell whether a sentence
+is true: that is the fact-check agent's job (docs/howto.md, "Docs for a step").
 """
 import re
 import subprocess
@@ -26,11 +39,13 @@ import sys
 from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
-NOT_CURRENT = {"plan.md", "ideas.md", "references.md", "_template.md"}
-# Paths that tools write and git ignores, so the docs may name them before they exist.
-GENERATED = ("build/",)
+# A project's settings section may lack a setting an older template didn't have.
+NOT_CURRENT = globals().get("NOT_CURRENT", {"plan.md", "ideas.md", "references.md", "_template.md"})
+GENERATED = tuple(globals().get("GENERATED", ("build/",)))
+PATH_PREFIXES = tuple(globals().get("PATH_PREFIXES", ()))
 EXTENSIONS = {"md", "py", "sh", "js", "ts", "tsx", "jsx", "json", "toml", "yaml", "yml", "swift",
-              "metal", "h", "c", "cc", "cpp", "rs", "go", "rb", "java", "kt", "html", "css", "sql"}
+              "metal", "h", "c", "cc", "cpp", "rs", "go", "rb", "java", "kt", "html", "css",
+              "sql"} | set(globals().get("EXTRA_EXTENSIONS", set()))
 
 tracked = subprocess.run(["git", "ls-files", "--cached", "--others", "--exclude-standard"],
                          cwd=root, capture_output=True, text=True, check=True)
@@ -107,11 +122,14 @@ for md in current:
             ext = name.rsplit(".", 1)[-1] if "." in Path(name).name else ""
             # A slash path without a known extension (an owner/repo name, a folder) is checked
             # only when it starts in one of the repository's own top-level folders.
-            if ext not in EXTENSIONS and name.split("/")[0] not in top_level:
+            if (ext not in EXTENSIONS and name.split("/")[0] not in top_level
+                    and not any((p + name).split("/")[0] in top_level for p in PATH_PREFIXES)):
                 continue
             if re.search(r"[<>*{}()]|\bX\.", name) or Path(name).stem in {"X", "x", "name"}:
                 continue
             if name in existing or name in dirs or ("/" not in name and name in names):
+                continue
+            if any(p + name in existing or p + name in dirs for p in PATH_PREFIXES):
                 continue
             report(md, no, f"names a file that doesn't exist: {name}")
 

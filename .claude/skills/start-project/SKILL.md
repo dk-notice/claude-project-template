@@ -89,6 +89,9 @@ block, and a change every project would want goes under "Workflow changes to ups
   `build/test.log`, exit code 0 only when every test passed. Make it executable.
 - `docs/howto.md`: fill in "Build and run", "Tests", "Writing a test" and "Checking it works".
   Add project-specific batch-end checks if any (e.g. a validation run, a dependency audit).
+  "Reading by kind of step" and "Project additions" start empty and grow with the project.
+- `scripts/check-docs.py`'s settings at the top (e.g. `PATH_PREFIXES` when the code sits in one
+  folder the docs leave out).
 - `docs/plan.md`: Part 1 as agreed. `docs/how-it-works.md`: the folders and terms as far as they
   exist. `docs/testing.md`: what will be tested.
 - `README.md`: what it is, how to build and run (even if "not yet").
