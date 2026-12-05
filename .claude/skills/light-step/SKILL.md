@@ -76,6 +76,7 @@ Mention anything that turned out bigger than it looked, and offer to drop it or 
 
 ## 6. Merge
 
-Exactly as in `/next-step`, step 5 (the merge, test and push bullets), with the merge message
-starting "Light: …" and listing what was done. Then tell the owner what changed and what to try.
+Exactly as in `/next-step`, step 5 (the merge, test, push and CI bullets), with the merge message
+starting "Light: …" and listing what was done. Then tell the owner what changed, what to try,
+and which checks ran and which didn't.
 Don't start anything else unasked.

@@ -30,6 +30,7 @@ Claude decides *how*, and keeps the repository organised for the next Claude ses
 | `docs/howto.md` | How to test, check on screen, write the docs for a step, run batch-end checks |
 | `docs/testing.md`, `docs/how-it-works.md` | What's tested; terms and layout of the code |
 | `scripts/check-docs.py` | Mechanical doc checks: links, anchors, named files, no built ideas left parked |
+| `.github/workflows/ci.yml` | Runs the tests and doc checks on GitHub for every push and pull request. Skips the tests until step 0 |
 | `scripts/test.sh` | The one way to build and test. A stub until step 0 fills it in |
 
 ## Improving the template

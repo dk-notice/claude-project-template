@@ -37,6 +37,11 @@ hold in every session, with or without it. Small work (tweaks, small bugs) start
   Claude pushes `main` only after a merge whose tests passed. Never force-push. If GitHub refuses
   a push (secret scanning, say), stop and tell the owner; never bypass it. The merge commands
   and their order: `/next-step`, step 5.
+- **Report only what happened.** Tell the owner which checks ran and which didn't; never report a
+  check that didn't run as passed. Never present partial or placeholder behaviour as working, in
+  the app or in a report.
+- **Two tries, then stop.** If two different fixes for the same failing test or check haven't
+  worked, stop and tell the owner what fails and what was tried.
 - If a decision is needed that `state.md` doesn't settle, ask. Don't guess.
 - Record the owner's decisions with a date ("owner, 2026-12-04") where they're kept, so a later
   session knows not to reopen them without a new reason.
@@ -53,6 +58,11 @@ a session doesn't change it without the owner's OK. Example shape:
 
 Then: platform and language versions, dependency policy (e.g. "no third-party dependencies
 without the owner's OK"), and anything a new file must respect. -->
+
+The table's rules are enforced by a test: <!-- step 0: name the test, e.g.
+`tests/architecture_test.py`, which fails when a folder imports one it may not. --> A failure
+there means the change is in the wrong place, not that the test is wrong. A new folder or layer
+is added to the table and to the test in the same commit, with the owner's OK.
 
 ## Code style
 
@@ -84,7 +94,13 @@ without the owner's OK"), and anything a new file must respect. -->
   `build/test.log`, and guards against the traps listed in its header.
 - A failed snapshot or reference comparison means "look at it", not "it's broken". Re-approve a
   stored reference only after showing the owner.
-- What is tested and what isn't: `docs/testing.md`.
+- **Never delete, weaken, skip or mark as expected-to-fail a test to make a check pass.** Removing
+  a test is a change of its own, agreed with the owner, that names each test removed.
+- How to write a good test: `docs/howto.md`, "Writing a test". What is tested and what isn't:
+  `docs/testing.md`.
+- **CI:** every push and pull request on GitHub runs `scripts/test.sh` and
+  `scripts/check-docs.py` (`.github/workflows/ci.yml`), on GitHub's machines. Its result is the
+  independent check that the tests pass. A red run on `main` is fixed before anything else.
 
 ## Where things are
 

@@ -33,6 +33,13 @@ ask what you can propose yourself: offer a recommendation and let the owner corr
   and licences in an `ASSETS.md` (or similar) at step 0.
 - **How the owner checks results:** running an app, reading output files, a web page, an API.
   This decides "Checking it works".
+- **Driven without its interface?** Only for a project with a visual interface (a desktop or web
+  app, a game). Recommend by default that every user action is a command the interface calls,
+  and that the same commands can be run without the interface (from a command-line tool, a
+  script or a test). Explain the trade in plain words: a little more design now; in return Claude
+  can check a feature works by running it directly instead of clicking through screenshots, and
+  tests drive the real features. Not needed for command-line tools, scripts, libraries or web
+  APIs: they are driven without an interface already.
 - **Preferences** the owner already has: spelling of user-facing text, licence, public or private
   repository, how often to push.
 
@@ -42,13 +49,16 @@ In plain language, briefly:
 
 - **Architecture:** the layers or modules and the one rule that keeps each apart, as the table in
   `CLAUDE.md` expects. Keep it small: a structure that can grow, not one built for a future that
-  may not come.
+  may not come. Say how a test will enforce it (which folder may not import which), and, if the
+  owner chose it, where the commands live that run without the interface.
 - **Recommended changes to the brief**, each with a one-line reason, or "None". Challenge the
   brief as `/next-step` challenges a step: a part of it that won't work as stated, or a simpler
   way to the same result.
-- **Testing:** the test tool, what `scripts/test.sh` will wrap, and what it guards against.
-- **Checking it works:** how Claude will use the result the way a user would (computer use on a
-  desktop app, a browser on a web page, running a command and reading its output).
+- **Testing:** the test tool, what `scripts/test.sh` will wrap, and what it guards against. What
+  CI on GitHub needs installed to run it.
+- **Checking it works:** how Claude will use the result the way a user would (the commands run
+  without the interface where there are some; otherwise computer use on a desktop app, a browser
+  on a web page, running a command and reading its output).
 - **Part 1 of the plan:** steps 1…N, each ending in something the owner can see or try. Step 1 is
   usually a skeleton that builds, runs and has one passing test.
 - **Tools:** which MCP servers in `.claude/settings.json`'s deny list to keep denied, and any to
@@ -61,7 +71,15 @@ In plain language, briefly:
 On a branch `step-0`:
 
 - `CLAUDE.md`: the title, the description, the Architecture section, language-specific code style,
-  and anything in "Testing" that the chosen tool changes. Remove every `<!-- step 0 -->` comment.
+  and anything in "Testing" that the chosen tool changes. Record in Architecture whether actions
+  run without the interface, and where. Remove every `<!-- step 0 -->` comment.
+- **The architecture test:** a test, run by `scripts/test.sh`, that reads the project's source
+  files and fails when a folder imports one the table forbids. It passes on the skeleton and is
+  named in `CLAUDE.md`'s Architecture section. Prove once that it catches a violation (add a
+  forbidden import, see it fail, remove it) and record that as a one-off check.
+- `.github/workflows/ci.yml`: replace the toolchain step with what the project needs (setting up
+  the language and its dependencies), and delete the lines that skip the tests while
+  `TEMPLATE.md` exists.
 - `scripts/test.sh`: replace the stub with the real wrapper. Its header says how to run all, one
   group and one test, and what traps it guards against. Short summary on screen, full log in
   `build/test.log`, exit code 0 only when every test passed. Make it executable.
@@ -85,5 +103,8 @@ On a branch `step-0`:
 - Run `scripts/check-docs.py` and fix what it finds.
 - Commit, merge into `main` with `git merge --no-ff step-0 -m "Step 0: project set up from template"`
   (as a command on its own, result read before going on), push, delete the branch.
-- Tell the owner what was set up and that the next session starts with `/next-step` (step 1).
+- Check that CI passed on GitHub for that push (`/next-step`, step 5, says how). If it fails,
+  fix it now: a project whose CI starts red stays red.
+- Tell the owner what was set up, which checks ran, and that the next session starts with
+  `/next-step` (step 1).
 - Don't start step 1 unasked.
