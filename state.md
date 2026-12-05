@@ -2,6 +2,7 @@
 
 Updated: <date> (<what just finished>)
 
+<!-- template:start state-rules -->
 A current snapshot, rewritten at the end of every step, never appended to. How a feature behaves
 belongs on its page in `docs/features/`; working rules are in `CLAUDE.md` and `docs/plan.md`.
 Don't repeat those here: point to them.
@@ -16,6 +17,7 @@ Keeping it short without losing anything:
   page, `docs/plan.md`, `docs/ideas.md`, `docs/tweaks.md`).
 - At each batch end, a fresh agent lists stale or repeated lines (`docs/howto.md`, "Batch-end
   checks").
+<!-- template:end state-rules -->
 
 ## Now
 

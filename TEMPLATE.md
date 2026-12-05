@@ -13,6 +13,8 @@ Claude decides *how*, and keeps the repository organised for the next Claude ses
    `state.md`), deletes this file and commits the result as step 0.
 4. From then on, start a step with **`/next-step`**, and small work (tweaks, small bugs) with
    **`/light-step`**: it reads the lists, offers a menu, and you pick.
+5. When the template improves, type **`/update-from-template`** in the project. It shows what
+   would change, then brings in the new shared text and leaves the project's own text alone.
 
 ## What's in it
 
@@ -23,6 +25,7 @@ Claude decides *how*, and keeps the repository organised for the next Claude ses
 | `.claude/skills/start-project/` | Step 0: turns the template into a project |
 | `.claude/skills/next-step/` | The whole session loop: read → propose → wait → build → check → review → docs → merge |
 | `.claude/skills/light-step/` | Small work: reads the lists, offers a menu, owner picks, lighter doc checks |
+| `.claude/skills/update-from-template/` | Brings the template's latest shared text into a project, and moves an older project to the shared-block layout |
 | `.claude/settings.json` | Denies MCP servers a coding project doesn't need, to keep context small |
 | `docs/plan.md` | Finished steps, the current batch, outlines of later batches |
 | `docs/ideas.md`, `docs/bugs.md`, `docs/tweaks.md` | Parked ideas, known bugs, tiny changes. Nothing here is built mid-step |
@@ -32,6 +35,15 @@ Claude decides *how*, and keeps the repository organised for the next Claude ses
 | `scripts/check-docs.py` | Mechanical doc checks: links, anchors, named files, no built ideas left parked |
 | `.github/workflows/ci.yml` | Runs the tests and doc checks on GitHub for every push and pull request. Skips the tests until step 0 |
 | `scripts/test.sh` | The one way to build and test. A stub until step 0 fills it in |
+| `scripts/template.py`, `.template-lock.json` | What the template owns in a project, and the check that it wasn't edited by hand |
+
+## Shared text
+
+Some text is the template's in every project: the skills, `scripts/template.py`,
+`docs/features/_template.md`, and blocks inside other files between `template:start NAME` and
+`template:end NAME` markers (most of `CLAUDE.md`, the procedures in `docs/howto.md`, the rules at
+the top of `state.md`, and others). `/update-from-template` replaces it; everything else is the
+project's. `scripts/template.py` explains how.
 
 ## Improving the template
 
@@ -39,3 +51,9 @@ The workflow will change inside real projects. When a session changes a rule tha
 to its project (in `CLAUDE.md`'s "How we work", a skill, or `docs/howto.md`'s generic sections),
 `/next-step` notes it in `state.md` under "Workflow changes to upstream". Bring those back here
 from time to time.
+
+When this repository's shared text changes (a block, or a file in `WHOLE_FILES` in
+`scripts/template.py`), run `scripts/template.py stamp` and commit `.template-lock.json` with the
+change: `scripts/check-docs.py`, and so CI, fails until then. A new block needs the same name in
+the same file in every project; `/update-from-template` adds a missing one at the end of the file
+and says so.
