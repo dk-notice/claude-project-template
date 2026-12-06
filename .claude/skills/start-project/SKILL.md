@@ -41,6 +41,12 @@ ask what you can propose yourself: offer a recommendation and let the owner corr
   can check a feature works by running it directly instead of clicking through screenshots, and
   tests drive the real features. Not needed for command-line tools, scripts, libraries or web
   APIs: they are driven without an interface already.
+- **CI on GitHub?** GitHub builds and tests every push on its own machines: an independent check,
+  free for public repositories, but sessions don't wait for it and a slow or broken run still
+  costs time. Recommend it when the tests run quickly on a standard Linux machine (most web,
+  Python, Node, Rust or Go projects). Recommend against it for apps whose tests need a real GPU,
+  Metal or a recent macOS: GitHub's Macs are slow, virtual and have no real graphics chip, so they
+  can run only part of the tests (the owner's Metal apps turned it off, 2026-12-05).
 - **Preferences** the owner already has: spelling of user-facing text, license, public or private
   repository, how often to push.
 
@@ -55,8 +61,8 @@ In plain language, briefly:
 - **Recommended changes to the brief**, each with a one-line reason, or "None". Challenge the
   brief as `/next-step` challenges a step: a part of it that won't work as stated, or a simpler
   way to the same result.
-- **Testing:** the test tool, what `scripts/test.sh` will wrap, and what it guards against. What
-  CI on GitHub needs installed to run it.
+- **Testing:** the test tool, what `scripts/test.sh` will wrap, and what it guards against.
+  CI or not, and if so what it needs installed.
 - **Checking it works:** how Claude will use the result the way a user would (the commands run
   without the interface where there are some; otherwise computer use on a desktop app, a browser
   on a web page, running a command and reading its output).
@@ -82,7 +88,8 @@ block, and a change every project would want goes under "Workflow changes to ups
   files and fails when a folder imports one the table forbids. It passes on the skeleton and is
   named in `CLAUDE.md`'s Architecture section. Prove once that it catches a violation (add a
   forbidden import, see it fail, remove it) and record that as a one-off check.
-- `.github/workflows/ci.yml`: replace the toolchain step with what the project needs (setting up
+- CI: record the choice in `CLAUDE.md`'s "Testing in this project". Without CI, delete
+  `.github/workflows/ci.yml`. With it, `.github/workflows/ci.yml`: replace the toolchain step with what the project needs (setting up
   the language and its dependencies), and delete the lines that skip the tests while
   `TEMPLATE.md` exists.
 - `scripts/test.sh`: replace the stub with the real wrapper. Its header says how to run all, one
@@ -113,7 +120,7 @@ block, and a change every project would want goes under "Workflow changes to ups
 - Run `scripts/check-docs.py` and fix what it finds. It also fails if shared text was edited.
 - Commit, merge into `main` with `git merge --no-ff step-0 -m "Step 0: project set up from template"`
   (as a command on its own, result read before going on), push, delete the branch.
-- Wait for CI's first run on GitHub this once (`gh run watch`, or the owner looks at the Actions
+- With CI: wait for its first run on GitHub this once (`gh run watch`, or the owner looks at the Actions
   tab): it proves CI itself works. If it fails, fix it now: a project whose CI starts red stays
   red. Later sessions don't wait for it.
 - Tell the owner what was set up, which checks ran, and that the next session starts with
