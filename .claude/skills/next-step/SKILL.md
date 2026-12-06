@@ -102,7 +102,7 @@ Kind of session, from the arguments or the plan:
   branch with `git branch -d <branch>` (lower-case `-d` refuses a branch with work `main` lacks).
   The git rules (no force-push, no `-D`, a refused push
   stops the session): `CLAUDE.md`, "Git".
-- **CI:** don't wait for GitHub's run: it's slow, and the next session looks at the result when
+- **CI** (if the project has it): don't wait for GitHub's run: it's slow, and the next session looks at the result when
   it starts (`CLAUDE.md`, "Start from GitHub's latest"). In the report, CI was started, not
   passed. A run that fails is fixed on a new branch, merged the same way; if CI itself is set up
   wrong (a missing tool, not a failing test), say so and fix the workflow in a commit of its own.
@@ -113,7 +113,7 @@ Kind of session, from the arguments or the plan:
 - Tell the owner what changed and what to try, with the one command that runs it (the built
   result, from `main` after the merge, not a command that builds first; how: `docs/howto.md`,
   "Build and run"), and which
-  checks ran (tests, doc checks, fact-check, checking it works; CI started) and which didn't
+  checks ran (tests, doc checks, fact-check, checking it works; CI started, if any) and which didn't
   (`CLAUDE.md`, "Report only what happened").
 - If this step ends a batch: run every check in `docs/howto.md`, "Batch-end checks", and deal
   with what they find; then suggest tagging `main` (`v1.1`, …) and picking the next batch with the

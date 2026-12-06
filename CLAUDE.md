@@ -110,11 +110,12 @@ hold in every session, with or without it. Small work (tweaks, small bugs) start
   a test is a change of its own, agreed with the owner, that names each test removed.
 - How to write a good test: `docs/howto.md`, "Writing a test". What is tested and what isn't:
   `docs/testing.md`.
-- **CI:** every push and pull request on GitHub runs `scripts/test.sh` and
-  `scripts/check-docs.py` (`.github/workflows/ci.yml`), on GitHub's machines: an independent check
-  that the tests pass. Sessions don't wait for it (it's slow); the next session looks at the
-  result when it starts ("Start from GitHub's latest"). A red run on `main` is fixed before
-  anything else.
+- **CI, if the project has it** ("Testing in this project" says whether): every push and pull
+  request on GitHub runs `scripts/test.sh` and `scripts/check-docs.py`
+  (`.github/workflows/ci.yml`), on GitHub's machines: an independent check that the tests pass.
+  Sessions don't wait for it (it's slow); the next session looks at the result when it starts
+  ("Start from GitHub's latest"). A red run on `main` is fixed before anything else. Without CI,
+  the full `scripts/test.sh` run before each merge is the check.
 
 ## Where things are
 
@@ -152,6 +153,8 @@ is added to the table and to the test in the same commit, with the owner's OK.
 <!-- step 0: language-specific rules (formatter, naming, spelling of user-facing text). -->
 
 ## Testing in this project
+
+<!-- step 0: whether the project has CI on GitHub ("CI: yes" or "No CI (owner, date): why"). -->
 
 <!-- step 0: what the chosen test tool changes: where tests live, how a group or a test is named
 for scripts/test.sh, opt-in suites. -->

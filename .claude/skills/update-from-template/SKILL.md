@@ -86,7 +86,7 @@ In plain words, grouped, not as diffs:
 - **Conflicts**, each with what the local edit was and a recommendation: move it outside the block
   (it's this project's), or let the template's text replace it and, if every project would want
   it, add a line under "Workflow changes to upstream".
-- **Rules the project doesn't meet yet** (no CI workflow, no architecture test, ...): offer each as
+- **Rules the project doesn't meet yet** (no architecture test, ...; CI is optional): offer each as
   a follow-up step for `docs/plan.md` or `docs/tweaks.md`. They aren't built in this session.
 - **Now shared:** project text that only repeats a rule the template has adopted (often a
   project's own workflow fix that went upstream), with a recommendation to delete it.
