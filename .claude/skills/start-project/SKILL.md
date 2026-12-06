@@ -113,8 +113,9 @@ block, and a change every project would want goes under "Workflow changes to ups
 - Run `scripts/check-docs.py` and fix what it finds. It also fails if shared text was edited.
 - Commit, merge into `main` with `git merge --no-ff step-0 -m "Step 0: project set up from template"`
   (as a command on its own, result read before going on), push, delete the branch.
-- Check that CI passed on GitHub for that push (`/next-step`, step 5, says how). If it fails,
-  fix it now: a project whose CI starts red stays red.
+- Wait for CI's first run on GitHub this once (`gh run watch`, or the owner looks at the Actions
+  tab): it proves CI itself works. If it fails, fix it now: a project whose CI starts red stays
+  red. Later sessions don't wait for it.
 - Tell the owner what was set up, which checks ran, and that the next session starts with
   `/next-step` (step 1). Mention that Finder hides `.claude/`, `.git` and `.gitignore`: moving
   the project's visible files by hand leaves them behind; move the whole folder instead.
