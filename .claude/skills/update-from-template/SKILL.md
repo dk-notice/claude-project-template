@@ -14,7 +14,8 @@ The template is `dk-notice/claude-project-template` unless `state.md` names anot
 
 ## 1. Read and fetch
 
-- `git status --short` must be empty and the current branch `main`; otherwise stop and tell the
+- Start from GitHub's latest (`CLAUDE.md`, "How we work"). `git status --short` must then be
+  empty and the current branch `main`; otherwise stop and tell the
   owner.
 - Read `state.md`, including "Workflow changes to upstream": those lines may now be in the
   template, or may be lost by the update if they were made inside shared text.
@@ -87,6 +88,8 @@ In plain words, grouped, not as diffs:
   it, add a line under "Workflow changes to upstream".
 - **Rules the project doesn't meet yet** (no CI workflow, no architecture test, ...): offer each as
   a follow-up step for `docs/plan.md` or `docs/tweaks.md`. They aren't built in this session.
+- **Now shared:** project text that only repeats a rule the template has adopted (often a
+  project's own workflow fix that went upstream), with a recommendation to delete it.
 - **Suggestions** from the comparison in step 3.
 
 **Wait for the owner's OK.**
@@ -98,6 +101,8 @@ In plain words, grouped, not as diffs:
   the template's text.
 - Run the script again with `--apply`. Add `--force` only when every conflict it lists is one the
   owner agreed to overwrite.
+- Project text that only repeats a rule the template now holds (a project's own copy of a
+  workflow change, now shared): list it in step 4 and, with the owner's OK, delete it here.
 - Make any project-side changes the owner agreed to (moved pieces, follow-ups written into
   `docs/plan.md` or `docs/tweaks.md`, suggestions taken). In `state.md`, delete "Workflow changes
   to upstream" lines that the template now has.
