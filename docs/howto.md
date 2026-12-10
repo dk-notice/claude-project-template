@@ -120,6 +120,29 @@ one merge commit on `main`, so it can be undone as a unit.
 A later step that built on the undone one may break even when the revert goes through; the tests
 will say so.
 
+## Guards
+
+Rules a script can check exactly are enforced by scripts, not left to a session's memory. The
+hooks are in `.claude/settings.json` ("hooks", the template's); each script's header says what
+it does in full.
+
+| Script | When it runs | What it does |
+|---|---|---|
+| `scripts/guard.py` | Before every Bash command Claude runs | Blocks, with the reason and the fix: force-push, `git branch -D`, `--no-verify`, `scripts/test.sh` or `git merge` followed by `\|`, `&&`, `;` or a new line, a push to `main` without a pass on that commit, and the test tool run by hand (`TEST_TOOL`) |
+| `scripts/test.sh` | By hand | A full passing run on a clean checkout writes the commit to `build/tests-passed`: the guard's push check reads it |
+| `scripts/session-start.py` | When a session starts, resumes or is cleared | Reports whether `main` is behind, ahead of or diverged from GitHub, uncommitted changes, and the last CI run. Changes nothing |
+| `scripts/check-tests.py` | CI, and `/next-step` before the merge | Fails when fewer tests are declared than on the base, or a test file gained a skip marker, unless `docs/testing.md` names it under "Removed with the owner's OK" |
+
+- **The project's settings** are at the top of `scripts/guard.py` (`TEST_TOOL`) and
+  `scripts/check-tests.py` (`TEST_FILES`, `TEST_PATTERN`, `SKIP_PATTERN`), set at step 0; the
+  logic below them is shared text.
+- **A block that looks wrong:** `python3 scripts/guard.py --explain '<command>'` prints the
+  verdict without running anything. If the guard is wrong, tell the owner; don't work around it.
+- **Limits:** the guard reads the command as typed. It can't see commands built from variables
+  or run inside another script, or git aliases. A guard script that crashes or is missing lets
+  the command through with a note, rather than blocking every command. `check-tests.py` counts
+  declarations: a test weakened from inside (an assertion deleted) is the review's to catch.
+
 ## Batch-end checks
 
 Before tagging a batch (`docs/plan.md`, Part 2). Note what each found under "Batch-end checks" in

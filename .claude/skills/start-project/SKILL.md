@@ -103,7 +103,7 @@ block, and a change every project would want goes under "Workflow changes to ups
   Add project-specific batch-end checks if any (e.g. a validation run, a dependency audit).
   "Reading by kind of step" and "Project additions" start empty and grow with the project.
 - The guards' settings, at the top of each script: `TEST_TOOL` in `scripts/guard.py` (the
-  commands that run the test tool directly, e.g. `^swift (build|test)\b`), and `TEST_FILES`,
+  commands that run the test tool directly, e.g. `^swift test\b`; not the build commands), and `TEST_FILES`,
   `TEST_PATTERN` and `SKIP_PATTERN` in `scripts/check-tests.py` (the examples there cover common
   tools). Prove each once: `python3 scripts/guard.py --explain '<the tool command>'` says
   blocked, and `scripts/check-tests.py` counts as many tests as the test tool runs.

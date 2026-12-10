@@ -151,6 +151,7 @@ Set aside: <line> (<project>): <reason>
 ```
 
 Listing each adopted line with its project lets that project's `/update-from-template` match and
-delete its own lines. Push `main`. Never force-push; if GitHub refuses the push, stop and tell
+delete its own lines. Run `scripts/test.sh` (the template's own tests) as a command of its own;
+after it passes, push `main` (the guard refuses the push without that pass). Never force-push; if GitHub refuses the push, stop and tell
 the owner. Tell the owner what changed, which checks ran, and that each project picks the changes
 up with `/update-from-template` in its own session.

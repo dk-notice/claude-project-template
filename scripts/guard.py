@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 # This project's settings for the guard below (the project's own: an update never changes them).
 # Commands that run the test tool directly instead of through scripts/test.sh: a regular
-# expression searched for in each simple command, e.g. r"^swift (build|test)\b|^xcodebuild\b".
+# expression searched for in each simple command, e.g. r"^swift test\b" or r"^pytest\b". Only the
+# test commands: a build the project runs for other reasons stays allowed.
 # Empty: not checked. /start-project fills it in.
 TEST_TOOL = r""
 
