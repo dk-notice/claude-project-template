@@ -33,7 +33,7 @@ Claude decides *how*, and keeps the repository organized for the next Claude ses
 | `docs/features/` | One page per feature, each with a "Decisions" section |
 | `docs/howto.md` | How to test, check on screen, write the docs for a step, run batch-end checks |
 | `docs/testing.md`, `docs/how-it-works.md` | What's tested; terms and layout of the code |
-| `scripts/check-docs.py` | Mechanical doc checks: links, anchors, named files, no built ideas left parked |
+| `scripts/check-docs.py` | Mechanical doc checks: links, anchors, named files, no built ideas left parked, `state.md`'s size |
 | `.github/workflows/ci.yml` | Optional CI: runs the tests and doc checks on GitHub for every push and pull request. Step 0 keeps it or deletes it. Skips the tests until step 0 |
 | `scripts/test.sh` | The one way to build and test. A stub until step 0 fills it in |
 | `scripts/template.py`, `.template-lock.json` | What the template owns in a project, and the check that it wasn't edited by hand |
@@ -72,7 +72,14 @@ The folders `/update-template` reads, beside this repository's clone:
 ### Considered, not adopted
 
 Lines from the projects that `/update-template` set aside, so later runs don't propose them again
-(line, project, reason, date). None yet.
+(line, project, reason, date).
+
+- `/triage`, a skill that goes through the bugs, tweaks and ideas lists with the owner on a
+  checklist page (Foldscape, 2026-12-10): it depends on the artifact page tools, which were
+  changing, and ships a page builder and its HTML to every project. Foldscape keeps its own.
+- A lock so two projects' GPU test runs on one Mac wait for each other, and a soak script that
+  repeats a suite and counts failed runs (Lepine, 2026-12-10): only for projects with GPU tests;
+  it belongs in such a project's own `scripts/test.sh`.
 
 When this repository's shared text changes (a block, or a file in `WHOLE_FILES` in
 `scripts/template.py`), run `scripts/template.py stamp` and commit `.template-lock.json` with the

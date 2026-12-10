@@ -55,7 +55,9 @@ being built.
   (including how Claude will check it works).
 - If checking it works needs the owner's permission (computer use, quitting their own copy of the
   app: `docs/howto.md`, "Checking it works"), ask for it in the same proposal, so one OK covers
-  the plan and the check.
+  the plan and the check. When the owner approves, request that access in the same turn, while
+  they're at the screen: the grant lasts the session, and a request made after the build often
+  goes unanswered.
 - If the step is bigger than one session, propose sub-steps (15a, 15b) and do only the first.
 - **Stop and wait for the owner's OK.** Code-level details are Claude's call; what gets built is
   theirs.
@@ -95,9 +97,10 @@ Kind of session, from the arguments or the plan:
   line that `state.md` was updated.
 - Merge into `main`, then test `main`. If `git status --short` shows uncommitted changes, stop and
   tell the owner. Otherwise `git checkout main`, `git merge --no-ff <branch> -m "Step NN: …"`,
-  then `scripts/test.sh`, and after it passes `git push origin main`. Run the merge as a command
-  of its own, with no pipe and no `&&` after it, and read its result before testing: a pipe hides
-  a failed merge, and the tests then run on a conflicted checkout. On a conflict, resolve it,
+  then `scripts/test.sh`, and after it passes `git push origin main`. Run the merge and the test
+  each as a command of its own, with no pipe (`| tail`) and no `&&` after it, and read its result
+  before the next one: a pipe reports the last command's exit code, so a failed merge or test
+  looks like a pass (a conflicted checkout gets tested, a failed test run still pushes). On a conflict, resolve it,
   check `git status` shows nothing unmerged, commit, then test. After the push, delete the step
   branch with `git branch -d <branch>` (lower-case `-d` refuses a branch with work `main` lacks).
   The git rules (no force-push, no `-D`, a refused push
@@ -118,6 +121,13 @@ Kind of session, from the arguments or the plan:
 - If this step ends a batch: run every check in `docs/howto.md`, "Batch-end checks", and deal
   with what they find; then suggest tagging `main` (`v1.1`, …) and picking the next batch with the
   owner.
+- End the report by asking "Wrap up this session?" (buttons "Wrap up" and "Not yet"): the owner
+  tries the result first, then wraps up.
 - Don't start the next step unasked.
 - After the merge, answer quick questions here. Anything that needs research, code or a file change
   goes to a `/btw` side chat or a new session: suggest one rather than growing this session.
+- Before the session ends, anything the owner wished for or noticed after trying the step, and
+  any advice given in answer (options, a recommendation), goes dated in `docs/ideas.md`,
+  `docs/bugs.md` or `docs/tweaks.md`, committed on `main` with `state.md` if it changed; a wish
+  for a planned step also gets an "Owner asked … not yet agreed" line there. Otherwise it is lost
+  with the session.

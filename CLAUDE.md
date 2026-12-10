@@ -48,11 +48,15 @@ hold in every session, with or without it. Small work (tweaks, small bugs) start
 - **Nothing outside the step gets built.** Ideas in `docs/ideas.md` are not part of the plan: don't
   build them unasked; if one fits the current step well, suggest promoting it. A bug noticed in
   passing goes in `docs/bugs.md`, a tiny change in `docs/tweaks.md`; neither is fixed mid-step
-  unasked. A request from the owner that belongs to a later planned step is not built now and
+  unasked. When the owner raises a new idea, say which planned step or batch it would fit (or
+  that it fits none, and why), and let the owner choose between a line in `docs/plan.md` and
+  `docs/ideas.md`. A request from the owner that belongs to a later planned step is not built now and
   doesn't change that step yet: add one line under that step in `docs/plan.md`, "Owner asked
   (date), not yet agreed: …", with what is still to settle; that step's proposal raises it, and
   once agreed the line is rewritten into the step.
 - **Git:** `main` plus one branch per step, deleted after its merge (`git branch -d`, never `-D`).
+  An unmerged branch the owner agreed to drop: tag it (`git tag dropped/<branch> <branch>`), push
+  the tag, then give the owner the `git branch -D` line to run; Claude never runs `-D`.
   Claude pushes `main` only after a merge whose tests passed. Never force-push. If GitHub refuses
   a push (secret scanning, say), stop and tell the owner; never bypass it. The merge commands
   and their order: `/next-step`, step 5.
