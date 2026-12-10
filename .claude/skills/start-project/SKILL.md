@@ -90,11 +90,14 @@ block, and a change every project would want goes under "Workflow changes to ups
   forbidden import, see it fail, remove it) and record that as a one-off check.
 - CI: record the choice in `CLAUDE.md`'s "Testing in this project". Without CI, delete
   `.github/workflows/ci.yml`. With it, `.github/workflows/ci.yml`: replace the toolchain step with what the project needs (setting up
-  the language and its dependencies), and delete the lines that skip the tests while
-  `TEMPLATE.md` exists.
+  the language and its dependencies).
 - `scripts/test.sh`: replace the stub with the real wrapper. Its header says how to run all, one
   group and one test, and what traps it guards against. Short summary on screen, full log in
-  `build/test.log`, exit code 0 only when every test passed. Make it executable. If the tool runs
+  `build/test.log`, exit code 0 only when every test passed. Keep the stub's **pass marker**
+  lines (marked so in it): a full run deletes `build/tests-passed`, and writes the commit hash
+  there after a pass on a checkout with no uncommitted changes; `scripts/guard.py` refuses a push
+  to `main` without it. Prove it once: a full passing run on a clean checkout writes the hash, a
+  filtered run doesn't. Make it executable. If the tool runs
   several test targets with a summary line each (SwiftPM does), add them all up, not just the last.
 - `docs/howto.md`: fill in "Build and run", "Tests", "Writing a test" and "Checking it works".
   Add project-specific batch-end checks if any (e.g. a validation run, a dependency audit).

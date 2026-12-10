@@ -7,6 +7,29 @@
 #   scripts/test.sh <group>/<test>  one test
 # keeps the full log in build/test.log, prints a short summary, guards against the traps of
 # running the tool by hand (listed here once known), and exits 0 only when every test passed.
+#
+# Pass marker (every real test.sh keeps this): a full run (no arguments) deletes
+# build/tests-passed first, and after every test passed on a checkout with no uncommitted changes
+# writes the commit hash there. scripts/guard.py refuses a push to main without it. The lines
+# that do it are marked "pass marker" below; copy them into the real wrapper.
+#
+# Until step 0 (while TEMPLATE.md exists) this runs the template's own tests, tests/template/.
 
-echo "scripts/test.sh is not set up yet: run /start-project." >&2
-exit 1
+cd "$(dirname "$0")/.." || exit 1
+mkdir -p build
+[ $# -eq 0 ] && rm -f build/tests-passed                          # pass marker
+
+if [ ! -f TEMPLATE.md ]; then
+    echo "scripts/test.sh is not set up yet: run /start-project." >&2
+    exit 1
+fi
+
+python3 -m unittest discover -s tests/template -p '*_test.py' "$@" > build/test.log 2>&1
+status=$?
+tail -n 3 build/test.log | grep -E '^(Ran|OK|FAILED)'
+[ $status -ne 0 ] && echo "Full log: build/test.log"
+
+if [ $status -eq 0 ] && [ $# -eq 0 ] && git diff --quiet HEAD; then   # pass marker
+    git rev-parse HEAD > build/tests-passed                             # pass marker
+fi                                                                      # pass marker
+exit $status

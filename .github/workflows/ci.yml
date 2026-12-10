@@ -1,6 +1,7 @@
 # CI: runs the project's checks on GitHub's machines for every push to main and every pull
 # request, so "the tests pass" doesn't rest on a Claude session's word (CLAUDE.md, "Testing").
-# /start-project fills in the toolchain step and removes the template skip.
+# /start-project fills in the toolchain step. Until then scripts/test.sh runs the template's own
+# tests (tests/template/).
 name: CI
 
 on:
@@ -29,12 +30,7 @@ jobs:
         run: echo "No toolchain yet; /start-project sets it up."
 
       - name: Tests
-        run: |
-          # step 0: delete these three lines. The unfilled template has no tests yet.
-          if [ -f TEMPLATE.md ]; then
-            echo "Template not set up yet: skipping tests."; exit 0
-          fi
-          scripts/test.sh
+        run: scripts/test.sh
 
       - name: Doc checks
         if: ${{ !cancelled() }}
