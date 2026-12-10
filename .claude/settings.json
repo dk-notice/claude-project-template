@@ -6,5 +6,19 @@
       "mcp__mcp-registry",
       "mcp__scheduled-tasks"
     ]
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/scripts/guard.py\"; [ -f \"$f\" ] || { echo \"scripts/guard.py is missing: command not checked\" >&2; exit 1; }; python3 \"$f\"",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
   }
 }

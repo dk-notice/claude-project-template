@@ -19,7 +19,10 @@
     "docs/tweaks.md#intro": "df07e71b63473cdb",
     "scripts/check-docs.py#main": "4e1f6f146fb1fa02",
     "scripts/check-docs.py#report": "21a7dd5f8d944c34",
+    "scripts/guard.py#guard": "e757d3029cadc647",
     "state.md#state-rules": "7db72745764d8aac"
   },
-  "keys": {}
+  "keys": {
+    ".claude/settings.json#hooks": "93d7a49d9b63ce7b"
+  }
 }
