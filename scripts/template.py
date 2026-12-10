@@ -48,6 +48,7 @@ WHOLE_FILES = [
     ".claude/skills/start-project/SKILL.md",
     ".claude/skills/update-from-template/SKILL.md",
     "docs/features/_template.md",
+    "scripts/session-start.py",
     "scripts/template.py",
 ]
 # JSON files whose named top-level keys the template owns.

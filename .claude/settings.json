@@ -19,6 +19,18 @@
           }
         ]
       }
+    ],
+    "SessionStart": [
+      {
+        "matcher": "startup|resume|clear",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "f=\"$CLAUDE_PROJECT_DIR/scripts/session-start.py\"; [ -f \"$f\" ] && python3 \"$f\" || echo \"scripts/session-start.py didn't run: do the GitHub check by hand.\"",
+            "timeout": 60
+          }
+        ]
+      }
     ]
   }
 }
