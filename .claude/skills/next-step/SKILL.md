@@ -95,16 +95,16 @@ Kind of session, from the arguments or the plan:
   fact-check and `state.md`. If this step changed how we work in a way that isn't specific to this
   project, add a line under "Workflow changes to upstream" in `state.md`. Tell the owner in one
   line that `state.md` was updated.
+- Run `scripts/check-tests.py` on the branch: it fails if tests were removed or skipped. Fix
+  that, or, if the owner agreed to a removal, name each test where its message says.
 - Merge into `main`, then test `main`. If `git status --short` shows uncommitted changes, stop and
   tell the owner. Otherwise `git checkout main`, `git merge --no-ff <branch> -m "Step NN: …"`,
-  then `scripts/test.sh`, and after it passes `git push origin main`. Run the merge and the test
-  each as a command of its own, with no pipe (`| tail`) and no `&&` after it, and read its result
-  before the next one: a pipe reports the last command's exit code, so a failed merge or test
-  looks like a pass (a conflicted checkout gets tested, a failed test run still pushes). On a conflict, resolve it,
+  then `scripts/test.sh`, and after it passes `git push origin main`. Run each as a command of
+  its own and read its result before the next (the guard blocks a pipe or `&&` after the merge or
+  the test, and a push without a pass on that commit). On a conflict, resolve it,
   check `git status` shows nothing unmerged, commit, then test. After the push, delete the step
   branch with `git branch -d <branch>` (lower-case `-d` refuses a branch with work `main` lacks).
-  The git rules (no force-push, no `-D`, a refused push
-  stops the session): `CLAUDE.md`, "Git".
+  The git rules: `CLAUDE.md`, "Git".
 - **CI** (if the project has it): don't wait for GitHub's run: it's slow, and the next session looks at the result when
   it starts (`CLAUDE.md`, "Start from GitHub's latest"). In the report, CI was started, not
   passed. A run that fails is fixed on a new branch, merged the same way; if CI itself is set up

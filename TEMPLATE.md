@@ -27,7 +27,10 @@ Claude decides *how*, and keeps the repository organized for the next Claude ses
 | `.claude/skills/light-step/` | Small work: reads the lists, offers a menu, owner picks, lighter doc checks |
 | `.claude/skills/update-from-template/` | Brings the template's latest shared text into a project, and moves an older project to the shared-block layout |
 | `.claude/skills/update-template/` | The maintainer's tool, run in this repository only: copies the projects' workflow lessons into the shared text. Not shared; `/start-project` deletes it |
-| `.claude/settings.json` | Denies MCP servers a coding project doesn't need, to keep context small |
+| `.claude/settings.json` | Its `hooks` (the template's) run the guards below; its `permissions` (the project's) deny MCP servers a coding project doesn't need, to keep context small |
+| `scripts/guard.py` | Before every Bash command: blocks force-push, `git branch -D`, `--no-verify`, a test run or merge chained to another command, an untested push to `main`, and the test tool run by hand. `docs/howto.md`, "Guards" |
+| `scripts/session-start.py` | When a session starts: reports whether `main` is behind or diverged from GitHub, uncommitted changes, and the last CI run. Changes nothing |
+| `scripts/check-tests.py` | In CI and before each merge: fails when tests were removed or newly skipped |
 | `docs/plan.md` | Finished steps, the current batch, outlines of later batches |
 | `docs/ideas.md`, `docs/bugs.md`, `docs/tweaks.md` | Parked ideas, known bugs, tiny changes. Nothing here is built mid-step |
 | `docs/features/` | One page per feature, each with a "Decisions" section |
@@ -35,15 +38,18 @@ Claude decides *how*, and keeps the repository organized for the next Claude ses
 | `docs/testing.md`, `docs/how-it-works.md` | What's tested; terms and layout of the code |
 | `scripts/check-docs.py` | Mechanical doc checks: links, anchors, named files, no built ideas left parked, `state.md`'s size |
 | `.github/workflows/ci.yml` | Optional CI: runs the tests and doc checks on GitHub for every push and pull request. Step 0 keeps it or deletes it. Skips the tests until step 0 |
-| `scripts/test.sh` | The one way to build and test. A stub until step 0 fills it in |
+| `scripts/test.sh` | The one way to build and test, and the pass marker the guard reads. Until step 0 it runs the template's own tests |
+| `tests/template/` | The template's own tests: the guards and `scripts/template.py`, fed sample input. Not shared; `/start-project` deletes it |
 | `scripts/template.py`, `.template-lock.json` | What the template owns in a project, and the check that it wasn't edited by hand |
 
 ## Shared text
 
 Some text is the template's in every project: the skills (all but `update-template`),
-`scripts/template.py`, `docs/features/_template.md`, and blocks inside other files between
-`template:start NAME` and `template:end NAME` markers (most of `CLAUDE.md`, the procedures in
-`docs/howto.md`, the rules at the top of `state.md`, and others). `/update-from-template` replaces it; everything else is the
+`scripts/template.py`, `scripts/session-start.py`, `docs/features/_template.md`, blocks inside
+other files between `template:start NAME` and `template:end NAME` markers (most of `CLAUDE.md`,
+the procedures in `docs/howto.md`, the rules at the top of `state.md`, the logic of
+`scripts/guard.py` and `scripts/check-tests.py`, and others), and the `hooks` key of
+`.claude/settings.json` (JSON has no comments for markers, so the template owns the key). `/update-from-template` replaces it; everything else is the
 project's. `scripts/template.py` explains how.
 
 ## Improving the template
@@ -81,8 +87,34 @@ Lines from the projects that `/update-template` set aside, so later runs don't p
   repeats a suite and counts failed runs (Lepine, 2026-12-10): only for projects with GPU tests;
   it belongs in such a project's own `scripts/test.sh`.
 
-When this repository's shared text changes (a block, or a file in `WHOLE_FILES` in
-`scripts/template.py`), run `scripts/template.py stamp` and commit `.template-lock.json` with the
+When this repository's shared text changes (a block, a file in `WHOLE_FILES` or a key in
+`OWNED_KEYS` in `scripts/template.py`), run `scripts/template.py stamp` and commit `.template-lock.json` with the
 change: `scripts/check-docs.py`, and so CI, fails until then. A new block needs the same name in
 the same file in every project; `/update-from-template` adds a missing one at the end of the file
 and says so.
+
+### Moving a project to the guards (December 2026)
+
+The guards (`docs/howto.md`, "Guards") reached the template after Antikythera, Foldscape and
+Lepine were made. Their next `/update-from-template` brings in:
+
+- the `hooks` key of `.claude/settings.json` (their own `permissions` stay as they are);
+- `scripts/session-start.py`, and `scripts/guard.py` and `scripts/check-tests.py` with empty
+  settings (new files, so they arrive whole);
+- the shortened rules in `CLAUDE.md` and the skills, and "Guards" in `docs/howto.md`.
+
+Each project then adds by hand, in the same update:
+
+1. **The pass marker in its real `scripts/test.sh`:** a full run (no arguments) deletes
+   `build/tests-passed` first, and after every test passed on a clean checkout
+   (`git diff --quiet HEAD`) writes `git rev-parse HEAD` there. The template's stub shows the
+   lines. Until then the guard refuses every push to `main`.
+2. **`TEST_TOOL`** at the top of `scripts/guard.py`: the test commands only, not the build
+   commands the project runs for other reasons. For example `^swift test\b` for the SwiftPM
+   projects (Antikythera, Lepine), `^xcodebuild\b.*\btest\b` for Foldscape.
+3. **`TEST_FILES`, `TEST_PATTERN` and `SKIP_PATTERN`** at the top of `scripts/check-tests.py`,
+   checked once against the number of tests `scripts/test.sh` reports.
+4. **The "Removed with the owner's OK" section** in `docs/testing.md` (a heading and its intro,
+   as in the template).
+5. **With CI:** in `.github/workflows/ci.yml`, `fetch-depth: 0` on the checkout and the "Tests
+   not removed or skipped" step, as in the template.

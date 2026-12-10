@@ -79,7 +79,7 @@ works"), ask for it in the same message, and request it as soon as the owner app
 
 ## 6. Merge
 
-Exactly as in `/next-step`, step 5 (the merge, test, push and, if the project has CI, CI bullets: CI isn't waited for), with the merge message
+Exactly as in `/next-step`, step 5 (the tests check, merge, test, push and, if the project has CI, CI bullets: CI isn't waited for), with the merge message
 starting "Light: …" and listing what was done. Then tell the owner what changed, what to try,
 and which checks ran and which didn't, and end by asking "Wrap up this session?" (as in
 `/next-step`, step 5).

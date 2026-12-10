@@ -1,0 +1,157 @@
+"""scripts/guard.py fed real PreToolUse hook input: exit 2 blocks, exit 0 allows."""
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+GUARD = ROOT / "scripts" / "guard.py"
+
+
+def git(cwd, *args):
+    subprocess.run(["git", "-C", str(cwd), *args], check=True, capture_output=True)
+
+
+class GuardTest(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        # A scratch repository on main with one commit, so push checks have something to read.
+        cls.tmp = Path(tempfile.mkdtemp())
+        cls.repo = cls.tmp / "repo"
+        cls.repo.mkdir()
+        git(cls.repo, "init", "-q", "-b", "main")
+        git(cls.repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q",
+            "--allow-empty", "-m", "first")
+        git(cls.repo, "branch", "step-1")
+
+    @classmethod
+    def tearDownClass(cls):
+        shutil.rmtree(cls.tmp)
+
+    def guard(self, command, script=GUARD, tool="Bash"):
+        event = {"session_id": "s", "hook_event_name": "PreToolUse", "tool_name": tool,
+                 "tool_input": {"command": command}, "cwd": str(self.repo)}
+        return subprocess.run([sys.executable, str(script)], input=json.dumps(event),
+                              capture_output=True, text=True)
+
+    def assertBlocked(self, command, says, **kw):
+        result = self.guard(command, **kw)
+        self.assertEqual(result.returncode, 2, f"not blocked: {command!r}")
+        self.assertIn(says, result.stderr)
+
+    def assertAllowed(self, command, **kw):
+        result = self.guard(command, **kw)
+        self.assertEqual(result.returncode, 0, f"blocked: {command!r}\n{result.stderr}")
+
+    def set_marker(self, text):
+        (self.repo / "build").mkdir(exist_ok=True)
+        (self.repo / "build" / "tests-passed").write_text(text)
+
+    def head(self):
+        return subprocess.run(["git", "-C", str(self.repo), "rev-parse", "main"],
+                              capture_output=True, text=True).stdout.strip()
+
+    def test_force_push_in_every_spelling(self):
+        for command in ["git push -f origin step-1", "git push --force", "git push -uf origin x",
+                        "git push --force-with-lease origin step-1",
+                        "git push --force-with-lease=step-1:abc origin step-1",
+                        "git push origin +step-1", "cd sub && git push --force",
+                        'bash -c "git push -f origin step-1"', "eval git push --force"]:
+            self.assertBlocked(command, "force-push")
+
+    def test_branch_capital_d(self):
+        for command in ["git branch -D step-1", "git branch --delete --force step-1",
+                        "git branch -d -f step-1", "git -C . branch -D x"]:
+            self.assertBlocked(command, "git branch -D")
+        self.assertAllowed("git branch -d step-1")
+        self.assertAllowed("git branch --force other main")   # moving a branch isn't deleting
+
+    def test_no_verify(self):
+        self.assertBlocked("git commit --no-verify -m x", "--no-verify")
+        self.assertBlocked("git push --no-verify origin step-1", "--no-verify")
+        self.assertBlocked("git commit -n -m x", "--no-verify")
+        self.assertBlocked("git commit -anm x", "--no-verify")
+
+    def test_quoted_text_is_not_a_flag(self):
+        self.assertAllowed('git commit -m "Never use -D or --force or --no-verify"')
+        self.assertAllowed("git commit -m 'git push -f is blocked; so is git branch -D'")
+        self.assertAllowed('git commit -m "-n is short for no-verify"')
+        self.assertAllowed('grep -n "git push --force" CLAUDE.md')
+        # A commit message in a here-document, as Claude Code writes them.
+        self.assertAllowed('git commit -m "$(cat <<\'EOF\'\nDon\'t git push -f; -D\nEOF\n)"')
+        self.assertAllowed("git commit -F - <<'EOF'\nwe don't git push --force\nEOF")
+
+    def test_test_sh_and_merge_must_stand_alone(self):
+        for command in ["scripts/test.sh | tail -5", "scripts/test.sh 2>&1 | tail",
+                        "scripts/test.sh && git push origin step-1", "scripts/test.sh; echo ok",
+                        "scripts/test.sh\ngit status", "./scripts/test.sh Group | grep FAIL",
+                        "sh scripts/test.sh | tail", "git merge --no-ff step-1 -m m && echo ok",
+                        "git merge step-1 | cat", "git merge step-1; scripts/test.sh"]:
+            self.assertBlocked(command, "as a command of its own")
+        for command in ["scripts/test.sh", "scripts/test.sh Group/test",
+                        "scripts/test.sh > build/out.txt 2>&1", "cd x && scripts/test.sh",
+                        "git checkout main && git merge --no-ff step-1 -m 'Step 1: x'",
+                        "git merge --abort && git status", "scripts/test.sh || echo failed"]:
+            self.assertAllowed(command)
+
+    def test_comments_and_trailing_operators(self):
+        self.assertBlocked("echo hi # a note\ngit push --force", "force-push")
+        self.assertBlocked("# don't forget\ngit branch -D x", "git branch -D")
+        self.assertBlocked("scripts/test.sh # all\ngit status", "as a command of its own")
+        self.assertAllowed("git commit -m 'issue #12 -D'")
+        self.assertAllowed("git status#x")
+        self.assertAllowed("scripts/test.sh\n")
+        self.assertAllowed("scripts/test.sh;")
+        self.assertAllowed("git merge --no-ff step-1 -m m  # the step\n")
+
+    def test_quoted_heredoc_marker_hides_nothing(self):
+        self.assertBlocked('git commit -m "see <<EOF"\ngit push -f', "force-push")
+        self.assertBlocked('cat <<< "x"\ngit push -f\nx', "force-push")
+
+    def test_unknown_folder_after_cd_still_checks_push_to_main(self):
+        self.set_marker("")
+        self.assertBlocked("cd - && git push", "tests-passed")
+        self.assertBlocked("cd $HOME/elsewhere && git push origin main", "tests-passed")
+
+    def test_push_to_main_needs_a_pass_on_that_commit(self):
+        self.set_marker("")
+        for command in ["git push origin main", "git push origin HEAD:main",
+                        "git push origin step-1:refs/heads/main", "git push",
+                        "git push origin", "git push --all origin"]:
+            self.assertBlocked(command, "tests-passed")   # the repo is on main
+        self.set_marker("0" * 40)
+        self.assertBlocked("git push origin main", "last full pass: 000000000000")
+        self.set_marker(self.head() + "\n")
+        self.assertAllowed("git push origin main")
+        self.assertAllowed("git push")
+
+    def test_other_pushes_pass(self):
+        self.set_marker("")
+        for command in ["git push -u origin step-1", "git push origin dropped/step-1",
+                        "git push origin step-1:step-1", "git push --tags origin"]:
+            self.assertAllowed(command)
+
+    def test_test_tool_setting(self):
+        self.assertAllowed("swift test")   # empty in the template: not checked
+        script = Path(self.tmp, "guard_set.py")
+        script.write_text(GUARD.read_text().replace(
+            'TEST_TOOL = r""', 'TEST_TOOL = r"^swift (build|test)\\b|^xcodebuild\\b"', 1))
+        for command in ["swift test", "swift test --filter X 2>&1", "cd a && swift build",
+                        "xcodebuild -scheme App test", "FOO=1 swift test"]:
+            self.assertBlocked(command, "test tool directly", script=script)
+        for command in ["scripts/test.sh", "swift --version", 'git commit -m "swift test"']:
+            self.assertAllowed(command, script=script)
+
+    def test_other_tools_and_bad_input_pass(self):
+        self.assertAllowed("git push -f", tool="Read")
+        self.assertAllowed('echo "unbalanced')
+        result = subprocess.run([sys.executable, str(GUARD)], input="not json",
+                                capture_output=True, text=True)
+        self.assertEqual(result.returncode, 0)
+
+
+if __name__ == "__main__":
+    unittest.main()

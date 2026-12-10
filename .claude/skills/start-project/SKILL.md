@@ -90,15 +90,23 @@ block, and a change every project would want goes under "Workflow changes to ups
   forbidden import, see it fail, remove it) and record that as a one-off check.
 - CI: record the choice in `CLAUDE.md`'s "Testing in this project". Without CI, delete
   `.github/workflows/ci.yml`. With it, `.github/workflows/ci.yml`: replace the toolchain step with what the project needs (setting up
-  the language and its dependencies), and delete the lines that skip the tests while
-  `TEMPLATE.md` exists.
+  the language and its dependencies).
 - `scripts/test.sh`: replace the stub with the real wrapper. Its header says how to run all, one
   group and one test, and what traps it guards against. Short summary on screen, full log in
-  `build/test.log`, exit code 0 only when every test passed. Make it executable. If the tool runs
+  `build/test.log`, exit code 0 only when every test passed. Keep the stub's **pass marker**
+  lines (marked so in it): a full run deletes `build/tests-passed`, and writes the commit hash
+  there after a pass on a checkout with no uncommitted changes; `scripts/guard.py` refuses a push
+  to `main` without it. Prove it once: a full passing run on a clean checkout writes the hash, a
+  filtered run doesn't. Make it executable. If the tool runs
   several test targets with a summary line each (SwiftPM does), add them all up, not just the last.
 - `docs/howto.md`: fill in "Build and run", "Tests", "Writing a test" and "Checking it works".
   Add project-specific batch-end checks if any (e.g. a validation run, a dependency audit).
   "Reading by kind of step" and "Project additions" start empty and grow with the project.
+- The guards' settings, at the top of each script: `TEST_TOOL` in `scripts/guard.py` (the
+  commands that run the test tool directly, e.g. `^swift test\b`; not the build commands), and `TEST_FILES`,
+  `TEST_PATTERN` and `SKIP_PATTERN` in `scripts/check-tests.py` (the examples there cover common
+  tools). Prove each once: `python3 scripts/guard.py --explain '<the tool command>'` says
+  blocked, and `scripts/check-tests.py` counts as many tests as the test tool runs.
 - `scripts/check-docs.py`'s settings at the top (e.g. `PATH_PREFIXES` when the code sits in one
   folder the docs leave out).
 - `docs/plan.md`: Part 1 as agreed. `docs/how-it-works.md`: the folders and terms as far as they
@@ -112,7 +120,8 @@ block, and a change every project would want goes under "Workflow changes to ups
 - `scripts/check-docs.py`: if the project has a natural extra check (test names named in docs
   exist, a count in a doc matches the code), add it now, between the two shared blocks, or note
   it in `docs/tweaks.md`.
-- Delete `TEMPLATE.md` and `.claude/skills/update-template/` (the template maintainer's tool).
+- Delete `TEMPLATE.md`, `.claude/skills/update-template/` (the template maintainer's tool) and
+  `tests/template/` (the template's own tests).
   Keep `.claude/skills/start-project/` only if the owner wants it; it does nothing once the
   template is set up.
 
