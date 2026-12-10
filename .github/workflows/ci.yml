@@ -34,11 +34,12 @@ jobs:
       - name: Tests
         run: scripts/test.sh
 
-      # Fewer tests or new skip markers than the commit before (a push) or the base (a pull
-      # request, whose checkout is a merge onto the base).
+      # Fewer tests or new skip markers than main before the push, or than the base of a pull
+      # request (whose checkout is a merge onto the base, so HEAD^ is the base). A pull
+      # request's own event.before is its previous head, so it's used for pushes only.
       - name: Tests not removed or skipped
         if: ${{ !cancelled() }}
-        run: python3 scripts/check-tests.py --base "${{ github.event.before || 'HEAD^' }}"
+        run: python3 scripts/check-tests.py --base "${{ github.event_name == 'push' && github.event.before || 'HEAD^' }}"
 
       - name: Doc checks
         if: ${{ !cancelled() }}

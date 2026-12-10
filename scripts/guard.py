@@ -28,8 +28,9 @@ Blocked, each with a one-line reason and what to do instead:
 How it reads a command: split like the shell does (quoted text is one word, so
 `git commit -m "no -D"` passes), into simple commands at `&&`, `||`, `|`, `;`, `&`, new lines and
 parentheses; here-document bodies are dropped first; `bash -c "..."` and `eval "..."` are read
-too; `cd DIR` is followed for the commands after it. It can't see commands built from variables
-or run inside another script, git aliases, or a commit-message text that is a lone `&&`.
+too; `cd DIR` is followed for the commands after it; `# comments` are dropped. It can't see
+commands built from variables or run inside another script, git aliases, or a commit-message
+text that is a lone `&&`.
 
     python3 scripts/guard.py --explain 'git push -f'   # debugging: print the verdict
 """
@@ -50,26 +51,56 @@ TEST_TOOL = globals().get("TEST_TOOL", "")
 
 
 def drop_heredoc_bodies(command):
-    """Remove here-document bodies (text, not commands), keeping the line that opens each."""
+    """Remove here-document bodies (text, not commands), keeping the line that opens each. A
+    body is dropped only up to its closing line, and only if that line exists: a `<<WORD` that
+    is really quoted text then costs nothing. `<<<` (a here-string) has no body."""
     out, lines, i = [], command.split("\n"), 0
     while i < len(lines):
         line = lines[i]
         out.append(line)
         i += 1
-        for delim in re.findall(r"<<-?\s*['\"]?([\w.-]+)['\"]?", line):
-            while i < len(lines) and lines[i].strip() != delim:
-                i += 1
-            if i < len(lines):
-                out.append(lines[i])   # the closing delimiter
-                i += 1
+        for delim in re.findall(r"(?<!<)<<-?(?!<)\s*['\"]?([\w.-]+)['\"]?", line):
+            end = next((j for j in range(i, len(lines)) if lines[j].strip() == delim), None)
+            if end is not None:
+                out.append(lines[end])   # the closing delimiter
+                i = end + 1
     return "\n".join(out)
+
+
+def drop_comments(command):
+    """Remove `# ...` comments, keeping the new line that ends each (shlex's own comment
+    handling swallows it, which would join the next line's command to this one)."""
+    out, quote, i = [], None, 0
+    while i < len(command):
+        c = command[i]
+        if quote:
+            if c == "\\" and quote == '"' and i + 1 < len(command):
+                out.append(command[i:i + 2])
+                i += 2
+                continue
+            if c == quote:
+                quote = None
+        elif c == "\\" and i + 1 < len(command):
+            out.append(command[i:i + 2])
+            i += 2
+            continue
+        elif c in "'\"":
+            quote = c
+        elif c == "#" and (i == 0 or command[i - 1] in " \t\n;&|()"):
+            while i < len(command) and command[i] != "\n":
+                i += 1
+            continue
+        out.append(c)
+        i += 1
+    return "".join(out)
 
 
 def simple_commands(command):
     """[(words, operator after it)] for each simple command; None if it doesn't parse."""
-    lexer = shlex.shlex(drop_heredoc_bodies(command), posix=True,
+    lexer = shlex.shlex(drop_comments(drop_heredoc_bodies(command)), posix=True,
                         punctuation_chars="();<>|&\n")
     lexer.whitespace = " \t\r"
+    lexer.commenters = ""
     lexer.whitespace_split = True
     try:
         tokens = list(lexer)
@@ -83,6 +114,9 @@ def simple_commands(command):
             words = []
         else:
             words.append(token)
+    # An operator with no command after it (a trailing `;` or new line) runs nothing after.
+    if result:
+        result[-1] = (result[-1][0], None)
     return result
 
 
@@ -146,7 +180,7 @@ def check_push(args, cwd):
     if "--all" in args or "--branches" in args or "--mirror" in args:
         sources.append("main")
     elif len(positional) <= 1 and "--tags" not in args:   # `git push [origin]`: this branch
-        if current == "main":
+        if current in ("main", None):   # None: unknown, so it may be main
             sources.append("main")
     for spec in positional[1:]:
         src, _, dst = spec.lstrip("+").partition(":")
@@ -188,8 +222,9 @@ def check_command(command, cwd, depth=0):
             continue
         if name in SHELLS and len(words) > 1:   # `sh scripts/test.sh` is still test.sh
             words, name = words[1:], os.path.basename(words[1])
-        if name == "cd" and len(words) > 1:
-            cwd = Path(cwd, os.path.expanduser(words[1]))
+        if name == "cd":   # `cd`, `cd -` or `cd $X`: folder unknown, keep the last known one
+            if len(words) > 1 and words[1] != "-" and "$" not in words[1]:
+                cwd = Path(cwd, os.path.expanduser(words[1]))
             continue
 
         is_test_sh = words[0].endswith("scripts/test.sh") or (

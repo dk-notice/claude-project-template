@@ -13,7 +13,9 @@
 # writes the commit hash there. scripts/guard.py refuses a push to main without it. The lines
 # that do it are marked "pass marker" below; copy them into the real wrapper.
 #
-# Until step 0 (while TEMPLATE.md exists) this runs the template's own tests, tests/template/.
+# Until step 0 (while TEMPLATE.md exists) this runs the template's own tests, tests/template/:
+#   scripts/test.sh                                  all of them
+#   scripts/test.sh guard_test.GuardTest.test_no_verify   one file, class or test
 
 cd "$(dirname "$0")/.." || exit 1
 mkdir -p build
@@ -24,7 +26,11 @@ if [ ! -f TEMPLATE.md ]; then
     exit 1
 fi
 
-python3 -m unittest discover -s tests/template -p '*_test.py' "$@" > build/test.log 2>&1
+if [ $# -eq 0 ]; then
+    python3 -m unittest discover -s tests/template -p '*_test.py' > build/test.log 2>&1
+else
+    (cd tests/template && python3 -m unittest "$@") > build/test.log 2>&1
+fi
 status=$?
 tail -n 3 build/test.log | grep -E '^(Ran|OK|FAILED)'
 [ $status -ne 0 ] && echo "Full log: build/test.log"

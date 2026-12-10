@@ -97,6 +97,25 @@ class GuardTest(unittest.TestCase):
                         "git merge --abort && git status", "scripts/test.sh || echo failed"]:
             self.assertAllowed(command)
 
+    def test_comments_and_trailing_operators(self):
+        self.assertBlocked("echo hi # a note\ngit push --force", "force-push")
+        self.assertBlocked("# don't forget\ngit branch -D x", "git branch -D")
+        self.assertBlocked("scripts/test.sh # all\ngit status", "as a command of its own")
+        self.assertAllowed("git commit -m 'issue #12 -D'")
+        self.assertAllowed("git status#x")
+        self.assertAllowed("scripts/test.sh\n")
+        self.assertAllowed("scripts/test.sh;")
+        self.assertAllowed("git merge --no-ff step-1 -m m  # the step\n")
+
+    def test_quoted_heredoc_marker_hides_nothing(self):
+        self.assertBlocked('git commit -m "see <<EOF"\ngit push -f', "force-push")
+        self.assertBlocked('cat <<< "x"\ngit push -f\nx', "force-push")
+
+    def test_unknown_folder_after_cd_still_checks_push_to_main(self):
+        self.set_marker("")
+        self.assertBlocked("cd - && git push", "tests-passed")
+        self.assertBlocked("cd $HOME/elsewhere && git push origin main", "tests-passed")
+
     def test_push_to_main_needs_a_pass_on_that_commit(self):
         self.set_marker("")
         for command in ["git push origin main", "git push origin HEAD:main",
