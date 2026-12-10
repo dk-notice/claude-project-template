@@ -23,6 +23,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0   # the tests check compares with an earlier commit
 
       # step 0: set up the language and its dependencies, e.g. actions/setup-python,
       # actions/setup-node, or a Rust toolchain, then install the project's dependencies.
@@ -31,6 +33,12 @@ jobs:
 
       - name: Tests
         run: scripts/test.sh
+
+      # Fewer tests or new skip markers than the commit before (a push) or the base (a pull
+      # request, whose checkout is a merge onto the base).
+      - name: Tests not removed or skipped
+        if: ${{ !cancelled() }}
+        run: python3 scripts/check-tests.py --base "${{ github.event.before || 'HEAD^' }}"
 
       - name: Doc checks
         if: ${{ !cancelled() }}

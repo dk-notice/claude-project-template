@@ -2,8 +2,8 @@
   "template_commit": "template",
   "files": {
     ".claude/skills/light-step/SKILL.md": "80f4556a2c807df9",
-    ".claude/skills/next-step/SKILL.md": "272e6760bf70b78a",
-    ".claude/skills/start-project/SKILL.md": "07305979f94bad93",
+    ".claude/skills/next-step/SKILL.md": "1e72949ae2a08de0",
+    ".claude/skills/start-project/SKILL.md": "5d1f386704a71672",
     ".claude/skills/update-from-template/SKILL.md": "0dc305f80d608367",
     "docs/features/_template.md": "4796bd8bb6bf629e",
     "scripts/session-start.py": "c1ab77d79dd57b93",
@@ -20,6 +20,7 @@
     "docs/tweaks.md#intro": "df07e71b63473cdb",
     "scripts/check-docs.py#main": "4e1f6f146fb1fa02",
     "scripts/check-docs.py#report": "21a7dd5f8d944c34",
+    "scripts/check-tests.py#check-tests": "b8afdefeedd3def2",
     "scripts/guard.py#guard": "e757d3029cadc647",
     "state.md#state-rules": "7db72745764d8aac"
   },

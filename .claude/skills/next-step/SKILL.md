@@ -95,6 +95,8 @@ Kind of session, from the arguments or the plan:
   fact-check and `state.md`. If this step changed how we work in a way that isn't specific to this
   project, add a line under "Workflow changes to upstream" in `state.md`. Tell the owner in one
   line that `state.md` was updated.
+- Run `scripts/check-tests.py` on the branch: it fails if tests were removed or skipped. Fix
+  that, or, if the owner agreed to a removal, name each test where its message says.
 - Merge into `main`, then test `main`. If `git status --short` shows uncommitted changes, stop and
   tell the owner. Otherwise `git checkout main`, `git merge --no-ff <branch> -m "Step NN: …"`,
   then `scripts/test.sh`, and after it passes `git push origin main`. Run the merge and the test

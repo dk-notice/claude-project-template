@@ -102,6 +102,11 @@ block, and a change every project would want goes under "Workflow changes to ups
 - `docs/howto.md`: fill in "Build and run", "Tests", "Writing a test" and "Checking it works".
   Add project-specific batch-end checks if any (e.g. a validation run, a dependency audit).
   "Reading by kind of step" and "Project additions" start empty and grow with the project.
+- The guards' settings, at the top of each script: `TEST_TOOL` in `scripts/guard.py` (the
+  commands that run the test tool directly, e.g. `^swift (build|test)\b`), and `TEST_FILES`,
+  `TEST_PATTERN` and `SKIP_PATTERN` in `scripts/check-tests.py` (the examples there cover common
+  tools). Prove each once: `python3 scripts/guard.py --explain '<the tool command>'` says
+  blocked, and `scripts/check-tests.py` counts as many tests as the test tool runs.
 - `scripts/check-docs.py`'s settings at the top (e.g. `PATH_PREFIXES` when the code sits in one
   folder the docs leave out).
 - `docs/plan.md`: Part 1 as agreed. `docs/how-it-works.md`: the folders and terms as far as they
@@ -115,7 +120,8 @@ block, and a change every project would want goes under "Workflow changes to ups
 - `scripts/check-docs.py`: if the project has a natural extra check (test names named in docs
   exist, a count in a doc matches the code), add it now, between the two shared blocks, or note
   it in `docs/tweaks.md`.
-- Delete `TEMPLATE.md` and `.claude/skills/update-template/` (the template maintainer's tool).
+- Delete `TEMPLATE.md`, `.claude/skills/update-template/` (the template maintainer's tool) and
+  `tests/template/` (the template's own tests).
   Keep `.claude/skills/start-project/` only if the owner wants it; it does nothing once the
   template is set up.
 

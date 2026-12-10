@@ -1,0 +1,118 @@
+"""scripts/check-tests.py on a scratch repository with Python-style tests: a removed or newly
+skipped test fails the check unless docs/testing.md names it as agreed."""
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+
+SCRIPT = Path(__file__).resolve().parents[2] / "scripts" / "check-tests.py"
+SETTINGS = '''TEST_FILES = ("tests/**/test_*.py",)
+TEST_PATTERN = r"^\\s*def\\s+(test_\\w+)"
+SKIP_PATTERN = r"@skip"
+'''
+TWO_TESTS = "def test_a():\n    pass\n\ndef test_b():\n    pass\n"
+
+
+class CheckTestsTest(unittest.TestCase):
+    def setUp(self):
+        self.repo = Path(tempfile.mkdtemp())
+        (self.repo / "scripts").mkdir()
+        text = SCRIPT.read_text()
+        settings_end = text.index("# template:start")
+        (self.repo / "scripts" / "check-tests.py").write_text(SETTINGS + text[settings_end:])
+        (self.repo / "tests" / "unit").mkdir(parents=True)
+        (self.repo / "docs").mkdir()
+        self.write("tests/unit/test_one.py", TWO_TESTS)
+        self.write("docs/testing.md", "# Testing\n")
+        self.git("init", "-q", "-b", "main")
+        self.commit("tests")
+        self.git("checkout", "-q", "-b", "step-1")
+
+    def tearDown(self):
+        shutil.rmtree(self.repo)
+
+    def git(self, *args):
+        subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@t", "-C",
+                        str(self.repo), *args], check=True, capture_output=True)
+
+    def write(self, rel, text):
+        (self.repo / rel).write_text(text)
+
+    def commit(self, message):
+        self.git("add", "-A")
+        self.git("commit", "-q", "-m", message)
+
+    def check(self, *args, script=None):
+        return subprocess.run([sys.executable, str(script or self.repo / "scripts/check-tests.py"),
+                               *args], capture_output=True, text=True)
+
+    def test_unchanged_passes(self):
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stdout)
+        self.assertIn("2 tests", result.stdout)
+
+    def test_removed_test_fails_and_is_named(self):
+        self.write("tests/unit/test_one.py", "def test_a():\n    pass\n")
+        result = self.check()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("2 tests at", result.stdout)
+        self.assertIn("Gone: test_b", result.stdout)
+
+    def test_deleted_file_fails(self):
+        (self.repo / "tests/unit/test_one.py").unlink()
+        self.assertEqual(self.check().returncode, 1)
+
+    def test_agreed_removal_passes(self):
+        self.write("tests/unit/test_one.py", "def test_a():\n    pass\n")
+        self.write("docs/testing.md", "# Testing\n\n## Removed with the owner's OK\n\n"
+                   "- `test_b`: covered by test_a (owner, 2026-12-10)\n")
+        self.assertEqual(self.check().returncode, 0)
+
+    def test_name_listed_elsewhere_in_the_doc_does_not_count(self):
+        self.write("tests/unit/test_one.py", "def test_a():\n    pass\n")
+        self.write("docs/testing.md", "# Testing\n\n- `test_b` is slow\n")
+        self.assertEqual(self.check().returncode, 1)
+
+    def test_rename_passes(self):
+        self.write("tests/unit/test_one.py", TWO_TESTS.replace("test_b", "test_b_renamed"))
+        self.assertEqual(self.check().returncode, 0)
+
+    def test_new_skip_fails_unless_its_file_is_agreed(self):
+        self.write("tests/unit/test_one.py", TWO_TESTS.replace("def test_b", "@skip\ndef test_b"))
+        result = self.check()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("tests/unit/test_one.py: 1 new skip", result.stdout)
+        self.write("docs/testing.md", "## Removed with the owner's OK\n\n"
+                   "- `tests/unit/test_one.py`: test_b skipped until the fix (owner, 2026-12-10)\n")
+        self.assertEqual(self.check().returncode, 0)
+
+    def test_on_main_compares_with_the_commit_before(self):
+        self.git("checkout", "-q", "main")
+        self.write("tests/unit/test_one.py", "def test_a():\n    pass\n")
+        self.commit("drop test_b")
+        self.assertEqual(self.check().returncode, 1)
+        self.assertEqual(self.check("--base", "HEAD").returncode, 0)
+
+    def test_compares_with_where_the_branch_left_main(self):
+        # Main gains a test after the branch starts; the branch didn't remove anything.
+        self.git("checkout", "-q", "main")
+        self.write("tests/unit/test_two.py", "def test_c():\n    pass\n")
+        self.commit("more on main")
+        self.git("checkout", "-q", "step-1")
+        self.assertEqual(self.check().returncode, 0)
+
+    def test_unknown_base_fails(self):
+        result = self.check("--base", "no-such-ref")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("fetch-depth", result.stdout)
+
+    def test_not_set_up_passes_with_a_note(self):
+        result = self.check(script=SCRIPT)
+        self.assertEqual(result.returncode, 0)
+        self.assertIn("not set up", result.stdout)
+
+
+if __name__ == "__main__":
+    unittest.main()
