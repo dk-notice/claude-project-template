@@ -6,7 +6,7 @@
     ".claude/skills/start-project/SKILL.md": "add4fc3ec709ffa5",
     ".claude/skills/update-from-template/SKILL.md": "0dc305f80d608367",
     "docs/features/_template.md": "4796bd8bb6bf629e",
-    "scripts/template.py": "0f445aebbfe3c43b"
+    "scripts/template.py": "4e7fe068c93428ef"
   },
   "blocks": {
     ".gitignore#basics": "bed56d2f802338de",
@@ -20,5 +20,6 @@
     "scripts/check-docs.py#main": "4e1f6f146fb1fa02",
     "scripts/check-docs.py#report": "21a7dd5f8d944c34",
     "state.md#state-rules": "7db72745764d8aac"
-  }
+  },
+  "keys": {}
 }
