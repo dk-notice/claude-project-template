@@ -26,6 +26,7 @@ Claude decides *how*, and keeps the repository organized for the next Claude ses
 | `.claude/skills/next-step/` | The whole session loop: read → propose → wait → build → check → review → docs → merge |
 | `.claude/skills/light-step/` | Small work: reads the lists, offers a menu, owner picks, lighter doc checks |
 | `.claude/skills/update-from-template/` | Brings the template's latest shared text into a project, and moves an older project to the shared-block layout |
+| `.claude/skills/update-template/` | The maintainer's tool, run in this repository only: copies the projects' workflow lessons into the shared text. Not shared; `/start-project` deletes it |
 | `.claude/settings.json` | Denies MCP servers a coding project doesn't need, to keep context small |
 | `docs/plan.md` | Finished steps, the current batch, outlines of later batches |
 | `docs/ideas.md`, `docs/bugs.md`, `docs/tweaks.md` | Parked ideas, known bugs, tiny changes. Nothing here is built mid-step |
@@ -39,18 +40,39 @@ Claude decides *how*, and keeps the repository organized for the next Claude ses
 
 ## Shared text
 
-Some text is the template's in every project: the skills, `scripts/template.py`,
-`docs/features/_template.md`, and blocks inside other files between `template:start NAME` and
-`template:end NAME` markers (most of `CLAUDE.md`, the procedures in `docs/howto.md`, the rules at
-the top of `state.md`, and others). `/update-from-template` replaces it; everything else is the
+Some text is the template's in every project: the skills (all but `update-template`),
+`scripts/template.py`, `docs/features/_template.md`, and blocks inside other files between
+`template:start NAME` and `template:end NAME` markers (most of `CLAUDE.md`, the procedures in
+`docs/howto.md`, the rules at the top of `state.md`, and others). `/update-from-template` replaces it; everything else is the
 project's. `scripts/template.py` explains how.
 
 ## Improving the template
 
 The workflow will change inside real projects. When a session changes a rule that isn't specific
 to its project (in `CLAUDE.md`'s "How we work", a skill, or `docs/howto.md`'s generic sections),
-`/next-step` notes it in `state.md` under "Workflow changes to upstream". Bring those back here
-from time to time.
+`/next-step` notes it in `state.md` under "Workflow changes to upstream".
+
+To bring those lines back here, open a session in a clone of this repository, with the projects'
+folders beside it, and type **`/update-template`**. It reads each project's lines (from its
+`main`, changing nothing there), groups and rewords them for any project, and shows a plain list
+of what would go where. After your OK it edits the shared text, stamps the lock, dry-runs each
+project's next `/update-from-template` to show what it would bring in and that no project text is
+lost, then commits and pushes `main`. Each project deletes its copied lines at its next update.
+
+### Projects made from this template
+
+The folders `/update-template` reads, beside this repository's clone:
+
+| Folder | Repository |
+|---|---|
+| `antikythera` | `dk-notice/antikythera` |
+| `foldscape` | `dk-notice/foldscape` |
+| `lepine` | `dk-notice/lepine` |
+
+### Considered, not adopted
+
+Lines from the projects that `/update-template` set aside, so later runs don't propose them again
+(line, project, reason, date). None yet.
 
 When this repository's shared text changes (a block, or a file in `WHOLE_FILES` in
 `scripts/template.py`), run `scripts/template.py stamp` and commit `.template-lock.json` with the

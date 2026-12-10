@@ -112,8 +112,9 @@ block, and a change every project would want goes under "Workflow changes to ups
 - `scripts/check-docs.py`: if the project has a natural extra check (test names named in docs
   exist, a count in a doc matches the code), add it now, between the two shared blocks, or note
   it in `docs/tweaks.md`.
-- Delete `TEMPLATE.md`. Keep `.claude/skills/start-project/` only if the owner wants it; it does
-  nothing once the template is set up.
+- Delete `TEMPLATE.md` and `.claude/skills/update-template/` (the template maintainer's tool).
+  Keep `.claude/skills/start-project/` only if the owner wants it; it does nothing once the
+  template is set up.
 
 ## 5. Finish
 
