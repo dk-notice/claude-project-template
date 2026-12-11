@@ -57,7 +57,7 @@ a session doing a procedure reads both. -->
 Every step leaves the docs as true as the code (`CLAUDE.md`). Before merging:
 
 1. **Feature page** (`docs/features/`) of each feature the step changed: what it does, how to use
-   it, how it works, files, how it was checked, not checked, known limits, decisions (template in
+   it, how it works, files (the code and its tests), known limits, decisions (template in
    `docs/features/_template.md`). A new feature gets a new page, listed in
    `docs/features/README.md`.
 2. **README** if a user would see the change.
@@ -76,11 +76,9 @@ Every step leaves the docs as true as the code (`CLAUDE.md`). Before merging:
    `scripts/check-docs.py` holds it, or say what to count. In the plan, name the thing, not the
    number.
 6. **One-off checks** leave nothing in the repository: a fault planted to prove a test catches it,
-   a before/after comparison, a timing, a throwaway test. Each answers one question once. Give
-   each one line under "How it was checked" on the feature page, saying what was done and what
-   happened, ending "(one-off, step NN)"; the details go in the merge commit's message. Nobody can
-   re-check such a line, so keep it to what was seen, and tell the fact-check agent to check only
-   that the tests and files it names exist.
+   a before/after comparison, a timing, a throwaway test. Each answers one question once: say
+   what was done and what happened in the merge commit's message (and the report), not on a
+   feature page, where it would pile up and nobody could re-check it.
 7. **Fact-check:** run `scripts/check-docs.py`, then a separate agent reads every changed doc
    against the code and lists what's wrong or missing; fix the real ones. (In the project this
    workflow came from, it found real errors in nearly every session.) A `/light-step` session skips
@@ -96,7 +94,7 @@ form, e.g. JSON with sorted keys); record it twice and compare the two first: so
 change from run to run on unchanged code (an order taken from a dictionary, a timestamp), and
 it is cheaper to find that before the cleanup. Then do the same on the new commit and compare
 byte for byte. Delete
-the throwaway test and record the check as a one-off ("Docs for a step", 6). A tidy-up that could
+the throwaway test and note the check in the merge commit ("Docs for a step", 6). A tidy-up that could
 change a result's last digit is left alone, even where the code repeats itself.
 
 Areas can be tidied in parallel, each on its own branch and worktree, if each owns one set of files

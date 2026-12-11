@@ -251,3 +251,16 @@ By hand, optional: in the project's own `scripts/test.sh`, pass the test tool's 
 `record-pass.py --seconds` where the tool reports it. In a light step when the owner chooses:
 trim `docs/testing.md` to what each suite covers, cut finished-step detail from `state.md`'s
 "Now", and lower the project's own `STATE_LIMIT` once it fits.
+
+### Feature pages without test sections (December 2026)
+
+Feature pages drop "How it was checked" and "Not checked" (owner, 2026-12-11): they mostly
+paraphrased test assertions and piled up one-off checks (80 of 281 lines on one Antikythera page),
+and were where the fact-check found the most errors. The page's "Files" lists the tests that
+guard the feature; "Known limits" holds what isn't verified; one-off checks go only in the merge
+commit message; Decisions say why, not which test guards it. What is tested, per suite, is in
+`docs/testing.md`.
+
+Nothing breaks before a project trims: the old sections are simply no longer kept up. In a light
+step when the owner chooses: per page, move the test files into "Files" and anything still true
+from "Not checked" into "Known limits", then delete both sections.

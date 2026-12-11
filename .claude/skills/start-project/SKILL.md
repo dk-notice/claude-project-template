@@ -94,7 +94,7 @@ block, and a change every project would want goes under "Workflow changes to ups
 - **The architecture test:** a test, run by `scripts/test.sh`, that reads the project's source
   files and fails when a folder imports one the table forbids. It passes on the skeleton and is
   named in `CLAUDE.md`'s Architecture section. Prove once that it catches a violation (add a
-  forbidden import, see it fail, remove it) and record that as a one-off check.
+  forbidden import, see it fail, remove it) and say so in the step's commit message.
 - CI: record the choice in `CLAUDE.md`'s "Testing in this project". Without CI, delete
   `.github/workflows/ci.yml`. With it, `.github/workflows/ci.yml`: replace the toolchain step with what the project needs (setting up
   the language and its dependencies).
