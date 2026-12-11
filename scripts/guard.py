@@ -297,7 +297,9 @@ def check_command(command, cwd, depth=0):
 
         is_test_sh = words[0].endswith("scripts/test.sh") or (
             words[0] == "test.sh" and Path(cwd).name == "scripts")
-        is_land = any(w.endswith("scripts/land.py") for w in words[:2])
+        is_land = words[0].endswith("scripts/land.py") or (
+            re.match(r"python3?$", name) is not None and len(words) > 1
+            and words[1].endswith("scripts/land.py"))
         sub, args, repo = split_git(words, cwd) if name == "git" else (None, [], cwd)
         is_merge = sub == "merge" and not {"--abort", "--quit"} & set(args)
         if (is_test_sh or is_land or is_merge) and op_after in CHAIN_AFTER:

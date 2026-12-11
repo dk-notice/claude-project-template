@@ -23,7 +23,7 @@
     "scripts/check-docs.py#main": "ad828034629d9c06",
     "scripts/check-docs.py#report": "df864719f1ec6f8e",
     "scripts/check-tests.py#check-tests": "5d109de4f01d70da",
-    "scripts/guard.py#guard": "8a1d5904638c3c55",
+    "scripts/guard.py#guard": "982d048afac77c1f",
     "state.md#state-rules": "7db72745764d8aac"
   },
   "keys": {

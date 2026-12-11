@@ -109,7 +109,8 @@ class GuardTest(unittest.TestCase):
         for command in ["scripts/test.sh", "scripts/test.sh Group/test",
                         "scripts/test.sh > build/out.txt 2>&1", "cd x && scripts/test.sh",
                         "git checkout main && git merge --no-ff step-1 -m 'Step 1: x'",
-                        "git merge --abort && git status", "scripts/test.sh || echo failed"]:
+                        "git merge --abort && git status", "scripts/test.sh || echo failed",
+                        "ls scripts/land.py; echo listed"]:
             self.assertAllowed(command)
 
     def test_comments_and_trailing_operators(self):
