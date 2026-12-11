@@ -61,7 +61,9 @@ Every step leaves the docs as true as the code (`CLAUDE.md`). Before merging:
    `docs/features/_template.md`). A new feature gets a new page, listed in
    `docs/features/README.md`.
 2. **README** if a user would see the change.
-3. **`docs/testing.md`** if a suite, a kind of test or a gap was added or removed. Name only tests
+3. **`docs/testing.md`** if a suite, a kind of test or a gap was added or removed: what each suite
+   covers and what it doesn't, in a few lines, not each test's assertions (the test names and
+   code say that, and a paraphrase of every test goes stale with every step). Name only tests
    that exist.
 4. **`docs/how-it-works.md`** for any change to terms, folders or layers.
 5. **Decisions and the plan's table.** Every choice of the step that a later change could undo by
@@ -239,6 +241,15 @@ history, which catches faults that many step reviews pass.
    - not taken: add it to "Not taken" in `docs/ideas.md` with the reason, so it isn't raised
      again. Points already on that list are dropped without a note.
 4. Say under "Batch-end checks" in `docs/plan.md` how many points came back and where each went.
+
+### Outside review (optional)
+
+A review by a different AI model breaks the blind spots one model family shares (it designed,
+wrote, tested and reviewed the same code). Offer it to the owner; they run it, since it's their
+account: another model (Gemini, ChatGPT, …) given the repository and asked for a critique with
+concrete bugs, file and line. Check every claim against the code before acting on it: some will
+be wrong or already handled. Sort the real ones as in "Fresh-eyes code review", step 3, and note
+under "Batch-end checks" how many points came back and where each went.
 
 ### Trimming `state.md` and `docs/plan.md`
 

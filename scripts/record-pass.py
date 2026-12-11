@@ -5,6 +5,10 @@ scripts/test.sh calls it twice in a full run (no arguments), and never for one g
 
     python3 scripts/record-pass.py --start   # before the tests: forget the last pass
     python3 scripts/record-pass.py           # after every test passed
+    python3 scripts/record-pass.py --seconds 21.5   # the same, with the test tool's own timing
+
+Without --seconds the run time is the whole run since --start, a build included, so a cold build
+reads as slower tests. When the test tool reports how long the tests took, test.sh passes that.
 
 The second call, on a checkout with nothing uncommitted and no untracked files git doesn't
 ignore (`git status --porcelain` empty), writes the commit to build/tests-passed (scripts/guard.py
@@ -53,9 +57,12 @@ def main():
         return 0
     MARKER.write_text(head + "\n")
     try:
-        seconds = round(time.time() - float(STARTED.read_text()))
-    except (OSError, ValueError):
-        return 0   # no start recorded: the pass stands, its time is unknown
+        if sys.argv[1:2] == ["--seconds"]:
+            seconds = round(float(sys.argv[2]))
+        else:
+            seconds = round(time.time() - float(STARTED.read_text()))
+    except (OSError, ValueError, IndexError):
+        return 0   # no time known: the pass stands, its time isn't logged
     with TIMES_LOG.open("a") as log:
         log.write(f"{head} {seconds}\n")
     return 0

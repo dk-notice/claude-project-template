@@ -42,8 +42,9 @@ the guard lets a branch merge into main only once its last commit passed.
 
 The lists' lines look like: - `testName` or `Tests/File.swift`: why (owner, 2026-12-10), and
 - `oldName` -> `newName`: why (2026-12-10). A rename needs no OK; a weakened replacement is the
-review's to catch. A test commented out in a block comment (`/* */`) still counts, and a case
-removed from a parameterized test isn't seen: the check reads text, it doesn't parse.
+review's to catch. A test commented out line by line (`//`, `# `) doesn't count; one inside a
+block comment (`/* */`) still does, and a case removed from a parameterized test isn't seen: the
+check reads text, it doesn't parse.
 It can't tell a test weakened from inside (an assert deleted): that stays the reviewer's job.
 
 It also prints the change's test cost, for the step's report: tests added and gone, and the
@@ -63,6 +64,10 @@ AGREED_HEADING = "Removed with the owner's OK"
 RENAMED_HEADING = "Renamed"
 TIMES_LOG = root / "build" / "test-times.log"
 PASS_MARKER = root / "build" / "check-tests-passed"
+# Whole-line comments: `//` (Swift, C, JS, Rust, Go) and `# ` with a space (Python; Swift's
+# `#expect` and `#if` have none). Block comments aren't stripped: `/*` inside a string (a glob
+# like "**/*.swift") would hide everything up to the next `*/`.
+COMMENT_LINE = re.compile(r"^[ \t]*(?://|# ).*$", re.MULTILINE)
 HISTORY_DOCS = {"docs/plan.md", "docs/ideas.md", "docs/bugs.md", "docs/tweaks.md"}
 TEST_FILES = tuple(globals().get("TEST_FILES", ()))
 TEST_PATTERN = globals().get("TEST_PATTERN", "")
@@ -99,6 +104,7 @@ def scan(texts):
     test_re = re.compile(TEST_PATTERN, re.MULTILINE)
     skip_re = re.compile(SKIP_PATTERN, re.MULTILINE) if SKIP_PATTERN else None
     for path, text in texts.items():
+        text = COMMENT_LINE.sub("", text)   # a test commented out isn't a test
         for m in test_re.finditer(text):
             tests[m.group(1) if test_re.groups else m.group(0).strip()] += 1
         if skip_re:

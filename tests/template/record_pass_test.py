@@ -33,6 +33,9 @@ class RecordPassTest(unittest.TestCase):
         head = git("rev-parse", "HEAD")
         self.assertEqual(marker.read_text().strip(), head)
         self.assertRegex(log.read_text(), rf"^{head} \d+\n$")
+        record("--seconds", "21.6")   # the test tool's own timing, build left out
+        self.assertEqual(log.read_text().splitlines()[-1], f"{head} 22")
+        log.write_text(f"{head} 1\n")
 
         record("--start")   # a new full run forgets the last pass first
         self.assertFalse(marker.exists())

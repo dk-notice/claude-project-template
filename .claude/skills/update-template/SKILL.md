@@ -55,6 +55,9 @@ without the section, is reported, not guessed at. If a line points at project te
 - **Place** each: which file or block, which section or step, and whether it is a new line or a
   change to an existing one. Prefer a sentence in an existing rule to a new rule. If the template
   already says it, it is "already there" (the project's next update will delete its line).
+- **Prune for each one added.** Rules only ever being added is how the skills grow until a
+  session skims them. For every new rule or step, look for one to cut, merge into it, or turn
+  into a script check (a check enforces it without anyone reading it), and propose that too.
 - **Set aside** what doesn't fit every project, each with a one-line reason: specific to one kind
   of project (a GPU, a platform), needs a design decision first, or would make the shared text
   longer than it is worth. When unsure, set it aside and say why: a rule that ships to every
@@ -70,6 +73,8 @@ A plain list, not diffs:
   project(s) it came from.
 - **Bigger items:** what each adds and what it would cost every project (more text to read,
   a new check that could fail).
+- **To cut or turn into a check:** the pruning for each adoption, and the net change in lines of
+  shared text (from `git diff --stat` once edited; estimated here).
 - **Already there:** lines the template already holds.
 - **Set aside:** each with its reason.
 - **Missing:** projects that couldn't be read.

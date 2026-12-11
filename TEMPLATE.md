@@ -226,3 +226,28 @@ By hand, in the same update: delete `TEST_INPUTS` from the top of the project's
 Optional: static checks in the project's own `scripts/test.sh`, as the stub describes, if the
 owner wants them. Turning warnings into errors can fail a build that has warnings today: fix
 them first, or start with a check the project already passes.
+
+### From Antikythera's results (December 2026)
+
+A third outside review, of Antikythera built with this template, and Antikythera's own notes
+from its update:
+
+- **`scripts/land.py`** loads the guard from the step's branch before switching to `main`: on
+  the update that first brought it in, `main`'s older guard lacked the merge check and it
+  stopped with a traceback (Antikythera, 2026-12-11).
+- **Script modes:** `scripts/check-tests.py` is executable now; an update gives every file it
+  writes the template's mode.
+- **Test cost time:** `scripts/record-pass.py --seconds <n>` takes the test tool's own timing, so
+  a build before the tests isn't counted (Antikythera logged 66 s for 21.5 s of tests).
+- **`scripts/check-tests.py`** ignores tests commented out line by line (`//`, `# `).
+- **Docs guidance:** `docs/testing.md` says what each suite covers and doesn't, not each test's
+  assertions; `state.md`'s "Now" gives a finished step one line at most; the starting
+  `STATE_LIMIT` is 16 KB (was 28 KB).
+- **`/update-template`** proposes a rule to cut, merge or turn into a check for each one it adds,
+  and reports the net change in length.
+- **Batch-end checks:** an optional outside review by another AI model, which the owner runs.
+
+By hand, optional: in the project's own `scripts/test.sh`, pass the test tool's timing to
+`record-pass.py --seconds` where the tool reports it. In a light step when the owner chooses:
+trim `docs/testing.md` to what each suite covers, cut finished-step detail from `state.md`'s
+"Now", and lower the project's own `STATE_LIMIT` once it fits.

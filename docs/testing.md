@@ -9,6 +9,9 @@ The full log is `build/test.log`.
 
 ## What each area's tests cover
 
+<!-- One short entry per suite or area: what it covers, the data it checks against, and what
+it doesn't cover. Not each test's assertions: the test names and code say that. -->
+
 ## Opt-in tests
 
 <!-- Slow or visual suites that run only when asked (an environment variable), and what each is

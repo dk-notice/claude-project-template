@@ -67,6 +67,19 @@ class LandTest(unittest.TestCase):
         self.assertEqual(remote_main, "Step 1: two")
         self.assertEqual(self.git("branch", "--list", "step-1"), "")   # deleted
 
+    def test_uses_the_branchs_guard_when_mains_is_older(self):
+        # The update that brings land.py in: main's guard predates the merge check.
+        self.git("checkout", "-q", "main")
+        (self.repo / "scripts" / "guard.py").write_text("# an older guard: no check_merge\n")
+        self.commit("old guard")
+        self.git("checkout", "-q", "step-1")
+        self.git("merge", "-q", "main", "-X", "theirs", "-m", "main in")
+        shutil.copy(ROOT / "scripts" / "guard.py", self.repo / "scripts" / "guard.py")
+        self.commit("new guard")
+        self.tested()
+        result = self.land()
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_stops_before_the_push_when_main_had_moved_on(self):
         self.git("checkout", "-q", "main")
         (self.repo / "other.txt").write_text("y")

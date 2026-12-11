@@ -22,6 +22,8 @@
 # for scripts/guard.py (no push to main without a pass) and the run time for
 # scripts/check-tests.py (a step's test cost). The two lines are marked "pass record" below;
 # copy them into the real wrapper. The logic is in record-pass.py, shared with the template.
+# Where the test tool reports how long the tests took, pass it (`record-pass.py --seconds 21.5`)
+# so a build before the tests doesn't count as test time.
 #
 # Until step 0 (while TEMPLATE.md exists) this runs the template's own tests, tests/template/:
 #   scripts/test.sh                                  all of them

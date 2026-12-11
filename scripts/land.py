@@ -68,9 +68,11 @@ def main():
             return stop(f"{script} failed: fix what it reports, commit, and run land.py again.")
 
     say("--- merge")
+    # The branch's guard, loaded before the switch: main's may be older (the update that brings
+    # this script in also brings the guard's merge check, and main has neither yet).
+    guard = load_guard()
     if git("checkout", "-q", "main").returncode != 0:
         return stop("couldn't switch to main.")
-    guard = load_guard()
     problems = guard.check_merge([branch], root)
     if problems:
         git("checkout", "-q", branch)

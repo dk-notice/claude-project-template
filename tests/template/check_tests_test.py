@@ -82,6 +82,23 @@ class CheckTestsTest(unittest.TestCase):
         self.assertEqual(result.returncode, 1)
         self.assertIn("Gone: test_b", result.stdout)
 
+    def test_a_test_commented_out_line_by_line_is_gone(self):
+        text = SCRIPT.read_text()
+        swift = ('TEST_FILES = ("tests/**/*.swift",)\n'
+                 'TEST_PATTERN = r"@Test\\b[\\s\\S]*?\\bfunc\\s+(\\w+)"\nSKIP_PATTERN = r""\n')
+        (self.repo / "scripts" / "check-tests.py").write_text(
+            swift + text[text.index("# template:start"):])
+        two = "@Test func a() {}\n@Test func b() {}\n"
+        self.write("tests/unit/T.swift", two)
+        self.commit("swift tests")
+        self.git("checkout", "-q", "main")
+        self.git("merge", "-q", "step-1")
+        self.git("checkout", "-q", "-b", "step-2")
+        self.write("tests/unit/T.swift", two.replace("@Test func b", "// @Test func b"))
+        result = self.check()
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("Gone: b", result.stdout)
+
     def test_name_listed_elsewhere_in_the_doc_does_not_count(self):
         self.write("tests/unit/test_one.py", "def test_a():\n    pass\n")
         self.write("docs/testing.md", "# Testing\n\n- `test_b` is slow\n")

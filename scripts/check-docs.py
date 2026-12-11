@@ -13,7 +13,7 @@ EXTRA_EXTENSIONS = set()
 IGNORE = set()
 # Check 4: the most bytes state.md may hold (None: no limit). Over it, per-feature lines belong on
 # their feature pages.
-STATE_LIMIT = 28_000
+STATE_LIMIT = 16_000
 
 # template:start main
 """Mechanical checks on the docs: things a script can settle exactly, so readers needn't.

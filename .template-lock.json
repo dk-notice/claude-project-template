@@ -6,25 +6,25 @@
     ".claude/skills/start-project/SKILL.md": "591fc7082fc5c0fd",
     ".claude/skills/update-from-template/SKILL.md": "b666dc001334c51d",
     "docs/features/_template.md": "4796bd8bb6bf629e",
-    "scripts/land.py": "d2fbb56aa2c32355",
-    "scripts/record-pass.py": "aa598712e4a59c45",
+    "scripts/land.py": "c564529913f84609",
+    "scripts/record-pass.py": "1e69648c293568a7",
     "scripts/session-start.py": "c1ab77d79dd57b93",
-    "scripts/template.py": "9ad20bafc9954770"
+    "scripts/template.py": "f46eaa2d626d5fac"
   },
   "blocks": {
     ".gitignore#basics": "34cc84673669577c",
     "CLAUDE.md#rules": "c4e61a0669814482",
     "docs/bugs.md#intro": "feda6a58e8311f15",
     "docs/features/README.md#intro": "62b96bd3c79873fa",
-    "docs/howto.md#procedures": "9e689558ff066bd2",
+    "docs/howto.md#procedures": "993a99cd978f89b0",
     "docs/howto.md#writing-a-test": "c59a59a297c651d7",
     "docs/ideas.md#intro": "759d5ccd096d7cf7",
     "docs/tweaks.md#intro": "df07e71b63473cdb",
     "scripts/check-docs.py#main": "ad828034629d9c06",
     "scripts/check-docs.py#report": "df864719f1ec6f8e",
-    "scripts/check-tests.py#check-tests": "a4d3eadd9b60bf9f",
+    "scripts/check-tests.py#check-tests": "77f1ef4d5925eb50",
     "scripts/guard.py#guard": "fd6bfd956771e519",
-    "state.md#state-rules": "7db72745764d8aac"
+    "state.md#state-rules": "68085c3722d1d635"
   },
   "keys": {
     ".claude/settings.json#hooks": "285fec3d2e00b25b"
