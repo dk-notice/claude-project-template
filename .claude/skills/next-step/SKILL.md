@@ -16,8 +16,8 @@ If `TEMPLATE.md` still exists, the project hasn't been set up: run `/start-proje
 First, start from GitHub's latest (`CLAUDE.md`, "How we work"). Then, every step:
 
 - `state.md` in full: current status, decisions, open questions, known limits.
-- `CLAUDE.md` (rules), the step's own section of `docs/plan.md` and the top of its part (how
-  batches work), and "Tests" and "Docs for a step" in `docs/howto.md`.
+- The step's own section of `docs/plan.md` and the top of its part (how batches work).
+  (`CLAUDE.md` is already in the session's context: don't read it again.)
 - The feature pages in `docs/features/` for the areas the step touches (their "Decisions" say why
   things are as they are), the `docs/ideas.md` entries the step comes from (they often hold
   measurements and sources), and `docs/bugs.md` for an open bug in the same area.
@@ -27,6 +27,7 @@ Only when the step is of that kind:
 
 - It touches code you haven't read before, or you don't know a term: `docs/how-it-works.md`.
 - It's visible to a user: `docs/howto.md`, "Checking it works".
+- Before building: "Tests" in `docs/howto.md`. Before the docs (step 5): "Docs for a step" there.
 - It adds or changes a test: "Writing a test" there.
 - It's a cleanup: "Checking a cleanup" there.
 - Anything `docs/howto.md` lists for this kind of step under "Reading by kind of step", and this
@@ -96,41 +97,38 @@ Kind of session, from the arguments or the plan:
 
 ## 5. Review and merge
 
-- Run the full `scripts/test.sh` on the branch; all must pass. Then `/code-review` (bugs) or
-  `/simplify` (messy code) on the branch's changes, asking it also to flag new tests that
-  duplicate another or are slow; fix what's real, and run the full tests again only if a fix
-  touched something the tests read (`TEST_INPUTS`, `docs/howto.md`, "Guards"). Give
-  `/code-review` its level: `high` for a feature step or a bug fix (`/light-step` uses `medium`).
-  `max` and `ultra` only when the owner asks: they cost much more.
-- Update the docs: every item of `docs/howto.md`, "Docs for a step", which ends with the
-  fact-check and `state.md`. If this step changed how we work in a way that isn't specific to this
-  project, add a line under "Workflow changes to upstream" in `state.md`. Tell the owner in one
-  line that `state.md` was updated.
-- Last, on the branch with nothing uncommitted, `scripts/check-docs.py` and then
-  `scripts/check-tests.py`, each as a command of its own. The tests check fails if tests were
-  removed or skipped, or a doc still names a removed one: fix that, or, if the owner agreed to a
-  removal, name each test where its message says. Keep its "Test cost" line (tests added and
-  gone, full-run time before and after) for the report. The guard refuses the merge until both
-  checks, and a full test run, passed on the branch's last commit: a commit after them means
-  running them again.
-- Merge into `main`, then push. If `git status --short` shows uncommitted changes, stop and
-  tell the owner. Otherwise `git checkout main`, `git merge --no-ff <branch> -m "Step NN: …"`,
-  then `git push origin main`. The guard accepts the branch's pass when the merge changed nothing
-  the tests read (`main` hadn't moved on); if it refuses, run `scripts/test.sh` on `main` and push
-  after it passes. Run each as a command of its own and read its result before the next (the
-  guard blocks a pipe or `&&` after the merge or the test, and a push the last pass doesn't
-  cover). On a conflict, resolve it, check `git status` shows nothing unmerged, commit, then
-  test. After the push, delete the step
-  branch with `git branch -d <branch>` (lower-case `-d` refuses a branch with work `main` lacks).
-  The git rules: `CLAUDE.md`, "Git".
+- Run the full `scripts/test.sh` on the branch; all must pass. Then update the docs: every item
+  of `docs/howto.md`, "Docs for a step", up to the fact-check. Commit.
+- **Review and fact-check at the same time:** start the fact-check agent (that list, item 7) in
+  the background, then run `/code-review` (bugs) or `/simplify` (messy code) on the branch's
+  changes, asking it also to flag new tests that duplicate another or are slow. Fix what's real
+  in both. If a code fix changes what a doc says, fix that doc line too. Run the full tests again
+  only if a fix touched something the tests read (`TEST_INPUTS`, `docs/howto.md`, "Guards").
+  Give `/code-review` its level: `high` for a feature step or a bug fix (`/light-step` uses
+  `medium`). `max` and `ultra` only when the owner asks: they cost much more.
+- Rewrite `state.md` (that list, its last items). If this step changed how we work in a way that
+  isn't specific to this project, add a line under "Workflow changes to upstream" in `state.md`.
+  Tell the owner in one line that `state.md` was updated. Commit.
+- **Land it:** `scripts/land.py <branch> "Step NN: …"`, as a command of its own, on the branch
+  with nothing uncommitted. It runs `scripts/check-docs.py` and `scripts/check-tests.py`, merges
+  into `main` with `--no-ff` once the guard's merge check passes (both checks and a full test run
+  on the branch's last commit), pushes, and deletes the branch. Keep check-tests' "Test cost"
+  line for the report. If it stops, it says why and what to do: a check failed (fix, commit, run
+  it again; if the owner agreed to a test's removal, name it where the message says), a merge
+  conflict (resolve on `main`, check `git status` shows nothing unmerged, commit, run
+  `scripts/test.sh`, push), `main` had moved on (run `scripts/test.sh` on `main`, then push), or
+  GitHub refused the push (stop and tell the owner). Finishing by hand after a stop: each command
+  on its own, its result read before the next. The git rules: `CLAUDE.md`, "Git".
 - **CI** (if the project has it): don't wait for GitHub's run: it's slow, and the next session looks at the result when
   it starts (`CLAUDE.md`, "Start from GitHub's latest"). In the report, CI was started, not
   passed. A run that fails is fixed on a new branch, merged the same way; if CI itself is set up
   wrong (a missing tool, not a failing test), say so and fix the workflow in a commit of its own.
-- Only in a worktree session (parallel work, rare): merge from where you are, don't `cd` out. The
-  first line of `git worktree list` is the main checkout's path; use `git -C <main checkout> …`
-  for the merge, test and push, the merge on its own and checked first, as above. If the main
-  checkout isn't on `main` or has uncommitted changes, stop and tell the owner.
+- Only in a worktree session (parallel work, rare): `scripts/land.py` can't switch to `main`
+  there (the main checkout has it). Run the two checks on the branch, then merge from where you
+  are, don't `cd` out: the first line of `git worktree list` is the main checkout's path; use
+  `git -C <main checkout> …` for the merge (`--no-ff`, on its own, checked first), the push and
+  the branch deletion. If the main checkout isn't on `main` or has uncommitted changes, stop and
+  tell the owner.
 - Tell the owner what changed and what to try, with the one command that runs it in a `bash`
   code block of its own, so the app shows a Run button (the built result, from `main` after the
   merge, not a command that builds first; how: `docs/howto.md`, "Build and run"), and which

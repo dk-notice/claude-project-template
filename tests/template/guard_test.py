@@ -103,7 +103,8 @@ class GuardTest(unittest.TestCase):
                         "scripts/test.sh && git push origin step-1", "scripts/test.sh; echo ok",
                         "scripts/test.sh\ngit status", "./scripts/test.sh Group | grep FAIL",
                         "sh scripts/test.sh | tail", "git merge --no-ff step-1 -m m && echo ok",
-                        "git merge step-1 | cat", "git merge step-1; scripts/test.sh"]:
+                        "git merge step-1 | cat", "git merge step-1; scripts/test.sh",
+                        "scripts/land.py step-1 'Step 1' | tail", "python3 scripts/land.py x m; ls"]:
             self.assertBlocked(command, "as a command of its own")
         for command in ["scripts/test.sh", "scripts/test.sh Group/test",
                         "scripts/test.sh > build/out.txt 2>&1", "cd x && scripts/test.sh",

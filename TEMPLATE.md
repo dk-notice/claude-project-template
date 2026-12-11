@@ -57,6 +57,7 @@ of the steps above. Its code and git history stay; its old agent tooling is repl
 | `scripts/check-docs.py` | Mechanical doc checks: links, anchors, named files, no built ideas left parked, `state.md`'s size |
 | `.github/workflows/ci.yml` | Optional CI: runs the tests and doc checks on GitHub for every push and pull request. Step 0 keeps it or deletes it. Skips the tests until step 0 |
 | `scripts/test.sh` | The one way to build and test. Until step 0 it runs the template's own tests |
+| `scripts/land.py` | Lands a finished step: both checks, merge into `main`, push, delete the branch, in one command that stops at the first problem. Shared |
 | `scripts/record-pass.py` | Called by `scripts/test.sh`: records a full pass on a clean checkout (the guard's push check) and its run time (the test cost). Shared, so changes reach every project |
 | `tests/template/` | The template's own tests: the guards and `scripts/template.py`, fed sample input. Not shared; `/start-project` deletes it |
 | `scripts/template.py`, `.template-lock.json` | What the template owns in a project, the check that it wasn't edited by hand, and `install` (copies the template into an existing project for a takeover) |
@@ -193,3 +194,13 @@ lines with the stub's two "pass record" lines (`python3 scripts/record-pass.py -
 the tests, `python3 scripts/record-pass.py` after a full pass). Until then the old lines keep
 working. Later changes to the pass record need no hand edit. A project whose `docs/testing.md`
 has no "Renamed" heading adds it with its first rename.
+
+### Lighter steps (December 2026)
+
+From a review of `/next-step`'s ceremony, measured against ten Antikythera steps: `/next-step`
+no longer reads `CLAUDE.md` (already in context) and reads "Tests" and "Docs for a step" when it
+gets there; the code review and the docs fact-check run at the same time; and the end of a step
+is one command, `scripts/land.py` (new, shared), instead of six. Nothing by hand. Set aside:
+merging the review and the fact-check into one pass (they look for different things), fewer
+docs per step (owner, 2026-12-11: the docs are part of development), skipping the plan
+proposal, and dropping the wrap-up question.

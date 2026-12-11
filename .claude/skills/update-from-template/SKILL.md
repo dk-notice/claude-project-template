@@ -129,7 +129,7 @@ In plain words, grouped, not as diffs:
 
 ## 6. Merge
 
-As in `/next-step`, step 5 (the checks, merge and push and CI bullets), with the merge message starting
-"Template update: <template commit>" and listing the changes in a line each. No review agent and
+As in `/next-step`, step 5 (the "Land it" and CI bullets): `scripts/land.py <branch>
+"Template update: <template commit> …"`, the message listing the changes in a line each. No review agent and
 no fact-check agent: the template's text was reviewed where it was written. Delete the temporary
 clone. Tell the owner what changed, which checks ran, and any follow-ups now in the plan.

@@ -27,8 +27,8 @@ Blocked, each with a one-line reason and what to do instead:
    `+branch` refspec; and deleting `main` on GitHub (`git push origin :main`, `--delete main`).
 2. `git branch -D` (or `--delete --force`).
 3. `--no-verify` on any git command, and `git commit -n`.
-4. `scripts/test.sh` or `git merge` followed by `|`, `&&`, `;` or a new line: the exit code read
-   is then another command's, so a failed test or merge looks like a pass.
+4. `scripts/test.sh`, `scripts/land.py` or `git merge` followed by `|`, `&&`, `;` or a new line:
+   the exit code read is then another command's, so a failed test or merge looks like a pass.
 5. A push to `main` unless `build/tests-passed` (written by a fully passing `scripts/test.sh`
    run on a clean checkout) holds the commit being pushed, or a commit in its history from which
    no file the tests read changed (TEST_INPUTS above; empty: no file at all).
@@ -297,10 +297,11 @@ def check_command(command, cwd, depth=0):
 
         is_test_sh = words[0].endswith("scripts/test.sh") or (
             words[0] == "test.sh" and Path(cwd).name == "scripts")
+        is_land = any(w.endswith("scripts/land.py") for w in words[:2])
         sub, args, repo = split_git(words, cwd) if name == "git" else (None, [], cwd)
         is_merge = sub == "merge" and not {"--abort", "--quit"} & set(args)
-        if (is_test_sh or is_merge) and op_after in CHAIN_AFTER:
-            what = "scripts/test.sh" if is_test_sh else "git merge"
+        if (is_test_sh or is_land or is_merge) and op_after in CHAIN_AFTER:
+            what = "scripts/test.sh" if is_test_sh else "scripts/land.py" if is_land else "git merge"
             shown = "a new line" if op_after == "\n" else f"`{op_after}`"
             problems.append(
                 f"{what} followed by {shown}: the exit code you read is then another command's, "
