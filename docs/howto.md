@@ -249,19 +249,37 @@ Nothing is removed without the owner's OK.
 1. In a quiet checkout (no other session testing), one full `scripts/test.sh`; note the total
    time and count, and the slowest groups. Time the slowest groups alone too: in a parallel run,
    a group that waits for a shared resource (the main thread, a GPU) shows its waiting time, not
-   its own.
-2. Sonnet helpers, read-only, one per group of tests, given "Writing a test" and the tests that
-   must stay (reference data, a recorded decision no other test holds). Each returns
-   `file:line — duplicate / low value / slow / merge — reason — suggestion`, then a count.
+   its own. Note any test that failed or varied between runs (flaky). If a run would touch
+   anything outside this machine (a real database, a paid service), ask the owner first.
+2. Sonnet helpers, read-only, one per group of tests, given "Writing a test", the kinds below,
+   and the tests that must stay: reference data, a past bug or a recorded decision no other test
+   holds, broad sweeps, the only guard for a fault. When unsure, keep it. Each returns
+   `file:line — kind — time (measured or estimated) — reason — suggestion`, slowest first, then
+   a count. The kinds:
+   - **Shared fixture:** expensive setup (a scene, server, database, large file) built per test
+     when it could be built once per group and shared. Say what is safe to share (no test
+     changes it) and what must stay per test. Usually the biggest win.
+   - **Lazy initialization:** startup work the tests don't need, which could wait until first
+     use.
+   - **Memoization:** the same result computed many times.
+   - **Test double:** a real wait, network or disk where a fake clock or in-memory stand-in
+     would do.
+   - **Culling:** a brute-force check where a cheap bound (a bounding box, an index) would skip
+     most of the work.
+   - **Incremental check:** re-checking what didn't change.
+   - **Infrastructure:** tests that could run in parallel but don't, a rebuild forced on every
+     run, a test build sharing a folder with the app build.
+   - **Duplicate:** a test whose fault another already catches; name the other test.
+   - **Low value:** a test of wiring, constants, generated code or a library's own behavior.
 3. Check every doubtful finding against the code: a "duplicate" is often stricter than the test
    said to cover it.
-4. Report to the owner: time and count today; what to remove, merge or speed up, each with the
-   time saved (measured or estimated, labeled) and the protection given up; what not to cut.
-   Most of the time is usually setup (one group rebuilding the same thing per test), not test
-   count.
-5. Stop. Agreed changes are a light step; each removed test is named under "Removed with the
-   owner's OK" in `docs/testing.md`. Note under "Batch-end checks" in `docs/plan.md` the time
-   and count before and after.
+4. Report to the owner: time and count today, and the slowest groups; each proposed change with
+   the time saved (labeled measured or estimated), the protection given up, and how it will be
+   proven safe; a recommended set and the expected total time after it; what not to cut.
+5. Stop. Agreed changes are a light step. Each sped-up test is proven safe: the same results
+   before and after, and a planted fault it still catches ("Writing a test"). Each removed test
+   is named under "Removed with the owner's OK" in `docs/testing.md`. Note under "Batch-end
+   checks" in `docs/plan.md` the time and count before and after.
 
 <!-- template:end procedures -->
 
