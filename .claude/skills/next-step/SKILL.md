@@ -105,7 +105,8 @@ Kind of session, from the arguments or the plan:
   project, add a line under "Workflow changes to upstream" in `state.md`. Tell the owner in one
   line that `state.md` was updated.
 - Run `scripts/check-tests.py` on the branch: it fails if tests were removed or skipped. Fix
-  that, or, if the owner agreed to a removal, name each test where its message says.
+  that, or, if the owner agreed to a removal, name each test where its message says. Keep its
+  "Test cost" line (tests added and gone, full-run time before and after) for the report.
 - Merge into `main`, then push. If `git status --short` shows uncommitted changes, stop and
   tell the owner. Otherwise `git checkout main`, `git merge --no-ff <branch> -m "Step NN: …"`,
   then `git push origin main`. The guard accepts the branch's pass when the merge changed nothing
@@ -128,7 +129,9 @@ Kind of session, from the arguments or the plan:
   code block of its own, so the app shows a Run button (the built result, from `main` after the
   merge, not a command that builds first; how: `docs/howto.md`, "Build and run"), and which
   checks ran (tests, doc checks, fact-check, checking it works; CI started, if any) and which didn't
-  (`CLAUDE.md`, "Report only what happened").
+  (`CLAUDE.md`, "Report only what happened"). Include the "Test cost" line, and say in a few
+  words why any new test was needed, and what was merged or removed. Tests that only ever grow,
+  or a full run that keeps getting slower, are worth the owner seeing at every step.
 - If this step ends a batch: run every check in `docs/howto.md`, "Batch-end checks", and deal
   with what they find; then suggest tagging `main` (`v1.1`, …) and picking the next batch with the
   owner.

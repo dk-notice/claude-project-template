@@ -135,9 +135,9 @@ it does in full.
 | Script | When it runs | What it does |
 |---|---|---|
 | `scripts/guard.py` | Before every Bash command Claude runs | Blocks, with the reason and the fix: force-push, `git branch -D`, `--no-verify`, `scripts/test.sh` or `git merge` followed by `\|`, `&&`, `;` or a new line, a push to `main` that the last full pass doesn't cover (below), and the test tool run by hand (`TEST_TOOL`) |
-| `scripts/test.sh` | By hand | A full passing run on a clean checkout writes the commit to `build/tests-passed`: the guard's push check reads it |
+| `scripts/test.sh` | By hand | A full passing run on a clean checkout writes the commit to `build/tests-passed` (the guard's push check reads it) and appends the commit and its run time to `build/test-times.log` |
 | `scripts/session-start.py` | When a session starts, resumes or is cleared | Reports whether `main` is behind, ahead of or diverged from GitHub, uncommitted changes, and the last CI run (or that the project has no CI). Changes nothing |
-| `scripts/check-tests.py` | `/next-step` before the merge, and CI if the project has it | Fails when fewer tests are declared than on the base, or a test file gained a skip marker, unless `docs/testing.md` names it under "Removed with the owner's OK" |
+| `scripts/check-tests.py` | `/next-step` before the merge, and CI if the project has it | Fails when fewer tests are declared than on the base, or a test file gained a skip marker, unless `docs/testing.md` names it under "Removed with the owner's OK". Prints the step's "Test cost": tests added and gone, and the full-run time at the base and now |
 
 - **A pass covers** the commit it ran on, and a later commit in its history whose changes touch
   nothing the tests read: `TEST_INPUTS` at the top of `scripts/guard.py`, path prefixes such as

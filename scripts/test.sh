@@ -16,6 +16,10 @@
 # writes the commit hash there. scripts/guard.py refuses a push to main without it. The lines
 # that do it are marked "pass marker" below; copy them into the real wrapper.
 #
+# Run time (every real test.sh keeps this too): the same passing full run appends
+# "<commit> <seconds>" to build/test-times.log. scripts/check-tests.py reads it to report a
+# step's test cost (tests added and gone, full-run time before and after). Marked "run time".
+#
 # Until step 0 (while TEMPLATE.md exists) this runs the template's own tests, tests/template/:
 #   scripts/test.sh                                  all of them
 #   scripts/test.sh guard_test.GuardTest.test_no_verify   one file, class or test
@@ -23,6 +27,7 @@
 cd "$(dirname "$0")/.." || exit 1
 mkdir -p build
 [ $# -eq 0 ] && rm -f build/tests-passed                          # pass marker
+started=$(date +%s)                                                # run time
 
 if [ ! -f TEMPLATE.md ]; then
     echo "scripts/test.sh is not set up yet: run /start-project." >&2
@@ -40,5 +45,6 @@ tail -n 3 build/test.log | grep -E '^(Ran|OK|FAILED)'
 
 if [ $status -eq 0 ] && [ $# -eq 0 ] && git diff --quiet HEAD; then   # pass marker
     git rev-parse HEAD > build/tests-passed                             # pass marker
+    echo "$(git rev-parse HEAD) $(( $(date +%s) - started ))" >> build/test-times.log  # run time
 fi                                                                      # pass marker
 exit $status

@@ -103,6 +103,24 @@ class CheckTestsTest(unittest.TestCase):
         self.git("checkout", "-q", "step-1")
         self.assertEqual(self.check().returncode, 0)
 
+    def test_reports_the_test_cost(self):
+        base = subprocess.run(["git", "-C", str(self.repo), "rev-parse", "HEAD"],
+                              capture_output=True, text=True).stdout.strip()
+        # One test renamed (one gone, one new) and one added on the branch.
+        self.write("tests/unit/test_one.py", TWO_TESTS.replace("test_b", "test_c") +
+                   "\ndef test_d():\n    pass\n")
+        self.commit("tests changed")
+        result = self.check()
+        self.assertIn("2 -> 3 tests (+2 new, -1 gone)", result.stdout)
+        self.assertIn("not recorded", result.stdout)
+        head = subprocess.run(["git", "-C", str(self.repo), "rev-parse", "HEAD"],
+                              capture_output=True, text=True).stdout.strip()
+        (self.repo / "build").mkdir()
+        (self.repo / "build" / "test-times.log").write_text(f"{base} 20\n")
+        self.assertIn("not recorded since the base", self.check().stdout)   # not the base's run
+        (self.repo / "build" / "test-times.log").write_text(f"{base} 20\n{head} 23\n")
+        self.assertIn("full run 20 s -> 23 s", self.check().stdout)
+
     def test_unknown_base_fails(self):
         result = self.check("--base", "no-such-ref")
         self.assertEqual(result.returncode, 1)

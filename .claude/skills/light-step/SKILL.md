@@ -85,6 +85,6 @@ works"), ask for it in the same message, and request it as soon as the owner app
 
 Exactly as in `/next-step`, step 5 (the tests check, merge and push and, if the project has CI, CI bullets: CI isn't waited for), with the merge message
 starting "Light: …" and listing what was done. Then tell the owner what changed, what to try,
-and which checks ran and which didn't, and end by asking "Wrap up this session?" (as in
+which checks ran and which didn't, and the "Test cost" line, and end by asking "Wrap up this session?" (as in
 `/next-step`, step 5).
 Don't start anything else unasked.
