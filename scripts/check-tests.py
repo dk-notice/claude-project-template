@@ -22,8 +22,9 @@ make a check pass). It reads the test source, it doesn't run anything:
 The base, by default: on `main`, the commit before; on another branch, where it left `main`.
 Compared with the base, it fails when
 
-1. a test disappeared (matches of TEST_PATTERN in TEST_FILES; group 1 is its name), unless it is
-   named in `docs/testing.md` under "Removed with the owner's OK", or under "Renamed" as
+1. a test disappeared (matches of TEST_PATTERN in TEST_FILES; group 1 is its name), unless a
+   line naming it was added to `docs/testing.md` under "Removed with the owner's OK" since the
+   base (an old line for a test of the same name doesn't count), or it's under "Renamed" as
    `old` -> `new` with `new` a test that exists. Checked even when the count holds, so a test
    deleted and a trivial one added in its place doesn't pass. Without a name group in the
    pattern, only a drop in the count is seen.
@@ -247,7 +248,8 @@ def main():
     problems = []
     named = bool(re.compile(TEST_PATTERN).groups)
     if named or sum(new_tests.values()) < sum(old_tests.values()):
-        gone = sorted(n for n in (old_tests - new_tests) if n not in ok and not (
+        fresh = ok - ok_before   # agreed since the base: an old line doesn't cover a new test
+        gone = sorted(n for n in (old_tests - new_tests) if n not in fresh and not (
             renamed.get(n) and new_tests[renamed[n]] > old_tests[renamed[n]]))
         if gone:
             problems.append(f"{sum(old_tests.values())} tests at {base[:12]}, "

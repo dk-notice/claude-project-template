@@ -16,7 +16,7 @@ If `TEMPLATE.md` still exists, run `/start-project` instead.
 ## 1. Read (short)
 
 - First, start from GitHub's latest (`CLAUDE.md`, "How we work").
-- `state.md`, `CLAUDE.md`.
+- `state.md`. (`CLAUDE.md` is already in the session's context: don't read it again.)
 - `docs/tweaks.md`, `docs/bugs.md`, `docs/ideas.md` (skim for anything one session could do).
 - `docs/plan.md`: the status line and any "Owner asked … not yet agreed" lines.
 - `git status` and `git log --oneline -10`, to see where things stand.

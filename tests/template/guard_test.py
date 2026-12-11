@@ -73,7 +73,7 @@ class GuardTest(unittest.TestCase):
         self.assertAllowed("git branch -d step-1")
         self.assertAllowed("git branch --force other main")   # moving a branch isn't deleting
 
-    def test_main_is_never_deleted_or_reset(self):
+    def test_no_deleting_main_or_discarding_work(self):
         for command in ["git push origin :main", "git push --delete origin main",
                         "git push -d origin refs/heads/main"]:
             self.assertBlocked(command, "deletes main on GitHub")
@@ -82,6 +82,12 @@ class GuardTest(unittest.TestCase):
         self.assertBlocked("git reset --hard HEAD~1", "reset --hard on main")   # the repo is on main
         self.assertAllowed("git reset --soft HEAD~1")
         self.assertAllowed("git -C ../elsewhere-not-a-repo reset --hard")   # not main
+        for command in ["git clean -fd", "git clean --force", "git checkout .",
+                        "git checkout -- .", "git restore .", "git restore --worktree :/"]:
+            self.assertBlocked(command, "throws away uncommitted work", )
+        for command in ["git clean -n", "git checkout -- src/a.py", "git restore src/a.py",
+                        "git restore --staged .", "git checkout main"]:
+            self.assertAllowed(command)
 
     def test_no_verify(self):
         self.assertBlocked("git commit --no-verify -m x", "--no-verify")
@@ -144,7 +150,7 @@ class GuardTest(unittest.TestCase):
         self.assertAllowed("git push origin main")
         self.assertAllowed("git push")
 
-    def test_a_pass_covers_later_commits_that_change_no_test_input(self):
+    def test_a_pass_covers_later_commits_that_change_only_files_no_test_reads(self):
         # Its own repository: main gets commits here, which the other tests mustn't see.
         repo = self.tmp / "inputs"
         repo.mkdir()
@@ -163,14 +169,14 @@ class GuardTest(unittest.TestCase):
             (repo / "build").mkdir(exist_ok=True)
             (repo / "build" / "tests-passed").write_text(sha + "\n")
 
-        script = Path(self.tmp, "guard_inputs.py")
+        script = Path(self.tmp, "guard_inputs.py")   # a project whose tests read nothing listed
         script.write_text(GUARD.read_text().replace(
-            "TEST_INPUTS = []", 'TEST_INPUTS = ["src/", "tests/"]', 1))
+            'NOT_READ_BY_TESTS = ["docs/*", "*.md"]', "NOT_READ_BY_TESTS = []", 1))
         push = "git push origin main"
         passed = commit("src/a.py", "1")
         mark(passed)
         # A --no-ff merge of the tested branch into a main that hadn't moved: identical files,
-        # so covered with or without a list.
+        # so covered with or without the list.
         git(repo, "checkout", "-q", "-b", "step", passed)
         mark(commit("src/a.py", "2"))
         git(repo, "checkout", "-q", "main")
@@ -179,31 +185,35 @@ class GuardTest(unittest.TestCase):
         self.assertAllowed(push, cwd=repo)
         self.assertAllowed(push, cwd=repo, script=script)
         self.set_marker_in(repo, "HEAD")   # only a hash counts, not a name that always matches
-        self.assertBlocked(push, "isn't a commit hash", cwd=repo, script=script)
+        self.assertBlocked(push, "isn't a commit hash", cwd=repo)
         mark(subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"],
                             capture_output=True, text=True).stdout.strip())
-        # A docs-only change: covered only when the project lists what its tests read.
+        # A docs-only change is covered, unless the project's tests read the docs.
         commit("docs/a.md", "x")
-        self.assertBlocked(push, "docs/a.md changed since", cwd=repo)
-        self.assertAllowed(push, cwd=repo, script=script)
-        # A change the tests read is never covered: an edit, a move out of a test folder, a
-        # name git would quote.
+        commit("README.md", "x")
+        self.assertAllowed(push, cwd=repo)
+        self.assertBlocked(push, "README.md changed since", cwd=repo, script=script)
+        # Anything else is never covered: an edit, a new folder nobody listed, a move out of a
+        # code folder, a name git would quote.
         base = commit("docs/b.md", "y")
         mark(base)
         commit("src/b.py", "2")
-        self.assertBlocked(push, "src/b.py changed since", cwd=repo, script=script)
+        self.assertBlocked(push, "src/b.py changed since", cwd=repo)
+        git(repo, "reset", "-q", "--hard", base)
+        commit("assets/new.json", "{}")
+        self.assertBlocked(push, "assets/new.json changed since", cwd=repo)
         git(repo, "reset", "-q", "--hard", base)
         git(repo, "mv", "src/a.py", "docs/a.py")
         git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "move")
-        self.assertBlocked(push, "src/a.py changed since", cwd=repo, script=script)
+        self.assertBlocked(push, "src/a.py changed since", cwd=repo)
         git(repo, "reset", "-q", "--hard", base)
         commit("src/café.py", "3")
-        self.assertBlocked(push, "changed since", cwd=repo, script=script)
+        self.assertBlocked(push, "changed since", cwd=repo)
         # A pass on a commit outside the pushed history covers nothing.
         git(repo, "checkout", "-q", "-b", "side", passed)
         mark(commit("tests/t.py", "t"))
         git(repo, "checkout", "-q", "main")
-        self.assertBlocked(push, "not in its history", cwd=repo, script=script)
+        self.assertBlocked(push, "not in its history", cwd=repo)
 
     def test_merge_into_main_needs_the_branch_checked_and_tested(self):
         repo = self.tmp / "merge"
@@ -297,6 +307,11 @@ class GuardTest(unittest.TestCase):
         self.assertBlocked("git commit -am x", "config.txt:2: an AWS access key", cwd=repo)
         self.assertBlocked("cd .. && git -C secrets commit -m x", "AWS", cwd=self.tmp / "repo")
         git(repo, "checkout", "config.txt")
+        (repo / "config.txt").write_text(f"{aws}\n")
+        git(repo, "add", "config.txt")   # staged, then taken out of the file: still committed
+        (repo / "config.txt").write_text("region = eu\n")
+        self.assertBlocked("git commit -m x", "config.txt:1: an AWS access key", cwd=repo)
+        git(repo, "reset", "-q", "config.txt")
         (repo / "notes.md").write_text(f"one\ntwo\nthree {token}\n")   # a new file
         self.assertBlocked("git add -A && git commit -m x", "notes.md:3: a GitHub token", cwd=repo)
         (repo / "notes.md").unlink()

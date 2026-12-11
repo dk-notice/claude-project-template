@@ -87,6 +87,10 @@ block, and a change every project would want goes under "Workflow changes to ups
 - `CLAUDE.md`: the title, the description, "Architecture (fixed)", "Code style for this project"
   and "Testing in this project". Record in Architecture whether actions run without the
   interface, and where. Remove every `<!-- step 0 -->` comment.
+- **Static checks** in `scripts/test.sh`'s full run, before the tests: what the language's tools
+  catch without running anything, as errors, not warnings (the stub's header lists examples).
+  Ask the owner which, recommending the strictest the tool offers that the skeleton passes;
+  name them in `CLAUDE.md`'s "Testing in this project". None is a choice too: record it.
 - **The architecture test:** a test, run by `scripts/test.sh`, that reads the project's source
   files and fails when a folder imports one the table forbids. It passes on the skeleton and is
   named in `CLAUDE.md`'s Architecture section. Prove once that it catches a violation (add a
@@ -109,8 +113,8 @@ block, and a change every project would want goes under "Workflow changes to ups
   "Reading by kind of step" and "Project additions" start empty and grow with the project.
 - The guards' settings, at the top of each script: `TEST_TOOL` in `scripts/guard.py` (the
   commands that run the test tool directly, e.g. `^swift test\b`; not the build commands) and
-  `TEST_INPUTS` (the folders and files the tests read, e.g. `Sources/`, `Tests/`,
-  `Package.swift`, `scripts/test.sh`), and `TEST_FILES`,
+  `NOT_READ_BY_TESTS` (files no test reads; the default, docs, is right unless a test reads a
+  doc), and `TEST_FILES`,
   `TEST_PATTERN` and `SKIP_PATTERN` in `scripts/check-tests.py` (the examples there cover common
   tools). Prove each once: `python3 scripts/guard.py --explain '<the tool command>'` says
   blocked, and `scripts/check-tests.py` counts as many tests as the test tool runs.

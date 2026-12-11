@@ -11,6 +11,12 @@
 # the project's time budget (docs/howto.md, "Tests still lean"). Where the tool allows, the tests
 # build into their own folder, so an app build with other settings doesn't force a rebuild.
 #
+# Static checks (in every real test.sh the tool allows): a full run first runs what the
+# language's tools catch without running anything, as errors, and a failure fails the run. For
+# example `swift build -Xswiftc -warnings-as-errors`, `ruff check` and `mypy --strict`,
+# `tsc --noEmit` and `eslint`, `cargo clippy -- -D warnings`, `go vet`. Which ones:
+# CLAUDE.md, "Testing in this project".
+#
 # Pass record (every real test.sh keeps it): a full run (no arguments) calls
 # scripts/record-pass.py before the tests and again once every test passed; it records the commit
 # for scripts/guard.py (no push to main without a pass) and the run time for

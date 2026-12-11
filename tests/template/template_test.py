@@ -88,6 +88,14 @@ class TemplateKeysTest(unittest.TestCase):
         self.assertEqual(self.update("--apply").returncode, 0)
         self.assertEqual(self.settings(self.project), {"hooks": HOOKS})
 
+    def test_update_keeps_a_new_scripts_executable_bit(self):
+        (self.template / "scripts" / "land.py").write_text("#!/usr/bin/env python3\n")
+        (self.template / "scripts" / "land.py").chmod(0o755)
+        self.assertEqual(run(["scripts/template.py", "stamp"], self.template).returncode, 0)
+        result = self.update("--apply")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertTrue(os.access(self.project / "scripts" / "land.py", os.X_OK))
+
 
 class InstallTest(unittest.TestCase):
     """Taking over an existing project: install copies what's missing and overwrites nothing."""

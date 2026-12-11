@@ -82,9 +82,8 @@ Kind of session, from the arguments or the plan:
   for a later step) is parked, not built: `CLAUDE.md`, "Nothing outside the step gets built".
 - While building, run the tests of what changed (`scripts/test.sh <group>`) after each
   meaningful change; a slow group only when its own code changed. The full `scripts/test.sh` runs
-  once before the review (step 5). Work that changes nothing the tests read (`TEST_INPUTS`,
-  `docs/howto.md`, "Guards") needs only `scripts/check-docs.py`; with no `TEST_INPUTS` set, run
-  the tests anyway.
+  once before the review (step 5). Work that changes only files no test reads (docs, by default:
+  `NOT_READ_BY_TESTS`, `docs/howto.md`, "Guards") needs only `scripts/check-docs.py`.
 - A big or reading-heavy step hands self-contained pieces to helpers and keeps only their reports
   here: `docs/howto.md`, "Helpers".
 
@@ -103,7 +102,7 @@ Kind of session, from the arguments or the plan:
   the background, then run `/code-review` (bugs) or `/simplify` (messy code) on the branch's
   changes, asking it also to flag new tests that duplicate another or are slow. Fix what's real
   in both. If a code fix changes what a doc says, fix that doc line too. Run the full tests again
-  only if a fix touched something the tests read (`TEST_INPUTS`, `docs/howto.md`, "Guards").
+  only if a fix touched anything but docs (`NOT_READ_BY_TESTS`, `docs/howto.md`, "Guards").
   Give `/code-review` its level: `high` for a feature step or a bug fix (`/light-step` uses
   `medium`). `max` and `ultra` only when the owner asks: they cost much more.
 - Rewrite `state.md` (that list, its last items). If this step changed how we work in a way that

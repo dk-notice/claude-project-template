@@ -20,8 +20,10 @@ The template is `dk-notice/claude-project-template` unless `state.md` names anot
 - Read `state.md`, including "Workflow changes to upstream": those lines may now be in the
   template, or may be lost by the update if they were made inside shared text.
 - Clone the template into a fresh temporary folder outside the project:
-  `git clone --depth 1 https://github.com/dk-notice/claude-project-template "$TMP/template"`
-  (`$TMP` from `mktemp -d`). Always run the template's own copy of the script, not this
+  `git clone https://github.com/dk-notice/claude-project-template "$TMP/template"`
+  (`$TMP` from `mktemp -d`; the whole history, which is small, so the project's last update can
+  be dated: `git -C "$TMP/template" log -1 --format=%cs <template_commit from the project's
+  .template-lock.json>`). Always run the template's own copy of the script, not this
   project's: it knows the template's current file list.
 
 Rename the session "Template update".
@@ -93,11 +95,12 @@ In plain words, grouped, not as diffs:
   settings proposed for this project's test tool. They're done in this update, not later: the
   hooks are live as soon as the update is applied, and until the project's `scripts/test.sh`
   writes the pass marker the guard refuses every push to `main`, this update's included.
-- **Hand edits** that the template's `TEMPLATE.md` lists in its dated sections ("By hand") newer
-  than this project's last update (its `.template-lock.json` commit), such as a line in the
-  project's own `scripts/test.sh`: each with what it changes. They're done in this update.
+- **Hand edits** that the template's `TEMPLATE.md` lists in its dated sections ("By hand") added
+  since this project's last update: `git -C "$TMP/template" diff <template_commit> -- TEMPLATE.md`
+  shows them. For example a line in the project's own `scripts/test.sh`: each with what it
+  changes. They're done in this update.
 - **New settings** that a shared script reads from its top, outside its block (e.g.
-  `TEST_INPUTS` in `scripts/guard.py`, the template's `TEMPLATE.md` says which are new): propose
+  `NOT_READ_BY_TESTS` in `scripts/guard.py`, the template's `TEMPLATE.md` says which are new): propose
   this project's value. Until it is set, the script keeps its safe default.
 - **Now shared:** project text that only repeats a rule the template has adopted (often a
   project's own workflow fix that went upstream), with a recommendation to delete it.

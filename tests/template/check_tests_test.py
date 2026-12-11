@@ -71,6 +71,17 @@ class CheckTestsTest(unittest.TestCase):
                    "- `test_b`: covered by test_a (owner, 2026-12-10)\n")
         self.assertEqual(self.check().returncode, 0)
 
+    def test_an_old_approval_does_not_cover_a_new_test_of_that_name(self):
+        self.git("checkout", "-q", "main")
+        self.write("docs/testing.md", "## Removed with the owner's OK\n\n"
+                   "- `test_b`: an earlier test_b, gone long ago (owner, 2026-12-01)\n")
+        self.commit("old approval")
+        self.git("checkout", "-q", "-b", "step-2")
+        self.write("tests/unit/test_one.py", "def test_a():\n    pass\n")
+        result = self.check()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Gone: test_b", result.stdout)
+
     def test_name_listed_elsewhere_in_the_doc_does_not_count(self):
         self.write("tests/unit/test_one.py", "def test_a():\n    pass\n")
         self.write("docs/testing.md", "# Testing\n\n- `test_b` is slow\n")
@@ -187,7 +198,10 @@ class CheckTestsTest(unittest.TestCase):
         self.assertFalse((self.repo / "build" / "check-tests-passed").exists())
         self.assertNotIn("names `test_a`", result.stdout)   # one test_a is left: still a test
         self.write("docs/testing.md", "# Testing\n\n`test_c` and `test_a` check things.\n\n"
-                   "## Removed with the owner's OK\n\n- `test_b`: renamed\n- `test_a`: a copy\n")
+                   "## Removed with the owner's OK\n\n- `test_b`: kept for the record\n"
+                   "- `test_a`: the copy in test_two\n"
+                   "- `test_a`: the second copy, removed now (owner, 2026-12-11)\n\n"
+                   "## Renamed\n\n- `test_b` -> `test_c`: clearer (2026-12-11)\n")
         self.commit("doc follows the rename")
         self.assertEqual(self.check().returncode, 0)
         head = subprocess.run(["git", "-C", str(self.repo), "rev-parse", "HEAD"],

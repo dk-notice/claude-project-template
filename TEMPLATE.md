@@ -152,10 +152,8 @@ the tested branch yet needed a second full run, and 38 docs-only commits needed 
 project's next `/update-from-template` brings in the guard's new push rule, the skills' "what
 runs when", "Writing a test" additions and the "Tests still lean" batch-end check. By hand:
 
-1. **`TEST_INPUTS`** at the top of `scripts/guard.py`, under `TEST_TOOL`: the path prefixes the
-   tests read (for a SwiftPM project, `Sources/`, `Tests/`, `Package.swift`, `Package.resolved`,
-   `scripts/test.sh`). Until it's set, only a commit with files identical to the passed one is
-   covered.
+1. **`TEST_INPUTS`**: replaced later in December 2026 by `NOT_READ_BY_TESTS` ("Second outside
+   review" below); nothing to set now.
 2. **Optional, in the project's own `scripts/test.sh`:** the timing line and budget warning its
    stub's header describes.
 3. **Nothing by hand for the merge gate and branch check** (December 2026): they arrive with the
@@ -204,3 +202,27 @@ is one command, `scripts/land.py` (new, shared), instead of six. Nothing by hand
 merging the review and the fact-check into one pass (they look for different things), fewer
 docs per step (owner, 2026-12-11: the docs are part of development), skipping the plan
 proposal, and dropping the wrap-up question.
+
+### Second outside review (December 2026)
+
+A second review by another AI model, of the updated template, each claim checked against the
+code:
+
+- **What a test pass covers is turned around.** `TEST_INPUTS` listed what the tests read, so a
+  file left off it could reach `main` untested. Now `NOT_READ_BY_TESTS` lists what no test reads
+  (docs by default: `docs/*`, `*.md`); a change to anything else needs a new full run.
+- **Guard:** the secret scan reads what's staged too (a key staged, then taken out of the file,
+  was missed); `git clean -f`, `git checkout .` and `git restore .` are blocked.
+- **`scripts/check-tests.py`:** a removal is agreed only by a line added since the base, as a
+  skip already was: an old line for a test of the same name no longer covers a new one.
+- **`scripts/template.py update`** keeps a new script's executable bit; `/update-from-template`
+  clones the template's whole history, so the hand edits since the project's last update show.
+- **Static checks:** `scripts/test.sh`'s stub names a slot for compiler and lint checks as
+  errors; `/start-project` asks which.
+- `/light-step` no longer reads `CLAUDE.md` (already in context).
+
+By hand, in the same update: delete `TEST_INPUTS` from the top of the project's
+`scripts/guard.py` (no longer read), and add `NOT_READ_BY_TESTS` only if a test reads a doc.
+Optional: static checks in the project's own `scripts/test.sh`, as the stub describes, if the
+owner wants them. Turning warnings into errors can fail a build that has warnings today: fix
+them first, or start with a check the project already passes.

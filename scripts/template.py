@@ -372,6 +372,8 @@ def cmd_update(root, source, apply, force):
     for rel, text in writes.items():
         (root / rel).parent.mkdir(parents=True, exist_ok=True)
         (root / rel).write_text(text, encoding="utf-8")
+        if rel in WHOLE_FILES and (source / rel).exists():
+            (root / rel).chmod((source / rel).stat().st_mode)   # keeps scripts executable
     for rel in deletes:
         (root / rel).unlink()
     files = dict(t_lock["files"])
