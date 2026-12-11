@@ -46,7 +46,7 @@ of the steps above. Its code and git history stay; its old agent tooling is repl
 | `.claude/skills/update-from-template/` | Brings the template's latest shared text into a project, and moves an older project to the shared-block layout |
 | `.claude/skills/update-template/` | The maintainer's tool, run in this repository only: copies the projects' workflow lessons into the shared text. Not shared; `/start-project` deletes it |
 | `.claude/settings.json` | Its `hooks` (the template's) run the guards below; its `permissions` (the project's) deny MCP servers a coding project doesn't need, to keep context small |
-| `scripts/guard.py` | Before every Bash command: blocks force-push, `git branch -D`, `--no-verify`, a test run or merge chained to another command, an untested push to `main`, and the test tool run by hand. `docs/howto.md`, "Guards" |
+| `scripts/guard.py` | Before every Bash command: blocks force-push, `git branch -D`, `--no-verify`, a test run or merge chained to another command, an untested push to `main`, the test tool run by hand, and a commit that holds a key or token. `docs/howto.md`, "Guards" |
 | `scripts/session-start.py` | When a session starts: reports whether `main` is behind or diverged from GitHub, uncommitted changes, and the last CI run. Changes nothing |
 | `scripts/check-tests.py` | In CI and before each merge: fails when tests were removed or newly skipped |
 | `docs/plan.md` | Finished steps, the current batch, outlines of later batches |
@@ -164,3 +164,11 @@ runs when", "Writing a test" additions and the "Tests still lean" batch-end chec
    the pass marker, a passing full run appends `<commit> <seconds>` to `build/test-times.log`, as
    the template's stub does (lines marked "run time"). `scripts/check-tests.py` then reports each
    step's test cost; until the line is there, it reports the test counts only.
+
+### Secret scan (December 2026)
+
+The guard now refuses a commit whose changes or new files hold a private key, a token in a
+well-known format, or a `.env` file (`docs/howto.md`, "Guards"). The idea comes from
+nicholasmartin/claude-workflow-template, whose guard does the same. Nothing by hand: it arrives
+with the guard. A project with a known fake key in a fixture adds `SECRET_ALLOW = ["<path>/"]`
+above the guard's shared block.

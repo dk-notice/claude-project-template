@@ -11,17 +11,17 @@
   },
   "blocks": {
     ".gitignore#basics": "34cc84673669577c",
-    "CLAUDE.md#rules": "3c9f719e00c485f1",
+    "CLAUDE.md#rules": "65311829e0dc289e",
     "docs/bugs.md#intro": "feda6a58e8311f15",
     "docs/features/README.md#intro": "62b96bd3c79873fa",
-    "docs/howto.md#procedures": "64a1ddc33dfb1bd9",
+    "docs/howto.md#procedures": "5e9286a4be7e76fe",
     "docs/howto.md#writing-a-test": "6132292c15f84b9f",
     "docs/ideas.md#intro": "759d5ccd096d7cf7",
     "docs/tweaks.md#intro": "df07e71b63473cdb",
     "scripts/check-docs.py#main": "4e1f6f146fb1fa02",
     "scripts/check-docs.py#report": "df864719f1ec6f8e",
     "scripts/check-tests.py#check-tests": "752fe2dd2be77c03",
-    "scripts/guard.py#guard": "a37af17d59845e94",
+    "scripts/guard.py#guard": "00eaaebff9d9f234",
     "state.md#state-rules": "7db72745764d8aac"
   },
   "keys": {

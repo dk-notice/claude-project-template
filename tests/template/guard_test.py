@@ -261,6 +261,49 @@ class GuardTest(unittest.TestCase):
         for command in ["scripts/test.sh", "swift --version", 'git commit -m "swift test"']:
             self.assertAllowed(command, script=script)
 
+    def test_no_commit_that_carries_a_secret(self):
+        # Look-alike keys built at run time, so this file holds none for the scan to find.
+        aws = "AKIA" + "Q7" * 8
+        token = "ghp_" + "a1B2" * 9
+        repo = Path(self.tmp, "secrets")
+        repo.mkdir()
+        git(repo, "init", "-q", "-b", "main")
+        (repo / ".gitignore").write_text("build/\n")
+        (repo / "config.txt").write_text("region = eu\n")
+        (repo / "config.txt").write_text(f"region = eu\nkey = {aws}\n")
+        git(repo, "add", "config.txt")   # the first commit (no HEAD yet), staged
+        result = self.guard("git commit -m first", cwd=repo)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn("config.txt:2: an AWS access key", result.stderr)
+        self.assertNotIn(aws, result.stderr)   # the value itself is never shown
+        (repo / "config.txt").write_text("region = eu\n")
+        git(repo, "add", "-A")
+        git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "first")
+        self.assertAllowed("git commit -m x", cwd=repo)
+
+        (repo / "config.txt").write_text(f"region = eu\n{aws}\n")   # changed, not staged
+        self.assertBlocked("git commit -am x", "config.txt:2: an AWS access key", cwd=repo)
+        self.assertBlocked("cd .. && git -C secrets commit -m x", "AWS", cwd=self.tmp / "repo")
+        git(repo, "checkout", "config.txt")
+        (repo / "notes.md").write_text(f"one\ntwo\nthree {token}\n")   # a new file
+        self.assertBlocked("git add -A && git commit -m x", "notes.md:3: a GitHub token", cwd=repo)
+        (repo / "notes.md").unlink()
+        (repo / "build").mkdir()
+        (repo / "build" / "log.txt").write_text(aws)   # git-ignored: never committed
+        (repo / ".env.example").write_text("KEY=\n")
+        self.assertAllowed("git commit -m x", cwd=repo)
+        (repo / ".env").write_text("KEY=value\n")
+        self.assertBlocked("git commit -m x", ".env: a .env file", cwd=repo)
+        (repo / ".env").unlink()
+
+        (repo / "fixtures").mkdir()
+        (repo / "fixtures" / "sample.txt").write_text(token)
+        self.assertBlocked("git commit -m x", "fixtures/sample.txt:1", cwd=repo)
+        script = Path(self.tmp, "guard_allow.py")
+        script.write_text(GUARD.read_text().replace(
+            "SECRET_ALLOW = []", 'SECRET_ALLOW = ["fixtures/"]', 1))
+        self.assertAllowed("git commit -m x", script=script, cwd=repo)
+
     def test_other_tools_and_bad_input_pass(self):
         self.assertAllowed("git push -f", tool="Read")
         self.assertAllowed('echo "unbalanced')

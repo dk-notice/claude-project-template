@@ -134,7 +134,7 @@ it does in full.
 
 | Script | When it runs | What it does |
 |---|---|---|
-| `scripts/guard.py` | Before every Bash command Claude runs | Blocks, with the reason and the fix: force-push, `git branch -D`, `--no-verify`, `scripts/test.sh` or `git merge` followed by `\|`, `&&`, `;` or a new line, a push to `main` that the last full pass doesn't cover (below), a merge of a branch into `main` before `check-tests.py`, `check-docs.py` and a full test run passed on its last commit, a new branch from `main` while `origin/main` is ahead, and the test tool run by hand (`TEST_TOOL`) |
+| `scripts/guard.py` | Before every Bash command Claude runs | Blocks, with the reason and the fix: force-push, `git branch -D`, `--no-verify`, `scripts/test.sh` or `git merge` followed by `\|`, `&&`, `;` or a new line, a push to `main` that the last full pass doesn't cover (below), a merge of a branch into `main` before `check-tests.py`, `check-docs.py` and a full test run passed on its last commit, a new branch from `main` while `origin/main` is ahead, the test tool run by hand (`TEST_TOOL`), and a commit that could carry a secret (below) |
 | `scripts/test.sh` | By hand | A full passing run on a clean checkout writes the commit to `build/tests-passed` (the guard's push check reads it) and appends the commit and its run time to `build/test-times.log` |
 | `scripts/session-start.py` | When a session starts, resumes or is cleared | Reports whether `main` is behind, ahead of or diverged from GitHub, uncommitted changes, and the last CI run (or that the project has no CI). Changes nothing |
 | `scripts/check-tests.py` | `/next-step` before the merge, and CI if the project has it | Fails when fewer tests are declared than on the base, or a test file gained a skip marker, unless `docs/testing.md` names it under "Removed with the owner's OK"; also when a removed or renamed test is still named in a doc. Prints the step's "Test cost": tests added and gone, and the full-run time at the base and now. A pass with nothing uncommitted is recorded for the guard's merge check, as `check-docs.py`'s is |
@@ -144,13 +144,22 @@ it does in full.
   `src/` and `scripts/test.sh`. So a merge of a tested branch into a `main` that hadn't moved, or
   a docs-only commit, pushes without another run. Empty, only a commit with identical files is
   covered. A test that reads a file outside the list adds it ("Writing a test").
-- **The project's settings** are at the top of `scripts/guard.py` (`TEST_TOOL`, `TEST_INPUTS`)
+- **No secrets in a commit:** before any `git commit`, the guard reads what it could include:
+  every changed line of a tracked file, staged or not, and every new file git doesn't ignore. It
+  blocks on a private key, a token in a format that is almost never anything else (AWS, GitHub,
+  Anthropic, OpenAI, Slack, Google, Stripe live keys), or a new or changed `.env` file
+  (`.env.example` is fine), naming the file, line and kind but never the value. A key belongs in
+  the environment or a git-ignored file. A known fake (a vendor's published test key in a
+  fixture) is skipped by adding its path to `SECRET_ALLOW`, with the owner's OK.
+- **The project's settings** are at the top of `scripts/guard.py` (`TEST_TOOL`, `TEST_INPUTS`,
+  `SECRET_ALLOW`)
   and `scripts/check-tests.py` (`TEST_FILES`, `TEST_PATTERN`, `SKIP_PATTERN`), set at step 0;
   the logic below them is shared text.
 - **A block that looks wrong:** `python3 scripts/guard.py --explain '<command>'` prints the
   verdict without running anything. If the guard is wrong, tell the owner; don't work around it.
 - **Limits:** the guard reads the command as typed. It can't see commands built from variables
-  or run inside another script, or git aliases. A guard script that crashes or is missing lets
+  or run inside another script, or git aliases. The secret scan knows only the formats it
+  lists: a password or a key in another shape gets through. A guard script that crashes or is missing lets
   the command through with a note, rather than blocking every command. `check-tests.py` counts
   declarations: a test weakened from inside (an assertion deleted) is the review's to catch. The
   removed-test check catches only names that left on this branch, in backticks, not ones a doc

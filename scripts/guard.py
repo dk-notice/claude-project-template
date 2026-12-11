@@ -10,6 +10,9 @@ TEST_TOOL = r""
 # last full pass (a docs-only commit, a merge of a tested branch). A test that reads a file
 # outside the list adds it. Empty: only a commit whose files are identical to the passed one.
 TEST_INPUTS = []
+# Files whose look-alike secrets are known not to be real (a vendor's published test key in a
+# fixture, say): path prefixes the secret scan (rule 9 below) skips. Never real code or config.
+SECRET_ALLOW = []
 
 # template:start guard
 """Block shell commands that break a rule a script can check exactly (CLAUDE.md, "Git" and
@@ -35,6 +38,10 @@ Blocked, each with a one-line reason and what to do instead:
    test run covers it (as in 5). A step is merged only once its checks pass.
 8. A new branch from `main` while `origin/main` has commits `main` lacks (as of the last fetch;
    the session-start hook fetches): pull first, so a step never starts from an old `main`.
+9. A `git commit` that could carry a secret: a changed line (staged or not) or a new file git
+   doesn't ignore holds a private key or a token in a format that is almost never anything else
+   (SECRETS below), or a `.env` file is new or changed (`.env.example` and the like are fine).
+   It reports the file, line and kind, never the value. SECRET_ALLOW above skips known fakes.
 
 How it reads a command: split like the shell does (quoted text is one word, so
 `git commit -m "no -D"` passes), into simple commands at `&&`, `||`, `|`, `;`, `&`, new lines and
@@ -62,6 +69,23 @@ WRAPPERS = {"env", "command", "exec", "nohup", "time", "nice", "sudo"}
 SHELLS = {"sh", "bash", "zsh", "dash"}
 TEST_TOOL = globals().get("TEST_TOOL", "")
 TEST_INPUTS = globals().get("TEST_INPUTS", [])   # a project's guard from before the setting
+SECRET_ALLOW = globals().get("SECRET_ALLOW", [])
+# Formats that are almost never anything but a credential, so a match is worth a stop. No
+# guessing at "random-looking" strings, which flags hashes and test data. Another vendor's
+# format comes in through the template (/update-template), so every project gets it.
+SECRETS = {
+    "a private key": r"-----BEGIN (?:[A-Z]+ )?PRIVATE KEY(?: BLOCK)?-----",
+    "an AWS access key": r"\b(?:AKIA|ASIA)[0-9A-Z]{16}\b",
+    "a GitHub token": r"\b(?:gh[pousr]_[A-Za-z0-9]{36,}|github_pat_[A-Za-z0-9_]{22,})",
+    "an Anthropic API key": r"\bsk-ant-[A-Za-z0-9_-]{20,}",
+    "an OpenAI API key": r"\bsk-(?:proj-|svcacct-)?[A-Za-z0-9_-]{40,}",
+    "a Slack token": r"\bxox[abprs]-[A-Za-z0-9-]{10,}",
+    "a Google API key": r"\bAIza[0-9A-Za-z_-]{35}\b",
+    "a Stripe live key": r"\b[rs]k_live_[0-9A-Za-z]{20,}",
+}
+ENV_FILE = re.compile(r"(^|/)\.env(\.[\w.-]+)?$")
+ENV_EXAMPLE = re.compile(r"\.(example|sample|template|dist)$")
+EMPTY_TREE = "4b825dc642cb6eb9a060e54bf8d69288fbee4904"   # git's empty tree: a repo's first commit
 
 
 def drop_heredoc_bodies(command):
@@ -295,6 +319,8 @@ def check_command(command, cwd, depth=0):
                                 "`git branch -d`; to drop unmerged work, tag it "
                                 "(`git tag dropped/<branch> <branch>`), push the tag, and give "
                                 "the owner the -D line to run (CLAUDE.md, \"Git\").")
+        if sub == "commit":
+            problems += check_secrets(repo)
         if sub == "push":
             problems += check_push(args, repo)
         if is_merge and "--continue" not in args:
@@ -379,6 +405,65 @@ def check_new_branch(sub, args, cwd):
     return [f"a new branch from main, but origin/main has {behind} commit(s) main lacks (as of "
             "the last fetch). On main, `git pull --ff-only` first, so the step starts from "
             "GitHub's latest (CLAUDE.md, \"Start from GitHub's latest\")."]
+
+
+def check_secrets(cwd):
+    """What a commit could carry: every changed line of a tracked file, staged or not (so
+    `git add -A && git commit` and `commit -a` are covered), and every new file git doesn't
+    ignore. A match names the file, line and kind; the value is never shown. (The idea, scanning
+    tracked changes and new files rather than only what's staged, is from the git guard in
+    github.com/nicholasmartin/claude-workflow-template.)"""
+    if run_git(cwd, "rev-parse", "--is-inside-work-tree") != "true":
+        return []
+    base = "HEAD" if run_git(cwd, "rev-parse", "--verify", "-q", "HEAD") else EMPTY_TREE
+    diff = run_git(cwd, "-c", "core.quotePath=false", "diff", base, "--no-color", "--no-ext-diff",
+                   "--no-renames", "-U0") or ""
+    found, path, line_no = [], None, 0
+    for line in diff.split("\n"):
+        if line.startswith("+++ "):
+            path = line[6:].rstrip("\t") if line.startswith("+++ b/") else None   # None: deleted
+        elif line.startswith("@@"):
+            m = re.search(r"\+(\d+)", line)
+            line_no = int(m.group(1)) if m else 0
+        elif line.startswith("+") and path:
+            found += secrets_in(path, line_no, line[1:])
+            line_no += 1
+        elif line.startswith(" "):
+            line_no += 1
+    changed = (run_git(cwd, "-c", "core.quotePath=false", "diff", base, "--name-only",
+                       "--no-renames", "--diff-filter=AM", "-z") or "").split("\0")
+    new = (run_git(cwd, "ls-files", "--others", "--exclude-standard", "-z") or "").split("\0")
+    root = run_git(cwd, "rev-parse", "--show-toplevel") or str(cwd)
+    for rel in filter(None, new):
+        try:
+            data = Path(root, rel).read_bytes()[:2_000_000]
+        except OSError:
+            continue
+        if b"\0" in data[:8000]:
+            continue   # binary
+        for i, text in enumerate(data.decode("utf-8", "replace").split("\n"), 1):
+            found += secrets_in(rel, i, text)
+    for rel in filter(None, changed + new):
+        if ENV_FILE.search(rel) and not ENV_EXAMPLE.search(rel) and not allowed(rel):
+            found.append(f"{rel}: a .env file (they hold the real settings and keys)")
+    if not found:
+        return []
+    shown = "; ".join(found[:5]) + (f"; and {len(found) - 5} more" if len(found) > 5 else "")
+    return [f"git commit, but what it could include looks like a secret: {shown}. Take it out "
+            "(a key belongs in the environment or a git-ignored file, never in the repository), "
+            "and if it was ever pushed, tell the owner so they can replace it. If it is a known "
+            "fake, tell the owner: they can add its path to SECRET_ALLOW in scripts/guard.py."]
+
+
+def allowed(path):
+    return any(path.startswith(p) for p in SECRET_ALLOW)
+
+
+def secrets_in(path, line_no, text):
+    if allowed(path):
+        return []
+    return [f"{path}:{line_no}: {kind}" for kind, pattern in SECRETS.items()
+            if re.search(pattern, text)]
 
 
 def commit_options(args):

@@ -61,8 +61,8 @@ hold in every session, with or without it. Small work (tweaks, small bugs) start
   once agreed the line is rewritten into the step.
 - **Git:** `main` plus one branch per step, deleted after its merge (`git branch -d`). The guard
   (`scripts/guard.py`, `docs/howto.md`, "Guards") blocks force-push, `-D`, `--no-verify`, a
-  push to `main` that no full `scripts/test.sh` pass covers, and a merge into `main` before the
-  branch's checks and tests passed. Beyond it: an unmerged branch
+  push to `main` that no full `scripts/test.sh` pass covers, a merge into `main` before the
+  branch's checks and tests passed, and a commit that holds a key or token. Beyond it: an unmerged branch
   the owner agreed to drop is tagged (`git tag dropped/<branch> <branch>`), the tag pushed, and
   the owner given the `git branch -D` line to run; if GitHub refuses a push (secret scanning,
   say), stop and tell the owner, never work around it. The merge commands and their order:
