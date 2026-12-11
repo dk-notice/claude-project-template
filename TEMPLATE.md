@@ -108,6 +108,9 @@ Lines from the projects that `/update-template` set aside, so later runs don't p
   `docs/howto.md` ("Tests still lean") instead, so every project gets one file less.
 - A one-run-at-a-time lock in the starter `scripts/test.sh` (Antikythera, 2026-12-10): two
   sessions in one checkout is already against the rules; a project that needs one keeps it.
+- Release tags, so `/update-from-template` takes the latest tagged release instead of the
+  latest `main` (template, 2026-12-11): owner, 2026-12-11, dropped. Updates are run after a
+  batch is finished, so a half-pushed change hasn't reached a project.
 
 When this repository's shared text changes (a block, a file in `WHOLE_FILES` or a key in
 `OWNED_KEYS` in `scripts/template.py`), run `scripts/template.py stamp` and commit `.template-lock.json` with the
