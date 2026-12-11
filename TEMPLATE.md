@@ -118,3 +118,17 @@ Each project then adds by hand, in the same update:
    as in the template).
 5. **With CI:** in `.github/workflows/ci.yml`, `fetch-depth: 0` on the checkout and the "Tests
    not removed or skipped" step, as in the template.
+
+### Test inputs and lean tests (December 2026)
+
+From Antikythera's test review (2026-12-10): 90 of 94 merges into `main` had files identical to
+the tested branch yet needed a second full run, and 38 docs-only commits needed one to push. A
+project's next `/update-from-template` brings in the guard's new push rule, the skills' "what
+runs when", "Writing a test" additions and the "Tests still lean" batch-end check. By hand:
+
+1. **`TEST_INPUTS`** at the top of `scripts/guard.py`, under `TEST_TOOL`: the path prefixes the
+   tests read (for a SwiftPM project, `Sources/`, `Tests/`, `Package.swift`, `Package.resolved`,
+   `scripts/test.sh`). Until it's set, only a commit with files identical to the passed one is
+   covered.
+2. **Optional, in the project's own `scripts/test.sh`:** the timing line and budget warning its
+   stub's header describes.

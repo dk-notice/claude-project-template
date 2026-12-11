@@ -97,13 +97,16 @@ block, and a change every project would want goes under "Workflow changes to ups
   lines (marked so in it): a full run deletes `build/tests-passed`, and writes the commit hash
   there after a pass on a checkout with no uncommitted changes; `scripts/guard.py` refuses a push
   to `main` without it. Prove it once: a full passing run on a clean checkout writes the hash, a
-  filtered run doesn't. Make it executable. If the tool runs
+  filtered run doesn't. A full run ends with its time and slowest groups and warns above a
+  budget the owner sets (a minute, say); the stub's header lists this. Make it executable. If the tool runs
   several test targets with a summary line each (SwiftPM does), add them all up, not just the last.
 - `docs/howto.md`: fill in "Build and run", "Tests", "Writing a test" and "Checking it works".
   Add project-specific batch-end checks if any (e.g. a validation run, a dependency audit).
   "Reading by kind of step" and "Project additions" start empty and grow with the project.
 - The guards' settings, at the top of each script: `TEST_TOOL` in `scripts/guard.py` (the
-  commands that run the test tool directly, e.g. `^swift test\b`; not the build commands), and `TEST_FILES`,
+  commands that run the test tool directly, e.g. `^swift test\b`; not the build commands) and
+  `TEST_INPUTS` (the folders and files the tests read, e.g. `Sources/`, `Tests/`,
+  `Package.swift`, `scripts/test.sh`), and `TEST_FILES`,
   `TEST_PATTERN` and `SKIP_PATTERN` in `scripts/check-tests.py` (the examples there cover common
   tools). Prove each once: `python3 scripts/guard.py --explain '<the tool command>'` says
   blocked, and `scripts/check-tests.py` counts as many tests as the test tool runs.

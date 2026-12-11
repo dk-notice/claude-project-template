@@ -21,6 +21,12 @@ test, where the log and results go, traps the script guards against. -->
   behavior.
 - Assert relations ("inside", "larger than", "changed", "unchanged after undo") rather than exact
   values we chose, so changing a default doesn't break tests that aren't about it.
+- Before adding a test, name the fault it catches and search the tests for one that already
+  catches it. A new case in an existing test beats a new test.
+- Build expensive setup (a scene, a renderer, a big table) once per group and share it, unless
+  the test changes it. A test that takes more than a second says why in its comment.
+- A test that reads a file outside `TEST_INPUTS` (`scripts/guard.py`; "Guards") adds it there,
+  or a change to that file could reach `main` untested.
 - A bug fix comes with a test that fails before the fix.
 - To prove a test catches a fault, commit the work first, then plant the fault, see the test fail,
   and undo it with `git checkout <file>`. Never `git checkout` a file with uncommitted edits: it
@@ -128,14 +134,19 @@ it does in full.
 
 | Script | When it runs | What it does |
 |---|---|---|
-| `scripts/guard.py` | Before every Bash command Claude runs | Blocks, with the reason and the fix: force-push, `git branch -D`, `--no-verify`, `scripts/test.sh` or `git merge` followed by `\|`, `&&`, `;` or a new line, a push to `main` without a pass on that commit, and the test tool run by hand (`TEST_TOOL`) |
+| `scripts/guard.py` | Before every Bash command Claude runs | Blocks, with the reason and the fix: force-push, `git branch -D`, `--no-verify`, `scripts/test.sh` or `git merge` followed by `\|`, `&&`, `;` or a new line, a push to `main` that the last full pass doesn't cover (below), and the test tool run by hand (`TEST_TOOL`) |
 | `scripts/test.sh` | By hand | A full passing run on a clean checkout writes the commit to `build/tests-passed`: the guard's push check reads it |
 | `scripts/session-start.py` | When a session starts, resumes or is cleared | Reports whether `main` is behind, ahead of or diverged from GitHub, uncommitted changes, and the last CI run (or that the project has no CI). Changes nothing |
 | `scripts/check-tests.py` | `/next-step` before the merge, and CI if the project has it | Fails when fewer tests are declared than on the base, or a test file gained a skip marker, unless `docs/testing.md` names it under "Removed with the owner's OK" |
 
-- **The project's settings** are at the top of `scripts/guard.py` (`TEST_TOOL`) and
-  `scripts/check-tests.py` (`TEST_FILES`, `TEST_PATTERN`, `SKIP_PATTERN`), set at step 0; the
-  logic below them is shared text.
+- **A pass covers** the commit it ran on, and a later commit in its history whose changes touch
+  nothing the tests read: `TEST_INPUTS` at the top of `scripts/guard.py`, path prefixes such as
+  `src/` and `scripts/test.sh`. So a merge of a tested branch into a `main` that hadn't moved, or
+  a docs-only commit, pushes without another run. Empty, only a commit with identical files is
+  covered. A test that reads a file outside the list adds it ("Writing a test").
+- **The project's settings** are at the top of `scripts/guard.py` (`TEST_TOOL`, `TEST_INPUTS`)
+  and `scripts/check-tests.py` (`TEST_FILES`, `TEST_PATTERN`, `SKIP_PATTERN`), set at step 0;
+  the logic below them is shared text.
 - **A block that looks wrong:** `python3 scripts/guard.py --explain '<command>'` prints the
   verdict without running anything. If the guard is wrong, tell the owner; don't work around it.
 - **Limits:** the guard reads the command as typed. It can't see commands built from variables
@@ -228,6 +239,29 @@ and the rules a step must respect. Without this pass, both files only grow.
    its detail is in its merge commit and on its feature page.
 4. Note under "Batch-end checks" in `docs/plan.md` the line counts of both files before and after,
    and where the moved lines went.
+
+### Tests still lean
+
+Tests only grow unless someone prunes them, and a slow suite is paid for at every run. Run this
+at each batch end, or sooner when the test script warns that a full run is over its budget.
+Nothing is removed without the owner's OK.
+
+1. In a quiet checkout (no other session testing), one full `scripts/test.sh`; note the total
+   time and count, and the slowest groups. Time the slowest groups alone too: in a parallel run,
+   a group that waits for a shared resource (the main thread, a GPU) shows its waiting time, not
+   its own.
+2. Sonnet helpers, read-only, one per group of tests, given "Writing a test" and the tests that
+   must stay (reference data, a recorded decision no other test holds). Each returns
+   `file:line — duplicate / low value / slow / merge — reason — suggestion`, then a count.
+3. Check every doubtful finding against the code: a "duplicate" is often stricter than the test
+   said to cover it.
+4. Report to the owner: time and count today; what to remove, merge or speed up, each with the
+   time saved (measured or estimated, labeled) and the protection given up; what not to cut.
+   Most of the time is usually setup (one group rebuilding the same thing per test), not test
+   count.
+5. Stop. Agreed changes are a light step; each removed test is named under "Removed with the
+   owner's OK" in `docs/testing.md`. Note under "Batch-end checks" in `docs/plan.md` the time
+   and count before and after.
 
 <!-- template:end procedures -->
 

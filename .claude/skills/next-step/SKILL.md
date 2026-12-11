@@ -77,7 +77,11 @@ Kind of session, from the arguments or the plan:
 - Small commits, each working. Keep to the architecture in `CLAUDE.md`.
 - Anything noticed or asked for that isn't part of the step (a bug, a tweak, an idea, a request
   for a later step) is parked, not built: `CLAUDE.md`, "Nothing outside the step gets built".
-- Run the tests with `scripts/test.sh` after each meaningful change; all must pass.
+- While building, run the tests of what changed (`scripts/test.sh <group>`) after each
+  meaningful change; a slow group only when its own code changed. The full `scripts/test.sh` runs
+  once before the review (step 5). Work that changes nothing the tests read (`TEST_INPUTS`,
+  `docs/howto.md`, "Guards") needs only `scripts/check-docs.py`; with no `TEST_INPUTS` set, run
+  the tests anyway.
 - A big or reading-heavy step hands self-contained pieces to helpers and keeps only their reports
   here: `docs/howto.md`, "Helpers".
 
@@ -90,21 +94,26 @@ Kind of session, from the arguments or the plan:
 
 ## 5. Review and merge
 
-- Run `/code-review` (bugs) or `/simplify` (messy code) on the branch's changes; fix what's real
-  and re-run the tests. Give `/code-review` its level: `high` for a feature step or a bug fix
-  (`/light-step` uses `medium`). `max` and `ultra` only when the owner asks: they cost much more.
+- Run the full `scripts/test.sh` on the branch; all must pass. Then `/code-review` (bugs) or
+  `/simplify` (messy code) on the branch's changes, asking it also to flag new tests that
+  duplicate another or are slow; fix what's real, and run the full tests again only if a fix
+  touched something the tests read (`TEST_INPUTS`, `docs/howto.md`, "Guards"). Give
+  `/code-review` its level: `high` for a feature step or a bug fix (`/light-step` uses `medium`).
+  `max` and `ultra` only when the owner asks: they cost much more.
 - Update the docs: every item of `docs/howto.md`, "Docs for a step", which ends with the
   fact-check and `state.md`. If this step changed how we work in a way that isn't specific to this
   project, add a line under "Workflow changes to upstream" in `state.md`. Tell the owner in one
   line that `state.md` was updated.
 - Run `scripts/check-tests.py` on the branch: it fails if tests were removed or skipped. Fix
   that, or, if the owner agreed to a removal, name each test where its message says.
-- Merge into `main`, then test `main`. If `git status --short` shows uncommitted changes, stop and
+- Merge into `main`, then push. If `git status --short` shows uncommitted changes, stop and
   tell the owner. Otherwise `git checkout main`, `git merge --no-ff <branch> -m "Step NN: …"`,
-  then `scripts/test.sh`, and after it passes `git push origin main`. Run each as a command of
-  its own and read its result before the next (the guard blocks a pipe or `&&` after the merge or
-  the test, and a push without a pass on that commit). On a conflict, resolve it,
-  check `git status` shows nothing unmerged, commit, then test. After the push, delete the step
+  then `git push origin main`. The guard accepts the branch's pass when the merge changed nothing
+  the tests read (`main` hadn't moved on); if it refuses, run `scripts/test.sh` on `main` and push
+  after it passes. Run each as a command of its own and read its result before the next (the
+  guard blocks a pipe or `&&` after the merge or the test, and a push the last pass doesn't
+  cover). On a conflict, resolve it, check `git status` shows nothing unmerged, commit, then
+  test. After the push, delete the step
   branch with `git branch -d <branch>` (lower-case `-d` refuses a branch with work `main` lacks).
   The git rules: `CLAUDE.md`, "Git".
 - **CI** (if the project has it): don't wait for GitHub's run: it's slow, and the next session looks at the result when

@@ -7,6 +7,9 @@
 #   scripts/test.sh <group>/<test>  one test
 # keeps the full log in build/test.log, prints a short summary, guards against the traps of
 # running the tool by hand (listed here once known), and exits 0 only when every test passed.
+# A full run also ends with its total time and its slowest groups, and warns (doesn't fail) above
+# the project's time budget (docs/howto.md, "Tests still lean"). Where the tool allows, the tests
+# build into their own folder, so an app build with other settings doesn't force a rebuild.
 #
 # Pass marker (every real test.sh keeps this): a full run (no arguments) deletes
 # build/tests-passed first, and after every test passed on a checkout with no uncommitted changes

@@ -31,9 +31,9 @@ class GuardTest(unittest.TestCase):
     def tearDownClass(cls):
         shutil.rmtree(cls.tmp)
 
-    def guard(self, command, script=GUARD, tool="Bash"):
+    def guard(self, command, script=GUARD, tool="Bash", cwd=None):
         event = {"session_id": "s", "hook_event_name": "PreToolUse", "tool_name": tool,
-                 "tool_input": {"command": command}, "cwd": str(self.repo)}
+                 "tool_input": {"command": command}, "cwd": str(cwd or self.repo)}
         return subprocess.run([sys.executable, str(script)], input=json.dumps(event),
                               capture_output=True, text=True)
 
@@ -49,6 +49,10 @@ class GuardTest(unittest.TestCase):
     def set_marker(self, text):
         (self.repo / "build").mkdir(exist_ok=True)
         (self.repo / "build" / "tests-passed").write_text(text)
+
+    def set_marker_in(self, repo, text):
+        (repo / "build").mkdir(exist_ok=True)
+        (repo / "build" / "tests-passed").write_text(text)
 
     def head(self):
         return subprocess.run(["git", "-C", str(self.repo), "rev-parse", "main"],
@@ -127,6 +131,67 @@ class GuardTest(unittest.TestCase):
         self.set_marker(self.head() + "\n")
         self.assertAllowed("git push origin main")
         self.assertAllowed("git push")
+
+    def test_a_pass_covers_later_commits_that_change_no_test_input(self):
+        # Its own repository: main gets commits here, which the other tests mustn't see.
+        repo = self.tmp / "inputs"
+        repo.mkdir()
+        git(repo, "init", "-q", "-b", "main")
+        (repo / ".gitignore").write_text("build/\n")   # as in a real project
+
+        def commit(path, text):
+            Path(repo, path).parent.mkdir(parents=True, exist_ok=True)
+            Path(repo, path).write_text(text)
+            git(repo, "add", "-A")
+            git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", path)
+            return subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"],
+                                  capture_output=True, text=True).stdout.strip()
+
+        def mark(sha):
+            (repo / "build").mkdir(exist_ok=True)
+            (repo / "build" / "tests-passed").write_text(sha + "\n")
+
+        script = Path(self.tmp, "guard_inputs.py")
+        script.write_text(GUARD.read_text().replace(
+            "TEST_INPUTS = []", 'TEST_INPUTS = ["src/", "tests/"]', 1))
+        push = "git push origin main"
+        passed = commit("src/a.py", "1")
+        mark(passed)
+        # A --no-ff merge of the tested branch into a main that hadn't moved: identical files,
+        # so covered with or without a list.
+        git(repo, "checkout", "-q", "-b", "step", passed)
+        mark(commit("src/a.py", "2"))
+        git(repo, "checkout", "-q", "main")
+        git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "merge", "-q", "--no-ff",
+            "step", "-m", "merge")
+        self.assertAllowed(push, cwd=repo)
+        self.assertAllowed(push, cwd=repo, script=script)
+        self.set_marker_in(repo, "HEAD")   # only a hash counts, not a name that always matches
+        self.assertBlocked(push, "isn't a commit hash", cwd=repo, script=script)
+        mark(subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"],
+                            capture_output=True, text=True).stdout.strip())
+        # A docs-only change: covered only when the project lists what its tests read.
+        commit("docs/a.md", "x")
+        self.assertBlocked(push, "docs/a.md changed since", cwd=repo)
+        self.assertAllowed(push, cwd=repo, script=script)
+        # A change the tests read is never covered: an edit, a move out of a test folder, a
+        # name git would quote.
+        base = commit("docs/b.md", "y")
+        mark(base)
+        commit("src/b.py", "2")
+        self.assertBlocked(push, "src/b.py changed since", cwd=repo, script=script)
+        git(repo, "reset", "-q", "--hard", base)
+        git(repo, "mv", "src/a.py", "docs/a.py")
+        git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "move")
+        self.assertBlocked(push, "src/a.py changed since", cwd=repo, script=script)
+        git(repo, "reset", "-q", "--hard", base)
+        commit("src/café.py", "3")
+        self.assertBlocked(push, "changed since", cwd=repo, script=script)
+        # A pass on a commit outside the pushed history covers nothing.
+        git(repo, "checkout", "-q", "-b", "side", passed)
+        mark(commit("tests/t.py", "t"))
+        git(repo, "checkout", "-q", "main")
+        self.assertBlocked(push, "not in its history", cwd=repo, script=script)
 
     def test_other_pushes_pass(self):
         self.set_marker("")
