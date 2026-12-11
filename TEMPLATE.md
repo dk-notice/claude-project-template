@@ -86,6 +86,10 @@ Lines from the projects that `/update-template` set aside, so later runs don't p
 - A lock so two projects' GPU test runs on one Mac wait for each other, and a soak script that
   repeats a suite and counts failed runs (Lepine, 2026-12-10): only for projects with GPU tests;
   it belongs in such a project's own `scripts/test.sh`.
+- A `/tidy-tests` skill (Antikythera, 2026-12-10): owner, 2026-12-10, a batch-end check in
+  `docs/howto.md` ("Tests still lean") instead, so every project gets one file less.
+- A one-run-at-a-time lock in the starter `scripts/test.sh` (Antikythera, 2026-12-10): two
+  sessions in one checkout is already against the rules; a project that needs one keeps it.
 
 When this repository's shared text changes (a block, a file in `WHOLE_FILES` or a key in
 `OWNED_KEYS` in `scripts/template.py`), run `scripts/template.py stamp` and commit `.template-lock.json` with the
