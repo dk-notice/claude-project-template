@@ -34,7 +34,7 @@ Claude decides *how*, and keeps the repository organized for the next Claude ses
 | `docs/plan.md` | Finished steps, the current batch, outlines of later batches |
 | `docs/ideas.md`, `docs/bugs.md`, `docs/tweaks.md` | Parked ideas, known bugs, tiny changes. Nothing here is built mid-step |
 | `docs/features/` | One page per feature, each with a "Decisions" section |
-| `docs/howto.md` | How to test, check on screen, write the docs for a step, run batch-end checks |
+| `docs/howto.md` | How to test, check on screen, write the docs for a step, hand big steps to helper agents, run batch-end checks |
 | `docs/testing.md`, `docs/how-it-works.md` | What's tested; terms and layout of the code |
 | `scripts/check-docs.py` | Mechanical doc checks: links, anchors, named files, no built ideas left parked, `state.md`'s size |
 | `.github/workflows/ci.yml` | Optional CI: runs the tests and doc checks on GitHub for every push and pull request. Step 0 keeps it or deletes it. Skips the tests until step 0 |

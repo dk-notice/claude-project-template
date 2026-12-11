@@ -24,7 +24,10 @@ hold in every session, with or without it. Small work (tweaks, small bugs) start
   stands and the last CI run; it changes nothing. Before reading `state.md`, act on it: behind,
   `git pull --ff-only` on `main`; diverged or uncommitted changes, stop and tell the owner; CI
   failed, tell the owner, and fixing it comes before anything else. No report in the context:
-  do the check by hand (`git fetch`, `gh run list --branch main --limit 1`).
+  do the check by hand (`git fetch`, `gh run list --branch main --limit 1`). Then list the
+  project's other running sessions (the app's session list, if the session has one): if one is
+  working in the main checkout (a step branch, a merge), tell the owner before starting anything
+  there. Several sessions sharing one checkout show up otherwise only as a half-finished merge.
 - **One step or sub-step** from `docs/plan.md` per session. Never start the next one unasked.
 - **Plan first:** before writing code, explain in plain language what will change and what the
   owner will see when it's done, then wait for approval. Code-level details are Claude's call.

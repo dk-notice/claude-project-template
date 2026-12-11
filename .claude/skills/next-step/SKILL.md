@@ -78,6 +78,8 @@ Kind of session, from the arguments or the plan:
 - Anything noticed or asked for that isn't part of the step (a bug, a tweak, an idea, a request
   for a later step) is parked, not built: `CLAUDE.md`, "Nothing outside the step gets built".
 - Run the tests with `scripts/test.sh` after each meaningful change; all must pass.
+- A big or reading-heavy step hands self-contained pieces to helpers and keeps only their reports
+  here: `docs/howto.md`, "Helpers".
 
 ## 4. Check it works
 
@@ -113,9 +115,9 @@ Kind of session, from the arguments or the plan:
   first line of `git worktree list` is the main checkout's path; use `git -C <main checkout> …`
   for the merge, test and push, the merge on its own and checked first, as above. If the main
   checkout isn't on `main` or has uncommitted changes, stop and tell the owner.
-- Tell the owner what changed and what to try, with the one command that runs it (the built
-  result, from `main` after the merge, not a command that builds first; how: `docs/howto.md`,
-  "Build and run"), and which
+- Tell the owner what changed and what to try, with the one command that runs it in a `bash`
+  code block of its own, so the app shows a Run button (the built result, from `main` after the
+  merge, not a command that builds first; how: `docs/howto.md`, "Build and run"), and which
   checks ran (tests, doc checks, fact-check, checking it works; CI started, if any) and which didn't
   (`CLAUDE.md`, "Report only what happened").
 - If this step ends a batch: run every check in `docs/howto.md`, "Batch-end checks", and deal

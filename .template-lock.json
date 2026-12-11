@@ -2,7 +2,7 @@
   "template_commit": "template",
   "files": {
     ".claude/skills/light-step/SKILL.md": "5d0943dbde950841",
-    ".claude/skills/next-step/SKILL.md": "35ffa101fe2fde8c",
+    ".claude/skills/next-step/SKILL.md": "11554d0dab2b2c4c",
     ".claude/skills/start-project/SKILL.md": "550806125a07b9dc",
     ".claude/skills/update-from-template/SKILL.md": "2610b4fd6788f1c6",
     "docs/features/_template.md": "4796bd8bb6bf629e",
@@ -11,10 +11,10 @@
   },
   "blocks": {
     ".gitignore#basics": "bed56d2f802338de",
-    "CLAUDE.md#rules": "0a54956b8e9750e7",
+    "CLAUDE.md#rules": "e6a5091b2ca62653",
     "docs/bugs.md#intro": "feda6a58e8311f15",
     "docs/features/README.md#intro": "62b96bd3c79873fa",
-    "docs/howto.md#procedures": "d6ce055c3ca66d22",
+    "docs/howto.md#procedures": "f46e55ee824aacb9",
     "docs/howto.md#writing-a-test": "4c40010f20be2e93",
     "docs/ideas.md#intro": "759d5ccd096d7cf7",
     "docs/tweaks.md#intro": "df07e71b63473cdb",
