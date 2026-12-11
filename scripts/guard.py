@@ -11,7 +11,7 @@ TEST_TOOL = r""
 # outside the list adds it. Empty: only a commit whose files are identical to the passed one.
 TEST_INPUTS = []
 # Files whose look-alike secrets are known not to be real (a vendor's published test key in a
-# fixture, say): path prefixes the secret scan (rule 9 below) skips. Never real code or config.
+# fixture, say): path prefixes the secret scan (rule 10 below) skips. Never real code or config.
 SECRET_ALLOW = []
 
 # template:start guard
@@ -24,7 +24,7 @@ SECRET_ALLOW = []
 Blocked, each with a one-line reason and what to do instead:
 
 1. A force-push: `git push -f`, `--force`, `--force-with-lease`, `--force-if-includes`, or a
-   `+branch` refspec.
+   `+branch` refspec; and deleting `main` on GitHub (`git push origin :main`, `--delete main`).
 2. `git branch -D` (or `--delete --force`).
 3. `--no-verify` on any git command, and `git commit -n`.
 4. `scripts/test.sh` or `git merge` followed by `|`, `&&`, `;` or a new line: the exit code read
@@ -36,12 +36,14 @@ Blocked, each with a one-line reason and what to do instead:
 7. `git merge <branch>` on `main`, unless that branch's last commit passed `scripts/check-tests.py`
    and `scripts/check-docs.py` (each records it in build/, as test.sh does) and its last full
    test run covers it (as in 5). A step is merged only once its checks pass.
-8. A new branch from `main` while `origin/main` has commits `main` lacks (as of the last fetch;
+8. `git reset --hard` on `main`: it throws away commits or uncommitted work. Undo a change
+   with `git revert`; uncommitted work is the owner's to discard.
+9. A new branch from `main` while `origin/main` has commits `main` lacks (as of the last fetch;
    the session-start hook fetches): pull first, so a step never starts from an old `main`.
-9. A `git commit` that could carry a secret: a changed line (staged or not) or a new file git
-   doesn't ignore holds a private key or a token in a format that is almost never anything else
-   (SECRETS below), or a `.env` file is new or changed (`.env.example` and the like are fine).
-   It reports the file, line and kind, never the value. SECRET_ALLOW above skips known fakes.
+10. A `git commit` that could carry a secret: a changed line (staged or not) or a new file git
+    doesn't ignore holds a private key or a token in a format that is almost never anything else
+    (SECRETS below), or a `.env` file is new or changed (`.env.example` and the like are fine).
+    It reports the file, line and kind, never the value. SECRET_ALLOW above skips known fakes.
 
 How it reads a command: split like the shell does (quoted text is one word, so
 `git commit -m "no -D"` passes), into simple commands at `&&`, `||`, `|`, `;`, `&`, new lines and
@@ -204,6 +206,7 @@ def check_push(args, cwd):
     if forced:
         problems.append(f"force-push ({forced[0]}) rewrites GitHub's history. Never force-push "
                         "(CLAUDE.md, \"Git\"): if the push is refused, stop and tell the owner.")
+    deleting = "--delete" in args or any("d" in short_flags(a) for a in args)
     # Which local commits go to main? Positional words: the remote, then refspecs.
     positional, skip = [], False
     for a in args:
@@ -223,6 +226,10 @@ def check_push(args, cwd):
     for spec in positional[1:]:
         src, _, dst = spec.lstrip("+").partition(":")
         dst = dst or src
+        if (deleting or not src) and dst.removeprefix("refs/heads/") == "main":
+            problems.append("deletes main on GitHub. Never delete main; tell the owner what you "
+                            "meant to do.")
+            continue
         if dst in ("HEAD", "@"):
             dst = current or ""
         if dst.removeprefix("refs/heads/") == "main" and src:
@@ -321,6 +328,11 @@ def check_command(command, cwd, depth=0):
                                 "the owner the -D line to run (CLAUDE.md, \"Git\").")
         if sub == "commit":
             problems += check_secrets(repo)
+        if sub == "reset" and "--hard" in args and \
+                run_git(repo, "symbolic-ref", "--short", "-q", "HEAD") == "main":
+            problems.append("git reset --hard on main throws away commits or uncommitted work. "
+                            "Undo a change with `git revert`; tell the owner before discarding "
+                            "uncommitted work.")
         if sub == "push":
             problems += check_push(args, repo)
         if is_merge and "--continue" not in args:

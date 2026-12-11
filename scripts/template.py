@@ -52,6 +52,7 @@ WHOLE_FILES = [
     ".claude/skills/start-project/SKILL.md",
     ".claude/skills/update-from-template/SKILL.md",
     "docs/features/_template.md",
+    "scripts/record-pass.py",
     "scripts/session-start.py",
     "scripts/template.py",
 ]

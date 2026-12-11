@@ -96,12 +96,12 @@ block, and a change every project would want goes under "Workflow changes to ups
   the language and its dependencies).
 - `scripts/test.sh`: replace the stub with the real wrapper. Its header says how to run all, one
   group and one test, and what traps it guards against. Short summary on screen, full log in
-  `build/test.log`, exit code 0 only when every test passed. Keep the stub's **pass marker**
-  lines (marked so in it): a full run deletes `build/tests-passed`, and writes the commit hash
-  there after a pass on a checkout with no uncommitted changes; `scripts/guard.py` refuses a push
-  to `main` without it. Keep its **run time** lines too: the same run appends the commit and its
-  seconds to `build/test-times.log`, for `scripts/check-tests.py`'s test cost. Prove it once: a
-  full passing run on a clean checkout writes the hash and a log line, a filtered run doesn't. A full run ends with its time and slowest groups and warns above a
+  `build/test.log`, exit code 0 only when every test passed. Keep the stub's two **pass record**
+  lines (marked so in it): a full run calls `scripts/record-pass.py --start` first and
+  `scripts/record-pass.py` after every test passed. It records the commit for `scripts/guard.py`
+  (no push to `main` without it) and the run time for `scripts/check-tests.py`'s test cost. Prove
+  it once: a full passing run on a clean checkout writes `build/tests-passed` and a line in
+  `build/test-times.log`, a filtered run doesn't. A full run ends with its time and slowest groups and warns above a
   budget the owner sets (a minute, say); the stub's header lists this. Make it executable. If the tool runs
   several test targets with a summary line each (SwiftPM does), add them all up, not just the last.
 - `docs/howto.md`: fill in "Build and run", "Tests", "Writing a test" and "Checking it works".

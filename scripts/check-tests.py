@@ -22,19 +22,27 @@ make a check pass). It reads the test source, it doesn't run anything:
 The base, by default: on `main`, the commit before; on another branch, where it left `main`.
 Compared with the base, it fails when
 
-1. fewer tests are declared (matches of TEST_PATTERN in TEST_FILES), unless each test that
-   disappeared is named in `docs/testing.md` under "Removed with the owner's OK". A rename keeps
-   the count, so it passes.
-2. more skip or expected-failure markers (SKIP_PATTERN) appear in a file, unless that file is
-   named in the same list.
+1. a test disappeared (matches of TEST_PATTERN in TEST_FILES; group 1 is its name), unless it is
+   named in `docs/testing.md` under "Removed with the owner's OK", or under "Renamed" as
+   `old` -> `new` with `new` a test that exists. Checked even when the count holds, so a test
+   deleted and a trivial one added in its place doesn't pass. Without a name group in the
+   pattern, only a drop in the count is seen.
+2. more skip or expected-failure markers (SKIP_PATTERN) appear in a file than lines naming that
+   file were added to the "Removed with the owner's OK" list since the base: one new line per
+   new skip, so one agreed skip doesn't let later ones through. A test file renamed since the
+   base keeps its old count. Only the first name on a line is agreed ("- `oldTest`: replaced by
+   `newTest`" agrees to removing `oldTest` only); a Renamed line's new name must be a new test.
 3. a test that disappeared (removed or renamed) is still named in a doc (CLAUDE.md: name only
    tests that exist). The plan and the parking lists (ideas, bugs, tweaks) are history and
-   aren't read; neither is the "Removed with the owner's OK" list itself.
+   aren't read; neither are the two lists in `docs/testing.md`.
 
 A pass on a checkout with nothing uncommitted records the commit in build/check-tests-passed:
 the guard lets a branch merge into main only once its last commit passed.
 
-The list's lines look like: - `testName` or `Tests/File.swift`: why (owner, 2026-12-10).
+The lists' lines look like: - `testName` or `Tests/File.swift`: why (owner, 2026-12-10), and
+- `oldName` -> `newName`: why (2026-12-10). A rename needs no OK; a weakened replacement is the
+review's to catch. A test commented out in a block comment (`/* */`) still counts, and a case
+removed from a parameterized test isn't seen: the check reads text, it doesn't parse.
 It can't tell a test weakened from inside (an assert deleted): that stays the reviewer's job.
 
 It also prints the change's test cost, for the step's report: tests added and gone, and the
@@ -51,6 +59,7 @@ from pathlib import Path
 root = Path(__file__).resolve().parent.parent
 AGREED_DOC = root / "docs" / "testing.md"
 AGREED_HEADING = "Removed with the owner's OK"
+RENAMED_HEADING = "Renamed"
 TIMES_LOG = root / "build" / "test-times.log"
 PASS_MARKER = root / "build" / "check-tests-passed"
 HISTORY_DOCS = {"docs/plan.md", "docs/ideas.md", "docs/bugs.md", "docs/tweaks.md"}
@@ -111,9 +120,9 @@ def texts_at(ref):
 
 
 def prose_lines(text):
-    """(line number, line, inside the agreed section) for each line outside fenced code blocks.
-    The section ends at the next heading of its level or higher, not at a subheading."""
-    fence, level = False, None
+    """(line number, line, the list section it's in or None) for each line outside fenced code
+    blocks. A section ends at the next heading of its level or higher, not at a subheading."""
+    fence, level, section = False, None, None
     for number, line in enumerate(text.splitlines(), 1):
         if line.lstrip().startswith("```"):
             fence = not fence
@@ -123,23 +132,27 @@ def prose_lines(text):
         heading = re.match(r"(#+)\s+(.*)", line)
         if heading:
             depth = len(heading.group(1))
-            if heading.group(2).strip() == AGREED_HEADING:
-                level = depth
+            if heading.group(2).strip() in (AGREED_HEADING, RENAMED_HEADING):
+                level, section = depth, heading.group(2).strip()
             elif level is not None and depth <= level:
-                level = None
+                level, section = None, None
             continue
-        yield number, line, level is not None
+        yield number, line, section
 
 
-def agreed():
-    """Names and paths in docs/testing.md's "Removed with the owner's OK" section."""
-    if not AGREED_DOC.exists():
-        return set()
-    names = set()
-    for _, line, inside in prose_lines(AGREED_DOC.read_text(encoding="utf-8")):
-        if inside and line.lstrip().startswith("-"):
-            names.update(re.findall(r"`([^`]+)`", line))
-    return names
+def agreed(text):
+    """From docs/testing.md's text: the names and paths in "Removed with the owner's OK" (a
+    Counter: how many lines name each), and {old: new} from "Renamed"."""
+    names, renamed = Counter(), {}
+    for _, line, section in prose_lines(text or ""):
+        if not line.lstrip().startswith("-"):
+            continue
+        spans = re.findall(r"`([^`]+)`", line)
+        if section == AGREED_HEADING and spans:
+            names[spans[0]] += 1   # the first name: "replaced by `newTest`" agrees to nothing
+        elif section == RENAMED_HEADING and len(spans) >= 2:
+            renamed[spans[0]] = spans[1]
+    return names, renamed
 
 
 def docs_naming(names):
@@ -152,8 +165,8 @@ def docs_naming(names):
         if path in HISTORY_DOCS or not (root / path).is_file():
             continue
         text = (root / path).read_text(encoding="utf-8", errors="replace")
-        for number, line, inside in prose_lines(text):
-            if not inside:
+        for number, line, section in prose_lines(text):
+            if not section:
                 found += [(path, number, span) for span in re.findall(r"`([^`]+)`", line)
                           if span.strip().rstrip("()") in names]
     return found
@@ -228,18 +241,31 @@ def main():
 
     old_tests, old_skips = scan(texts_at(base))
     new_tests, new_skips = scan(texts_now())
-    ok = agreed()
+    doc = AGREED_DOC.relative_to(root).as_posix()
+    ok, renamed = agreed(AGREED_DOC.read_text(encoding="utf-8") if AGREED_DOC.exists() else "")
+    ok_before, _ = agreed(git("show", f"{base}:{doc}"))
     problems = []
-    if sum(new_tests.values()) < sum(old_tests.values()):
-        gone = sorted(n for n in (old_tests - new_tests) if n not in ok)
+    named = bool(re.compile(TEST_PATTERN).groups)
+    if named or sum(new_tests.values()) < sum(old_tests.values()):
+        gone = sorted(n for n in (old_tests - new_tests) if n not in ok and not (
+            renamed.get(n) and new_tests[renamed[n]] > old_tests[renamed[n]]))
         if gone:
             problems.append(f"{sum(old_tests.values())} tests at {base[:12]}, "
                             f"{sum(new_tests.values())} now. Gone: {', '.join(gone)}")
+    moved, words = {}, (git("diff", "--find-renames", "--name-status", "-z", base) or "").split("\0")
+    i = 0   # entries: status, path; a rename (R100) has two paths, old then new
+    while i < len(words) - 1:
+        if words[i][:1] in "RC" and i + 2 < len(words):
+            moved[words[i + 2]] = words[i + 1]
+            i += 3
+        else:
+            i += 2
     for path, count in sorted(new_skips.items()):
-        before = old_skips.get(path, 0)
-        if count > before and path not in ok:
-            problems.append(f"{path}: {count - before} new skip or expected-failure marker(s)")
-    if re.compile(TEST_PATTERN).groups:   # names are only known when the pattern captures them
+        added = count - old_skips.get(path, old_skips.get(moved.get(path), 0))
+        if added > ok[path] - ok_before[path]:
+            problems.append(f"{path}: {added} new skip or expected-failure marker(s), "
+                            f"{max(ok[path] - ok_before[path], 0)} agreed since the base")
+    if named:   # names are only known when the pattern captures them
         for path, number, name in docs_naming(set(old_tests) - set(new_tests)):
             problems.append(f"{path}:{number} names `{name}`, a test that no longer exists: "
                             "update the doc to the test that replaced it, or drop the mention")

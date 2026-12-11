@@ -124,7 +124,7 @@ hold in every session, with or without it. Small work (tweaks, small bugs) start
 - **Never delete, weaken, skip or mark as expected-to-fail a test to make a check pass.**
   `scripts/check-tests.py` catches a removed or newly skipped test; a weakened one only a review
   catches. Removing a test is a change of its own, agreed with the owner, that names each test
-  removed in `docs/testing.md`.
+  removed in `docs/testing.md`; a renamed test is listed there under "Renamed".
 - How to write a good test: `docs/howto.md`, "Writing a test". What is tested and what isn't:
   `docs/testing.md`.
 - **CI, if the project has it** ("Testing in this project" says whether): every push and pull

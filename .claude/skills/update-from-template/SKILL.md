@@ -93,6 +93,9 @@ In plain words, grouped, not as diffs:
   settings proposed for this project's test tool. They're done in this update, not later: the
   hooks are live as soon as the update is applied, and until the project's `scripts/test.sh`
   writes the pass marker the guard refuses every push to `main`, this update's included.
+- **Hand edits** that the template's `TEMPLATE.md` lists in its dated sections ("By hand") newer
+  than this project's last update (its `.template-lock.json` commit), such as a line in the
+  project's own `scripts/test.sh`: each with what it changes. They're done in this update.
 - **New settings** that a shared script reads from its top, outside its block (e.g.
   `TEST_INPUTS` in `scripts/guard.py`, the template's `TEMPLATE.md` says which are new): propose
   this project's value. Until it is set, the script keeps its safe default.

@@ -20,3 +20,8 @@ for. -->
 Tests removed, and files given a new skip or expected-failure marker, with the owner's agreement.
 `scripts/check-tests.py` lets exactly these through. One line each, e.g.
 "- `oldExportTest`: replaced by `exportRoundTrip` (owner, 2026-12-10)".
+
+## Renamed
+
+Tests renamed, so `scripts/check-tests.py` doesn't count the old name as removed. No OK needed.
+One line each, e.g. "- `exportTest` -> `exportRoundTrip`: says what it checks (2026-12-10)".

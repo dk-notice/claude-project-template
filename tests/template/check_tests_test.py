@@ -76,18 +76,56 @@ class CheckTestsTest(unittest.TestCase):
         self.write("docs/testing.md", "# Testing\n\n- `test_b` is slow\n")
         self.assertEqual(self.check().returncode, 1)
 
-    def test_rename_passes(self):
+    def test_a_rename_or_swap_fails_unless_listed_as_renamed(self):
         self.write("tests/unit/test_one.py", TWO_TESTS.replace("test_b", "test_b_renamed"))
+        result = self.check()   # same count, but test_b is gone
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Gone: test_b", result.stdout)
+        self.write("docs/testing.md", "# Testing\n\n## Renamed\n\n"
+                   "- `test_b` -> `test_b_renamed`: clearer name (2026-12-11)\n")
         self.assertEqual(self.check().returncode, 0)
+        # A rename to a test that doesn't exist (a swap for a dummy) still fails, and so does
+        # one onto a test that was already there.
+        self.write("tests/unit/test_one.py", TWO_TESTS.replace("test_b", "test_dummy"))
+        self.assertEqual(self.check().returncode, 1)
+        self.write("tests/unit/test_one.py", "def test_a():\n    pass\n")
+        self.write("docs/testing.md", "## Renamed\n\n- `test_b` -> `test_a`: merged (2026-12-11)\n")
+        self.assertEqual(self.check().returncode, 1)
+        # Only the first name on an agreed line is agreed, not the test that replaced it.
+        self.write("docs/testing.md", "## Removed with the owner's OK\n\n"
+                   "- `test_a`: replaced by `test_b` (owner, 2026-12-11)\n")
+        self.write("tests/unit/test_one.py", "")
+        result = self.check()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("Gone: test_b", result.stdout)
 
-    def test_new_skip_fails_unless_its_file_is_agreed(self):
+    def test_each_new_skip_needs_its_own_agreed_line(self):
         self.write("tests/unit/test_one.py", TWO_TESTS.replace("def test_b", "@skip\ndef test_b"))
         result = self.check()
         self.assertEqual(result.returncode, 1)
         self.assertIn("tests/unit/test_one.py: 1 new skip", result.stdout)
-        self.write("docs/testing.md", "## Removed with the owner's OK\n\n"
-                   "- `tests/unit/test_one.py`: test_b skipped until the fix (owner, 2026-12-10)\n")
+        agreed = ("## Removed with the owner's OK\n\n"
+                  "- `tests/unit/test_one.py`: test_b skipped until the fix (owner, 2026-12-10)\n")
+        self.write("docs/testing.md", agreed)
         self.assertEqual(self.check().returncode, 0)
+        self.commit("skip agreed")
+        self.git("checkout", "-q", "main")
+        self.git("merge", "-q", "step-1")
+        self.git("checkout", "-q", "-b", "step-2")
+        # The file's line was used up on step-1: a second skip there needs a new line.
+        self.write("tests/unit/test_one.py",
+                   TWO_TESTS.replace("def test_", "@skip\ndef test_"))
+        result = self.check()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("1 new skip or expected-failure marker(s), 0 agreed", result.stdout)
+        self.write("docs/testing.md", agreed + "- `tests/unit/test_one.py`: test_a too (owner)\n")
+        self.assertEqual(self.check().returncode, 0)
+        # A test file renamed with its skips: nothing new.
+        self.write("docs/testing.md", agreed)
+        self.write("tests/unit/test_one.py", TWO_TESTS.replace("def test_b", "@skip\ndef test_b"))
+        self.git("mv", "tests/unit/test_one.py", "tests/unit/test_moved.py")
+        result = self.check()
+        self.assertEqual(result.returncode, 0, result.stdout)
 
     def test_on_main_compares_with_the_commit_before(self):
         self.git("checkout", "-q", "main")

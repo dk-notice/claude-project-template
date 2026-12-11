@@ -134,10 +134,10 @@ it does in full.
 
 | Script | When it runs | What it does |
 |---|---|---|
-| `scripts/guard.py` | Before every Bash command Claude runs | Blocks, with the reason and the fix: force-push, `git branch -D`, `--no-verify`, `scripts/test.sh` or `git merge` followed by `\|`, `&&`, `;` or a new line, a push to `main` that the last full pass doesn't cover (below), a merge of a branch into `main` before `check-tests.py`, `check-docs.py` and a full test run passed on its last commit, a new branch from `main` while `origin/main` is ahead, the test tool run by hand (`TEST_TOOL`), and a commit that could carry a secret (below) |
-| `scripts/test.sh` | By hand | A full passing run on a clean checkout writes the commit to `build/tests-passed` (the guard's push check reads it) and appends the commit and its run time to `build/test-times.log` |
+| `scripts/guard.py` | Before every Bash command Claude runs | Blocks, with the reason and the fix: force-push, deleting `main` on GitHub, `git reset --hard` on `main`, `git branch -D`, `--no-verify`, `scripts/test.sh` or `git merge` followed by `\|`, `&&`, `;` or a new line, a push to `main` that the last full pass doesn't cover (below), a merge of a branch into `main` before `check-tests.py`, `check-docs.py` and a full test run passed on its last commit, a new branch from `main` while `origin/main` is ahead, the test tool run by hand (`TEST_TOOL`), and a commit that could carry a secret (below) |
+| `scripts/test.sh` | By hand | A full run calls `scripts/record-pass.py` (shared) before and after: a pass with nothing uncommitted or untracked writes the commit to `build/tests-passed` (the guard's push check reads it) and appends the commit and its run time to `build/test-times.log`; otherwise it says the pass wasn't recorded |
 | `scripts/session-start.py` | When a session starts, resumes or is cleared | Reports whether `main` is behind, ahead of or diverged from GitHub, uncommitted changes, and the last CI run (or that the project has no CI). Changes nothing |
-| `scripts/check-tests.py` | `/next-step` before the merge, and CI if the project has it | Fails when fewer tests are declared than on the base, or a test file gained a skip marker, unless `docs/testing.md` names it under "Removed with the owner's OK"; also when a removed or renamed test is still named in a doc. Prints the step's "Test cost": tests added and gone, and the full-run time at the base and now. A pass with nothing uncommitted is recorded for the guard's merge check, as `check-docs.py`'s is |
+| `scripts/check-tests.py` | `/next-step` before the merge, and CI if the project has it | Fails when a test disappeared since the base, even with the count unchanged (a test swapped for another), unless `docs/testing.md` names it under "Removed with the owner's OK" or lists it under "Renamed" with a new name that exists; when a file gained more skip markers than new lines naming it in that list; and when a removed or renamed test is still named in a doc. Prints the step's "Test cost": tests added and gone, and the full-run time at the base and now. A pass with nothing uncommitted is recorded for the guard's merge check, as `check-docs.py`'s is |
 
 - **A pass covers** the commit it ran on, and a later commit in its history whose changes touch
   nothing the tests read: `TEST_INPUTS` at the top of `scripts/guard.py`, path prefixes such as
@@ -160,8 +160,9 @@ it does in full.
 - **Limits:** the guard reads the command as typed. It can't see commands built from variables
   or run inside another script, or git aliases. The secret scan knows only the formats it
   lists: a password or a key in another shape gets through. A guard script that crashes or is missing lets
-  the command through with a note, rather than blocking every command. `check-tests.py` counts
-  declarations: a test weakened from inside (an assertion deleted) is the review's to catch. The
+  the command through with a note, rather than blocking every command. `check-tests.py` reads
+  declarations as text: a test weakened from inside (an assertion deleted), one commented out
+  with `/* */`, or a case dropped from a parameterized test is the review's to catch. The
   removed-test check catches only names that left on this branch, in backticks, not ones a doc
   named wrongly before. "Behind GitHub" is as of the last fetch: the session-start hook fetches;
   a long session may want `git fetch` before a new branch. The merge check watches `git merge`

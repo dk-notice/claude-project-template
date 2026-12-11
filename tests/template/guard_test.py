@@ -73,6 +73,16 @@ class GuardTest(unittest.TestCase):
         self.assertAllowed("git branch -d step-1")
         self.assertAllowed("git branch --force other main")   # moving a branch isn't deleting
 
+    def test_main_is_never_deleted_or_reset(self):
+        for command in ["git push origin :main", "git push --delete origin main",
+                        "git push -d origin refs/heads/main"]:
+            self.assertBlocked(command, "deletes main on GitHub")
+        self.assertAllowed("git push origin :step-1")   # a merged step branch's remote copy
+        self.assertAllowed("git push --delete origin step-1")
+        self.assertBlocked("git reset --hard HEAD~1", "reset --hard on main")   # the repo is on main
+        self.assertAllowed("git reset --soft HEAD~1")
+        self.assertAllowed("git -C ../elsewhere-not-a-repo reset --hard")   # not main
+
     def test_no_verify(self):
         self.assertBlocked("git commit --no-verify -m x", "--no-verify")
         self.assertBlocked("git push --no-verify origin step-1", "--no-verify")

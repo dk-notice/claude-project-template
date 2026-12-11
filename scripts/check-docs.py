@@ -25,10 +25,12 @@ STATE_LIMIT = 28_000
 2. Every file path named in backticks (`src/model/Scene.py`, `scripts/test.sh`) exists. Checked:
    names with a known extension, and slash paths that start in a top-level folder of the
    repository. Generated paths (GENERATED, e.g. `build/`) are skipped. Checked in the current
-   docs only: the README, docs/*.md and docs/features/, except NOT_CURRENT (the plan and the ideas
-   list name files not written yet). Placeholders (`X.swift`, `<name>`) are skipped. A bare file
+   docs only: the README, CLAUDE.md, docs/*.md and docs/features/, except NOT_CURRENT (the plan
+   and the ideas list name files not written yet; so does state.md's "Next", so it's left out). Placeholders (`X.swift`, `<name>`) are skipped. A bare file
    name passes if any tracked file has that name; a path passes if it exists beside the doc or
-   with one of PATH_PREFIXES in front. Names in IGNORE and bare extensions (`.json`) are skipped.
+   with one of PATH_PREFIXES in front. Names in IGNORE, paths git ignores (local or generated
+   files), bare extensions (`.json`), HTML comments and CLAUDE.md's shared rules (they name files
+   only some projects have) are skipped.
 3. docs/ideas.md holds only ideas not yet built: no "**Planned: step N**" naming a step in the
    finished-steps table of docs/plan.md, and no "**Done" or "**Built" marker.
 4. state.md is no bigger than STATE_LIMIT bytes, if the settings set one: every session reads it
@@ -52,6 +54,8 @@ GENERATED = tuple(globals().get("GENERATED", ("build/",)))
 PATH_PREFIXES = tuple(globals().get("PATH_PREFIXES", ()))
 IGNORE = set(globals().get("IGNORE", set()))
 STATE_LIMIT = globals().get("STATE_LIMIT")
+START = re.compile(r"^\s*<!--\s*template:start\s")   # shared-text markers (scripts/template.py)
+END = re.compile(r"^\s*<!--\s*template:end\s")
 EXTENSIONS = {"md", "py", "sh", "js", "ts", "tsx", "jsx", "json", "toml", "yaml", "yml", "swift",
               "metal", "h", "c", "cc", "cpp", "rs", "go", "rb", "java", "kt", "html", "css",
               "sql"} | set(globals().get("EXTRA_EXTENSIONS", set()))
@@ -68,7 +72,7 @@ markdown = [f for f in files if f.suffix == ".md" and f.exists()]
 current = [f for f in markdown
            if f.name not in NOT_CURRENT and (
                f.parent == root / "docs" / "features" or f.parent == root / "docs"
-               or f == root / "README.md")]
+               or f in (root / "README.md", root / "CLAUDE.md"))]
 
 problems = []
 
@@ -99,14 +103,33 @@ def anchors_of(path):
     return found
 
 
-def lines_outside_code(path):
+def lines_outside_code(path, skip_shared=False):
+    """Lines outside fenced code blocks and HTML comments (a comment may span lines or start
+    mid-line). With skip_shared, also outside the template's shared blocks: CLAUDE.md's rules name
+    files only some projects have (TAKEOVER.md, the CI workflow); the template checks them."""
+    text = path.read_text(encoding="utf-8")
+    shared, inside = set(), False
+    for no, line in enumerate(text.splitlines(), 1):
+        if START.match(line):
+            inside = True
+        elif END.match(line):
+            inside = False
+        elif inside and skip_shared:
+            shared.add(no)
+    text = re.sub(r"<!--.*?(?:-->|\Z)", lambda m: "\n" * m.group(0).count("\n"), text, flags=re.DOTALL)
     in_code = False
-    for no, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+    for no, line in enumerate(text.splitlines(), 1):
         if line.startswith("```"):
             in_code = not in_code
             continue
-        if not in_code and not line.lstrip().startswith("<!--"):
+        if not in_code and no not in shared:
             yield no, line
+
+
+def ignored(name):
+    """A path git ignores is local or generated (.claude/settings.local.json), not missing."""
+    return subprocess.run(["git", "-C", str(root), "check-ignore", "-q", "--no-index", name],
+                          capture_output=True).returncode == 0
 
 
 # 1. Links and anchors.
@@ -124,7 +147,7 @@ for md in markdown:
 
 # 2. Files named in backticks.
 for md in current:
-    for no, line in lines_outside_code(md):
+    for no, line in lines_outside_code(md, skip_shared=md.name == "CLAUDE.md"):
         for name in re.findall(r"`([^`\s]+)`", line):
             name = name.rstrip("/")
             if name.startswith(GENERATED) or name.startswith(("/", "-", "$", "~", "http")):
@@ -151,6 +174,8 @@ for md in current:
                 continue
             beside = (md.parent / name).resolve()   # relative to the doc itself
             if beside.exists() and root in beside.parents:
+                continue
+            if ignored(name):
                 continue
             report(md, no, f"names a file that doesn't exist: {name}")
 

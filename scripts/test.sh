@@ -11,14 +11,11 @@
 # the project's time budget (docs/howto.md, "Tests still lean"). Where the tool allows, the tests
 # build into their own folder, so an app build with other settings doesn't force a rebuild.
 #
-# Pass marker (every real test.sh keeps this): a full run (no arguments) deletes
-# build/tests-passed first, and after every test passed on a checkout with no uncommitted changes
-# writes the commit hash there. scripts/guard.py refuses a push to main without it. The lines
-# that do it are marked "pass marker" below; copy them into the real wrapper.
-#
-# Run time (every real test.sh keeps this too): the same passing full run appends
-# "<commit> <seconds>" to build/test-times.log. scripts/check-tests.py reads it to report a
-# step's test cost (tests added and gone, full-run time before and after). Marked "run time".
+# Pass record (every real test.sh keeps it): a full run (no arguments) calls
+# scripts/record-pass.py before the tests and again once every test passed; it records the commit
+# for scripts/guard.py (no push to main without a pass) and the run time for
+# scripts/check-tests.py (a step's test cost). The two lines are marked "pass record" below;
+# copy them into the real wrapper. The logic is in record-pass.py, shared with the template.
 #
 # Until step 0 (while TEMPLATE.md exists) this runs the template's own tests, tests/template/:
 #   scripts/test.sh                                  all of them
@@ -26,8 +23,7 @@
 
 cd "$(dirname "$0")/.." || exit 1
 mkdir -p build
-[ $# -eq 0 ] && rm -f build/tests-passed                          # pass marker
-started=$(date +%s)                                                # run time
+[ $# -eq 0 ] && python3 scripts/record-pass.py --start             # pass record
 
 if [ ! -f TEMPLATE.md ]; then
     echo "scripts/test.sh is not set up yet: run /start-project." >&2
@@ -43,8 +39,5 @@ status=$?
 tail -n 3 build/test.log | grep -E '^(Ran|OK|FAILED)'
 [ $status -ne 0 ] && echo "Full log: build/test.log"
 
-if [ $status -eq 0 ] && [ $# -eq 0 ] && git diff --quiet HEAD; then   # pass marker
-    git rev-parse HEAD > build/tests-passed                             # pass marker
-    echo "$(git rev-parse HEAD) $(( $(date +%s) - started ))" >> build/test-times.log  # run time
-fi                                                                      # pass marker
+[ $status -eq 0 ] && [ $# -eq 0 ] && python3 scripts/record-pass.py   # pass record
 exit $status
