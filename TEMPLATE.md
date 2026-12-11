@@ -16,6 +16,23 @@ Claude decides *how*, and keeps the repository organized for the next Claude ses
 5. When the template improves, type **`/update-from-template`** in the project. It shows what
    would change, then brings in the new shared text and leaves the project's own text alone.
 
+## Taking over an existing project
+
+For a project that already has code and its own AI workflow (rules files, skills, hooks), instead
+of the steps above. Its code and git history stay; its old agent tooling is replaced.
+
+1. Clone this template beside the project and open a session in the clone.
+2. **`/harvest-project <folder>`** reads the project's old tooling and history and writes a
+   report: what is worth keeping (dangers, how it really runs, domain lessons, work in flight),
+   where each goes, questions for the project's owner, and what to drop and why. It changes
+   nothing, so it also works on a project you can only read.
+3. **`/takeover-project <folder>`** then, with the owner's OK: on a `takeover` branch in the
+   project, removes the old agent tooling and copies in the template's files
+   (`scripts/template.py install`, which overwrites nothing, then `update` for the shared text
+   in files the project already had). A new session in
+   the project, typing `/takeover-project` again, places the kept facts, sets up the tests, guards
+   and plan as step 0 does, and merges.
+
 ## What's in it
 
 | File | What it holds |
@@ -23,6 +40,7 @@ Claude decides *how*, and keeps the repository organized for the next Claude ses
 | `CLAUDE.md` | The rules every session follows: how we work, architecture (filled in at step 0), code style, docs, testing |
 | `state.md` | A current snapshot: where things stand, decisions that steer future work, open questions. Rewritten, never appended |
 | `.claude/skills/start-project/` | Step 0: turns the template into a project |
+| `.claude/skills/harvest-project/`, `.claude/skills/takeover-project/` | Step 0 for an existing project: report what is worth keeping from its old workflow, then replace that workflow with this one. Not shared; deleted at step 0 |
 | `.claude/skills/next-step/` | The whole session loop: read → propose → wait → build → check → review → docs → merge |
 | `.claude/skills/light-step/` | Small work: reads the lists, offers a menu, owner picks, lighter doc checks |
 | `.claude/skills/update-from-template/` | Brings the template's latest shared text into a project, and moves an older project to the shared-block layout |
@@ -40,7 +58,7 @@ Claude decides *how*, and keeps the repository organized for the next Claude ses
 | `.github/workflows/ci.yml` | Optional CI: runs the tests and doc checks on GitHub for every push and pull request. Step 0 keeps it or deletes it. Skips the tests until step 0 |
 | `scripts/test.sh` | The one way to build and test, and the pass marker the guard reads. Until step 0 it runs the template's own tests |
 | `tests/template/` | The template's own tests: the guards and `scripts/template.py`, fed sample input. Not shared; `/start-project` deletes it |
-| `scripts/template.py`, `.template-lock.json` | What the template owns in a project, and the check that it wasn't edited by hand |
+| `scripts/template.py`, `.template-lock.json` | What the template owns in a project, the check that it wasn't edited by hand, and `install` (copies the template into an existing project for a takeover) |
 
 ## Shared text
 

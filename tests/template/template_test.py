@@ -1,6 +1,7 @@
 """scripts/template.py owning the "hooks" key of .claude/settings.json: an update brings the
 template's hooks in and leaves the project's permissions alone; a hand edit is caught."""
 import json
+import os
 import shutil
 import subprocess
 import sys
@@ -86,6 +87,45 @@ class TemplateKeysTest(unittest.TestCase):
         (self.project / ".claude" / "settings.json").unlink()
         self.assertEqual(self.update("--apply").returncode, 0)
         self.assertEqual(self.settings(self.project), {"hooks": HOOKS})
+
+
+class InstallTest(unittest.TestCase):
+    """Taking over an existing project: install copies what's missing and overwrites nothing."""
+
+    def test_install_adds_missing_files_and_keeps_existing_ones(self):
+        tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, tmp)
+        template, project = tmp / "template", tmp / "project"
+        for repo in (template, project):
+            git_repo(repo)
+        (template / "scripts").mkdir()
+        (template / "scripts" / "test.sh").write_text("#!/bin/sh\n")
+        (template / "scripts" / "test.sh").chmod(0o755)
+        (template / "CLAUDE.md").write_text("template rules\n")
+        (template / ".gitignore").write_text("ignored.txt\n")
+        (template / "ignored.txt").write_text("not committed\n")
+        subprocess.run(["git", "-C", str(template), "add", "scripts", "CLAUDE.md", ".gitignore"],
+                       check=True)
+        subprocess.run(["git", "-C", str(template), "-c", "user.name=t", "-c", "user.email=t@t",
+                        "commit", "-q", "-m", "t"], check=True)
+        (project / "CLAUDE.md").write_text("the old rules\n")
+        args = [str(SCRIPT), "install", "--from", str(template), "--to", str(project)]
+
+        dry = run(args, project)
+        self.assertEqual(dry.returncode, 0, dry.stderr)
+        self.assertIn("add      scripts/test.sh", dry.stdout)
+        self.assertIn("exists   CLAUDE.md", dry.stdout)
+        self.assertFalse((project / "scripts").exists())   # a dry run writes nothing
+
+        self.assertEqual(run(args + ["--apply"], project).returncode, 0)
+        self.assertEqual((project / "CLAUDE.md").read_text(), "the old rules\n")
+        self.assertTrue(os.access(project / "scripts" / "test.sh", os.X_OK))
+        self.assertFalse((project / "ignored.txt").exists())   # only committed files
+
+        (template / "CLAUDE.md").write_text("an edit not yet committed\n")
+        refused = run(args, project)
+        self.assertEqual(refused.returncode, 1)
+        self.assertIn("uncommitted changes", refused.stderr)
 
 
 if __name__ == "__main__":

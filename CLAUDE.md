@@ -15,7 +15,8 @@ Start every session from GitHub's latest (below, "How we work"), then read `stat
 (`.claude/skills/next-step/`): it holds the whole process, from reading to merging. The rules below
 hold in every session, with or without it. Small work (tweaks, small bugs) starts with
 `/light-step` instead: Claude reads, offers a menu, and the owner picks. A new project starts with
-`/start-project`.
+`/start-project`; an existing project being taken over (`TAKEOVER.md` exists), with
+`/takeover-project`.
 
 ## How we work
 

@@ -3,15 +3,15 @@
   "files": {
     ".claude/skills/light-step/SKILL.md": "27ef911f92a3823c",
     ".claude/skills/next-step/SKILL.md": "a47f4326f92dbf2b",
-    ".claude/skills/start-project/SKILL.md": "65004c73f4843e8b",
+    ".claude/skills/start-project/SKILL.md": "ab691b7ee3471745",
     ".claude/skills/update-from-template/SKILL.md": "583ede95b2480869",
     "docs/features/_template.md": "4796bd8bb6bf629e",
     "scripts/session-start.py": "c1ab77d79dd57b93",
-    "scripts/template.py": "a1fdb43517561735"
+    "scripts/template.py": "be33104b3feeaf5c"
   },
   "blocks": {
-    ".gitignore#basics": "bed56d2f802338de",
-    "CLAUDE.md#rules": "ad7b76fb14701c09",
+    ".gitignore#basics": "34cc84673669577c",
+    "CLAUDE.md#rules": "f154adc5ed8c3ff6",
     "docs/bugs.md#intro": "feda6a58e8311f15",
     "docs/features/README.md#intro": "62b96bd3c79873fa",
     "docs/howto.md#procedures": "114fac9969bd7017",

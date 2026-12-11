@@ -1,9 +1,12 @@
 ---
 name: start-project
-description: Turn this template into a real project (step 0) - interview the owner about what they want to build, fill in CLAUDE.md's architecture and style, set up the test script, write the first part of docs/plan.md and seed state.md, then commit. Use when the owner types /start-project, or when TEMPLATE.md still exists at the start of a session.
+description: Turn this template into a real project (step 0) - interview the owner about what they want to build, fill in CLAUDE.md's architecture and style, set up the test script, write the first part of docs/plan.md and seed state.md, then commit. Use when the owner types /start-project, or when TEMPLATE.md still exists at the start of a session and TAKEOVER.md doesn't (then it's /takeover-project, part 2).
 ---
 
 # Start project (step 0)
+
+If `TAKEOVER.md` exists, this is an existing project being taken over: run `/takeover-project`
+(part 2) instead.
 
 This repository was made from a template. Step 0 replaces its placeholders (marked
 `<!-- step 0 … -->` or `<Project>`) with this project's answers. Nothing else is built in this
@@ -123,8 +126,9 @@ block, and a change every project would want goes under "Workflow changes to ups
 - `scripts/check-docs.py`: if the project has a natural extra check (test names named in docs
   exist, a count in a doc matches the code), add it now, between the two shared blocks, or note
   it in `docs/tweaks.md`.
-- Delete `TEMPLATE.md`, `.claude/skills/update-template/` (the template maintainer's tool) and
-  `tests/template/` (the template's own tests).
+- Delete `TEMPLATE.md`, `.claude/skills/update-template/` (the template maintainer's tool),
+  `.claude/skills/harvest-project/` and `.claude/skills/takeover-project/` (for existing projects
+  only) and `tests/template/` (the template's own tests).
   Keep `.claude/skills/start-project/` only if the owner wants it; it does nothing once the
   template is set up.
 
