@@ -135,8 +135,11 @@ block, and a change every project would want goes under "Workflow changes to ups
 
 ## 5. Finish
 
-- Run `scripts/check-docs.py` and fix what it finds. It also fails if shared text was edited.
-- Commit, merge into `main` with `git merge --no-ff step-0 -m "Step 0: project set up from template"`
+- Commit, then on `step-0` with nothing uncommitted: `scripts/test.sh`, `scripts/check-docs.py`
+  (it also fails if shared text was edited) and `scripts/check-tests.py`, each as a command of
+  its own, fixing what they find. The guard refuses the merge until all three passed on the
+  branch's last commit.
+- Merge into `main` with `git merge --no-ff step-0 -m "Step 0: project set up from template"`
   (as a command on its own, result read before going on), push, delete the branch.
 - With CI: wait for its first run on GitHub this once (`gh run watch`, or the owner looks at the Actions
   tab): it proves CI itself works. If it fails, fix it now: a project whose CI starts red stays

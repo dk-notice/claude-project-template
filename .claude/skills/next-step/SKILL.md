@@ -104,9 +104,13 @@ Kind of session, from the arguments or the plan:
   fact-check and `state.md`. If this step changed how we work in a way that isn't specific to this
   project, add a line under "Workflow changes to upstream" in `state.md`. Tell the owner in one
   line that `state.md` was updated.
-- Run `scripts/check-tests.py` on the branch: it fails if tests were removed or skipped. Fix
-  that, or, if the owner agreed to a removal, name each test where its message says. Keep its
-  "Test cost" line (tests added and gone, full-run time before and after) for the report.
+- Last, on the branch with nothing uncommitted, `scripts/check-docs.py` and then
+  `scripts/check-tests.py`, each as a command of its own. The tests check fails if tests were
+  removed or skipped, or a doc still names a removed one: fix that, or, if the owner agreed to a
+  removal, name each test where its message says. Keep its "Test cost" line (tests added and
+  gone, full-run time before and after) for the report. The guard refuses the merge until both
+  checks, and a full test run, passed on the branch's last commit: a commit after them means
+  running them again.
 - Merge into `main`, then push. If `git status --short` shows uncommitted changes, stop and
   tell the owner. Otherwise `git checkout main`, `git merge --no-ff <branch> -m "Step NN: …"`,
   then `git push origin main`. The guard accepts the branch's pass when the merge changed nothing

@@ -30,6 +30,11 @@ Blocked, each with a one-line reason and what to do instead:
    run on a clean checkout) holds the commit being pushed, or a commit in its history from which
    no file the tests read changed (TEST_INPUTS above; empty: no file at all).
 6. The test tool run by hand, when TEST_TOOL above is set.
+7. `git merge <branch>` on `main`, unless that branch's last commit passed `scripts/check-tests.py`
+   and `scripts/check-docs.py` (each records it in build/, as test.sh does) and its last full
+   test run covers it (as in 5). A step is merged only once its checks pass.
+8. A new branch from `main` while `origin/main` has commits `main` lacks (as of the last fetch;
+   the session-start hook fetches): pull first, so a step never starts from an old `main`.
 
 How it reads a command: split like the shell does (quoted text is one word, so
 `git commit -m "no -D"` passes), into simple commands at `&&`, `||`, `|`, `;`, `&`, new lines and
@@ -49,6 +54,8 @@ import sys
 from pathlib import Path
 
 MARKER = "build/tests-passed"
+CHECK_MARKERS = {"scripts/check-tests.py": "build/check-tests-passed",
+                 "scripts/check-docs.py": "build/check-docs-passed"}
 OPERATORS = {"&&", "||", "|", "|&", ";", ";;", "&", "\n", "(", ")"}
 CHAIN_AFTER = {"&&", "|", "|&", ";", "\n"}   # ops that run something after test.sh or a merge
 WRAPPERS = {"env", "command", "exec", "nohup", "time", "nice", "sudo"}
@@ -290,7 +297,88 @@ def check_command(command, cwd, depth=0):
                                 "the owner the -D line to run (CLAUDE.md, \"Git\").")
         if sub == "push":
             problems += check_push(args, repo)
+        if is_merge and "--continue" not in args:
+            problems += check_merge(args, repo)
+        if sub == "pull" and [a for a in args if not a.startswith("-")][:1] == ["."]:
+            problems += check_merge([a for a in args if a != "."], repo)   # a local merge
+        if creates_branch(sub, args):
+            problems += check_new_branch(sub, args, repo)
     return problems
+
+
+def check_merge(args, cwd):
+    """Work merged into main needs its checks and full tests passed on its last commit."""
+    if run_git(cwd, "symbolic-ref", "--short", "-q", "HEAD") != "main":
+        return []
+    skip = {"-m", "--message", "-F", "--file", "-s", "--strategy", "-X", "--strategy-option"}
+    refs = [a for i, a in enumerate(args) if not a.startswith("-")
+            and not (i and args[i - 1] in skip)]
+    root = run_git(cwd, "rev-parse", "--show-toplevel") or str(cwd)
+    problems = []
+    for ref in refs:
+        tip = run_git(cwd, "rev-parse", "--verify", "-q", f"{ref}^{{commit}}")
+        if not tip:
+            continue   # not a commit: git refuses the merge itself
+        # Already in main (nothing comes in) or in GitHub's main (pulling it): not a step.
+        if any(run_git(cwd, "merge-base", "--is-ancestor", tip, base) is not None
+               for base in ("HEAD", "origin/main")):
+            continue
+        missing = []
+        for script, marker in CHECK_MARKERS.items():
+            path = Path(root, marker)
+            if (path.read_text().strip() if path.is_file() else "") != tip:
+                missing.append(script)
+        tested = Path(root, MARKER)
+        why = untested_change(cwd, tested.read_text().strip() if tested.is_file() else "", tip)
+        if why:
+            missing.append(f"a full scripts/test.sh ({why})")
+        if missing:
+            problems.append(
+                f"merging {ref} into main, but its last commit ({tip[:12]}) hasn't passed: "
+                f"{', '.join(missing)}. On that branch, with nothing uncommitted, run each as a "
+                "command of its own, read that it passed, then merge (/next-step, step 5).")
+    return problems
+
+
+def creates_branch(sub, args):
+    """True for `git switch -c`, `git checkout -b`, `git branch <name>` and `git worktree add`
+    (which makes a branch named after its folder unless told --detach)."""
+    flags = set(args)
+    if sub == "switch":
+        return bool(flags & {"-c", "-C", "--create", "--force-create"})
+    if sub == "checkout":
+        return bool(flags & {"-b", "-B"})
+    if sub == "worktree":
+        return args[:1] == ["add"] and not flags & {"-d", "--detach"}
+    if sub == "branch":
+        listing = {"-a", "-r", "-l", "--list", "-v", "-vv", "--all", "--remotes", "--show-current",
+                   "-d", "-D", "--delete", "-m", "-M", "--move", "-c", "-C", "--copy",
+                   "--contains", "--merged", "--no-merged", "--edit-description", "-u",
+                   "--set-upstream-to", "--unset-upstream"}
+        return bool([a for a in args if not a.startswith("-")]) and not flags & listing
+    return False
+
+
+def check_new_branch(sub, args, cwd):
+    """A branch started from main while GitHub's main is ahead would start from old work."""
+    words = [a for a in args if not a.startswith("-")]   # the new name, then the start point
+    if sub == "worktree":
+        words = words[1:]   # drop `add`
+        named = bool(set(args) & {"-b", "-B"})
+        # worktree add [-b name] <path> [start]: the start comes after the path (and the name).
+        start = words[2] if named and len(words) > 2 else words[1] if not named and len(words) > 1 \
+            else "HEAD"
+    else:
+        start = words[1] if len(words) > 1 else "HEAD"
+    main_tip = run_git(cwd, "rev-parse", "--verify", "-q", "main^{commit}")
+    if not main_tip or run_git(cwd, "rev-parse", "--verify", "-q", f"{start}^{{commit}}") != main_tip:
+        return []
+    behind = run_git(cwd, "rev-list", "--count", "main..origin/main")
+    if not behind or behind == "0":
+        return []
+    return [f"a new branch from main, but origin/main has {behind} commit(s) main lacks (as of "
+            "the last fetch). On main, `git pull --ff-only` first, so the step starts from "
+            "GitHub's latest (CLAUDE.md, \"Start from GitHub's latest\")."]
 
 
 def commit_options(args):

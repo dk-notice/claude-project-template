@@ -23,7 +23,8 @@ hold in every session, with or without it. Small work (tweaks, small bugs) start
 - **Start from GitHub's latest.** Other sessions (on another computer, or in the cloud) push to
   GitHub too. A session-start hook (`scripts/session-start.py`) fetches and reports where `main`
   stands and the last CI run; it changes nothing. Before reading `state.md`, act on it: behind,
-  `git pull --ff-only` on `main`; diverged or uncommitted changes, stop and tell the owner; CI
+  `git pull --ff-only` on `main` (the guard refuses a new branch from a `main` that's behind);
+  diverged or uncommitted changes, stop and tell the owner; CI
   failed, tell the owner, and fixing it comes before anything else. No report in the context:
   do the check by hand (`git fetch`, `gh run list --branch main --limit 1`). Then list the
   project's other running sessions (the app's session list, if the session has one): if one is
@@ -59,8 +60,9 @@ hold in every session, with or without it. Small work (tweaks, small bugs) start
   (date), not yet agreed: …", with what is still to settle; that step's proposal raises it, and
   once agreed the line is rewritten into the step.
 - **Git:** `main` plus one branch per step, deleted after its merge (`git branch -d`). The guard
-  (`scripts/guard.py`, `docs/howto.md`, "Guards") blocks force-push, `-D`, `--no-verify`, and a
-  push to `main` that no full `scripts/test.sh` pass covers. Beyond it: an unmerged branch
+  (`scripts/guard.py`, `docs/howto.md`, "Guards") blocks force-push, `-D`, `--no-verify`, a
+  push to `main` that no full `scripts/test.sh` pass covers, and a merge into `main` before the
+  branch's checks and tests passed. Beyond it: an unmerged branch
   the owner agreed to drop is tagged (`git tag dropped/<branch> <branch>`), the tag pushed, and
   the owner given the `git branch -D` line to run; if GitHub refuses a push (secret scanning,
   say), stop and tell the owner, never work around it. The merge commands and their order:
@@ -104,7 +106,8 @@ hold in every session, with or without it. Small work (tweaks, small bugs) start
 - Which doc a step must update, how decisions are recorded, and the fact-check before merging:
   `docs/howto.md`, "Docs for a step". There are no per-step notes: the merge commit's message is
   the step's record.
-- Name only tests that exist, and label guesses as guesses.
+- Name only tests that exist (`scripts/check-tests.py` catches a removed or renamed one still
+  named), and label guesses as guesses.
 - Writing style: short, plain language, an example instead of a paragraph. Delete out-of-date text
   instead of adding caveats. No filler, no marketing tone.
 

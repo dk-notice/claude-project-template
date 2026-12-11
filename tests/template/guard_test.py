@@ -50,9 +50,9 @@ class GuardTest(unittest.TestCase):
         (self.repo / "build").mkdir(exist_ok=True)
         (self.repo / "build" / "tests-passed").write_text(text)
 
-    def set_marker_in(self, repo, text):
+    def set_marker_in(self, repo, text, name="tests-passed"):
         (repo / "build").mkdir(exist_ok=True)
-        (repo / "build" / "tests-passed").write_text(text)
+        (repo / "build" / name).write_text(text)
 
     def head(self):
         return subprocess.run(["git", "-C", str(self.repo), "rev-parse", "main"],
@@ -192,6 +192,57 @@ class GuardTest(unittest.TestCase):
         mark(commit("tests/t.py", "t"))
         git(repo, "checkout", "-q", "main")
         self.assertBlocked(push, "not in its history", cwd=repo, script=script)
+
+    def test_merge_into_main_needs_the_branch_checked_and_tested(self):
+        repo = self.tmp / "merge"
+        repo.mkdir()
+        git(repo, "init", "-q", "-b", "main")
+        (repo / ".gitignore").write_text("build/\n")
+        git(repo, "add", "-A")
+        git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "-m", "first")
+        git(repo, "switch", "-q", "-c", "step-1")
+        git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty",
+            "-m", "work")
+        tip = subprocess.run(["git", "-C", str(repo), "rev-parse", "HEAD"], capture_output=True,
+                             text=True).stdout.strip()
+        git(repo, "switch", "-q", "main")
+        merge = "git merge --no-ff step-1 -m 'Step 1: work'"
+        self.assertBlocked(merge, "check-tests.py, scripts/check-docs.py, a full", cwd=repo)
+        for name in ("check-tests-passed", "check-docs-passed", "tests-passed"):
+            self.set_marker_in(repo, tip, name)
+        self.assertAllowed(merge, cwd=repo)
+        self.set_marker_in(repo, "0" * 40, "check-docs-passed")   # docs checked on another commit
+        self.assertBlocked(merge, "check-docs.py", cwd=repo)
+        self.assertAllowed("git merge --ff-only origin/main", cwd=repo)   # pulling, not a step
+        self.assertAllowed("git merge --abort", cwd=repo)
+        # The same work by any other name is checked too.
+        for command in (f"git merge {tip}", "git merge step-1^0", "git pull . step-1"):
+            self.assertBlocked(command, "check-docs.py", cwd=repo)
+
+    def test_no_new_branch_from_main_while_github_is_ahead(self):
+        remote, repo = self.tmp / "remote", self.tmp / "behind"
+        git(self.tmp, "init", "-q", "--bare", "-b", "main", str(remote))
+        git(self.tmp, "clone", "-q", str(remote), str(repo))
+        git(repo, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty",
+            "-m", "first")
+        git(repo, "push", "-q", "origin", "main")
+        self.assertAllowed("git switch -c step-1", cwd=repo)
+        # Someone else pushes; this checkout fetches but doesn't pull.
+        other = self.tmp / "other"
+        git(self.tmp, "clone", "-q", str(remote), str(other))
+        git(other, "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-q", "--allow-empty",
+            "-m", "theirs")
+        git(other, "push", "-q", "origin", "main")
+        git(repo, "fetch", "-q")
+        for command in ("git switch -c step-1", "git checkout -b step-1", "git branch step-1",
+                        "git worktree add -b step-1 ../wt"):
+            self.assertBlocked(command, "origin/main has 1 commit", cwd=repo)
+        for command in ("git checkout -b step-1 HEAD", "git worktree add ../wt",
+                        "git branch step-1 --no-track"):
+            self.assertBlocked(command, "origin/main has 1 commit", cwd=repo)
+        self.assertAllowed("git switch -c step-1 origin/main", cwd=repo)   # from GitHub's latest
+        self.assertAllowed("git branch -d old", cwd=repo)
+        self.assertAllowed("git branch -a", cwd=repo)
 
     def test_other_pushes_pass(self):
         self.set_marker("")

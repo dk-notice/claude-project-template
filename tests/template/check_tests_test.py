@@ -26,6 +26,7 @@ class CheckTestsTest(unittest.TestCase):
         (self.repo / "docs").mkdir()
         self.write("tests/unit/test_one.py", TWO_TESTS)
         self.write("docs/testing.md", "# Testing\n")
+        self.write(".gitignore", "build/\n")   # as in a real project
         self.git("init", "-q", "-b", "main")
         self.commit("tests")
         self.git("checkout", "-q", "-b", "step-1")
@@ -115,11 +116,45 @@ class CheckTestsTest(unittest.TestCase):
         self.assertIn("not recorded", result.stdout)
         head = subprocess.run(["git", "-C", str(self.repo), "rev-parse", "HEAD"],
                               capture_output=True, text=True).stdout.strip()
-        (self.repo / "build").mkdir()
+        (self.repo / "build").mkdir(exist_ok=True)
         (self.repo / "build" / "test-times.log").write_text(f"{base} 20\n")
         self.assertIn("not recorded since the base", self.check().stdout)   # not the base's run
         (self.repo / "build" / "test-times.log").write_text(f"{base} 20\n{head} 23\n")
         self.assertIn("full run 20 s -> 23 s", self.check().stdout)
+
+    def test_a_removed_test_still_named_in_a_doc_fails(self):
+        self.write("docs/testing.md", "# Testing\n\n`test_b` checks the second thing.\n"
+                   "Prose saying test_b without backticks doesn't count.\n"
+                   "`test_a` checks the first thing.\n\n"
+                   "## Removed with the owner's OK\n\n### Older\n\n- `test_b`: kept for the record\n"
+                   "- `test_a`: the copy in test_two\n\n"
+                   "```\n# a shell comment, not a heading\n```\n")
+        self.write("docs/plan.md", "Step 3 added `test_b`.\n")   # history: not read
+        self.write("tests/unit/test_two.py", "def test_a():\n    pass\n")   # a second test_a
+        self.commit("docs")
+        self.git("checkout", "-q", "main")
+        self.git("merge", "-q", "step-1")
+        self.git("checkout", "-q", "step-1")
+        self.write("tests/unit/test_one.py", TWO_TESTS.replace("test_b", "test_c"))  # renamed
+        self.write("tests/unit/test_two.py", "")   # one of the two test_a removed (agreed below)
+        self.commit("rename")
+        result = self.check()
+        self.assertEqual(result.returncode, 1, result.stdout)
+        self.assertIn("docs/testing.md:3 names `test_b`", result.stdout)
+        self.assertNotIn("testing.md:4", result.stdout)    # prose, not a code span
+        self.assertNotIn("testing.md:11", result.stdout)   # under a subheading of the agreed list
+        self.assertNotIn("docs/plan.md", result.stdout)
+        self.check("--base", "HEAD")                       # CI's comparison records no pass
+        self.assertFalse((self.repo / "build" / "check-tests-passed").exists())
+        self.assertFalse((self.repo / "build" / "check-tests-passed").exists())
+        self.assertNotIn("names `test_a`", result.stdout)   # one test_a is left: still a test
+        self.write("docs/testing.md", "# Testing\n\n`test_c` and `test_a` check things.\n\n"
+                   "## Removed with the owner's OK\n\n- `test_b`: renamed\n- `test_a`: a copy\n")
+        self.commit("doc follows the rename")
+        self.assertEqual(self.check().returncode, 0)
+        head = subprocess.run(["git", "-C", str(self.repo), "rev-parse", "HEAD"],
+                              capture_output=True, text=True).stdout.strip()
+        self.assertEqual((self.repo / "build" / "check-tests-passed").read_text().strip(), head)
 
     def test_unknown_base_fails(self):
         result = self.check("--base", "no-such-ref")

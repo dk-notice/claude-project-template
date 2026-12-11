@@ -154,7 +154,10 @@ runs when", "Writing a test" additions and the "Tests still lean" batch-end chec
    covered.
 2. **Optional, in the project's own `scripts/test.sh`:** the timing line and budget warning its
    stub's header describes.
-3. **The run time line in the project's own `scripts/test.sh`** (later in December 2026): beside
+3. **Nothing by hand for the merge gate and branch check** (December 2026): they arrive with the
+   guard and the two checks. The first merge after the update needs `scripts/check-docs.py` and
+   `scripts/check-tests.py` run on the branch, as `/next-step` now says.
+4. **The run time line in the project's own `scripts/test.sh`** (later in December 2026): beside
    the pass marker, a passing full run appends `<commit> <seconds>` to `build/test-times.log`, as
    the template's stub does (lines marked "run time"). `scripts/check-tests.py` then reports each
    step's test cost; until the line is there, it reports the test counts only.

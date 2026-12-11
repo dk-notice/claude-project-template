@@ -31,10 +31,10 @@ machine or with their write access, never on a clone someone else owns.
 - A harvest report for this project (`build/harvest/<project>.md`), with the owner's answers to
   its questions. None: run `/harvest-project` first, and stop for the owner's OK on it. The owner
   agrees to its Keep and Drop lists here, and answers the questions that block the takeover.
-- **Tests:** the merge needs a full `scripts/test.sh` pass (the guard refuses a push to `main`
-  without one). If the project's tests fail today, the owner picks now: make them pass on the
-  `takeover` branch as part of the takeover, or merge without the pass and push `main` by hand
-  (Claude gives the commands), with making them pass as step 1 of the plan.
+- **Tests:** the merge needs a full `scripts/test.sh` pass on the branch (the guard refuses the
+  merge and the push to `main` without one). If the project's tests fail today, the owner picks
+  now: make them pass on the `takeover` branch as part of the takeover, or the owner merges and
+  pushes `main` by hand (Claude gives the commands), with making them pass as step 1 of the plan.
 - **The work branch:** the template's workflow and guard assume work merges into `main`. A
   project without one decides here: work moves to a `main` (a new branch, or its integration
   branch renamed), with any release branch kept as it is; or stop. The guard protecting another
@@ -122,10 +122,11 @@ needs: the template's workflow is set up around code that exists, not a blank pa
 
 - `TAKEOVER.md`'s Keep table and its "Files the project already had" are empty: anything left is
   placed or raised with the owner first.
-- `/start-project`, step 5, with this merge: `git checkout main`, then
-  `git merge --no-ff takeover -m "Step 0: taken over from <old workflow>"`, its body saying where
-  each kept fact went and what of the old CI and hooks changed. Then the tests and the push as
-  the owner chose in step 1. Delete the branch with `git branch -d takeover`.
+- `/start-project`, step 5, on `takeover`: the tests and both checks on its last commit, then
+  this merge: `git checkout main`, then `git merge --no-ff takeover -m "Step 0: taken over from
+  <old workflow>"`, its body saying where each kept fact went and what of the old CI and hooks
+  changed, and the push. If the owner chose in step 1 to merge by hand, give them the commands
+  instead. Delete the branch with `git branch -d takeover`.
 - After the merge, in a commit on `main`: delete `.claude/skills/harvest-project/`,
   `.claude/skills/takeover-project/` and `.claude/skills/start-project/` (they do nothing once
   the project is set up), and `TAKEOVER.md` (never committed: just remove the file).

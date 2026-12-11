@@ -27,6 +27,12 @@ Compared with the base, it fails when
    the count, so it passes.
 2. more skip or expected-failure markers (SKIP_PATTERN) appear in a file, unless that file is
    named in the same list.
+3. a test that disappeared (removed or renamed) is still named in a doc (CLAUDE.md: name only
+   tests that exist). The plan and the parking lists (ideas, bugs, tweaks) are history and
+   aren't read; neither is the "Removed with the owner's OK" list itself.
+
+A pass on a checkout with nothing uncommitted records the commit in build/check-tests-passed:
+the guard lets a branch merge into main only once its last commit passed.
 
 The list's lines look like: - `testName` or `Tests/File.swift`: why (owner, 2026-12-10).
 It can't tell a test weakened from inside (an assert deleted): that stays the reviewer's job.
@@ -46,6 +52,8 @@ root = Path(__file__).resolve().parent.parent
 AGREED_DOC = root / "docs" / "testing.md"
 AGREED_HEADING = "Removed with the owner's OK"
 TIMES_LOG = root / "build" / "test-times.log"
+PASS_MARKER = root / "build" / "check-tests-passed"
+HISTORY_DOCS = {"docs/plan.md", "docs/ideas.md", "docs/bugs.md", "docs/tweaks.md"}
 TEST_FILES = tuple(globals().get("TEST_FILES", ()))
 TEST_PATTERN = globals().get("TEST_PATTERN", "")
 SKIP_PATTERN = globals().get("SKIP_PATTERN", "")
@@ -102,17 +110,60 @@ def texts_at(ref):
     return {p: git("show", f"{ref}:{p}") or "" for p in listed.splitlines() if is_test_file(p)}
 
 
+def prose_lines(text):
+    """(line number, line, inside the agreed section) for each line outside fenced code blocks.
+    The section ends at the next heading of its level or higher, not at a subheading."""
+    fence, level = False, None
+    for number, line in enumerate(text.splitlines(), 1):
+        if line.lstrip().startswith("```"):
+            fence = not fence
+            continue
+        if fence:
+            continue
+        heading = re.match(r"(#+)\s+(.*)", line)
+        if heading:
+            depth = len(heading.group(1))
+            if heading.group(2).strip() == AGREED_HEADING:
+                level = depth
+            elif level is not None and depth <= level:
+                level = None
+            continue
+        yield number, line, level is not None
+
+
 def agreed():
     """Names and paths in docs/testing.md's "Removed with the owner's OK" section."""
     if not AGREED_DOC.exists():
         return set()
-    names, inside = set(), False
-    for line in AGREED_DOC.read_text(encoding="utf-8").splitlines():
-        if line.startswith("#"):
-            inside = line.lstrip("#").strip() == AGREED_HEADING
-        elif inside and line.lstrip().startswith("-"):
+    names = set()
+    for _, line, inside in prose_lines(AGREED_DOC.read_text(encoding="utf-8")):
+        if inside and line.lstrip().startswith("-"):
             names.update(re.findall(r"`([^`]+)`", line))
     return names
+
+
+def docs_naming(names):
+    """(path, line number, name) for each doc that names one of `names` in a code span (the
+    docs' way of naming a test: `testName`), so a test called `render` doesn't match prose."""
+    if not names:
+        return []
+    found = []
+    for path in (git("ls-files", "*.md") or "").splitlines():
+        if path in HISTORY_DOCS or not (root / path).is_file():
+            continue
+        text = (root / path).read_text(encoding="utf-8", errors="replace")
+        for number, line, inside in prose_lines(text):
+            if not inside:
+                found += [(path, number, span) for span in re.findall(r"`([^`]+)`", line)
+                          if span.strip().rstrip("()") in names]
+    return found
+
+
+def record_pass():
+    """Note the commit this pass was on, if nothing is uncommitted (the guard's merge check)."""
+    if git("status", "--porcelain") == "":
+        PASS_MARKER.parent.mkdir(exist_ok=True)
+        PASS_MARKER.write_text((git("rev-parse", "HEAD") or "").strip() + "\n")
 
 
 def run_time_at(ref, since=None):
@@ -156,14 +207,18 @@ def main():
     parser = argparse.ArgumentParser(description="Fail when tests were removed or skipped.")
     parser.add_argument("--base", help="commit to compare with")
     args = parser.parse_args()
+    PASS_MARKER.unlink(missing_ok=True)
+    record = (lambda: None) if args.base else record_pass   # --base (CI) proves nothing locally
     if not TEST_PATTERN or not TEST_FILES:
         print("Tests check: not set up (TEST_PATTERN and TEST_FILES at the top of "
               "scripts/check-tests.py are empty): nothing checked.")
+        record()
         return 0
     base = args.base or default_base()
     if base and not git("rev-parse", "--verify", "-q", f"{base}^{{commit}}"):
         if base == "HEAD^" and not git("rev-parse", "--verify", "-q", "HEAD^"):
             print("Tests check: the first commit, nothing to compare with.")
+            record()
             return 0
         base = None
     if not base:
@@ -184,15 +239,21 @@ def main():
         before = old_skips.get(path, 0)
         if count > before and path not in ok:
             problems.append(f"{path}: {count - before} new skip or expected-failure marker(s)")
+    if re.compile(TEST_PATTERN).groups:   # names are only known when the pattern captures them
+        for path, number, name in docs_naming(set(old_tests) - set(new_tests)):
+            problems.append(f"{path}:{number} names `{name}`, a test that no longer exists: "
+                            "update the doc to the test that replaced it, or drop the mention")
     print(cost_line(base, old_tests, new_tests))
     for p in problems:
         print(f"Tests check: {p}")
     if problems:
         print(f"Tests may be removed or skipped only with the owner's OK, named in "
-              f"docs/testing.md under \"{AGREED_HEADING}\" (CLAUDE.md, \"Testing\").")
+              f"docs/testing.md under \"{AGREED_HEADING}\" (CLAUDE.md, \"Testing\"); and docs "
+              "name only tests that exist.")
         return 1
     print(f"Tests check passed: {sum(new_tests.values())} tests "
           f"(base {base[:12]}: {sum(old_tests.values())}), no new skip markers.")
+    record()
     return 0
 
 

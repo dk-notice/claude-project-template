@@ -117,15 +117,16 @@ In plain words, grouped, not as diffs:
 - Guards brought in for the first time: do the hand-made parts agreed in step 4, and prove the
   pass marker once (a full passing run on a clean checkout writes the commit to
   `build/tests-passed`).
-- `scripts/test.sh` and `scripts/check-docs.py` must pass. The doc check also confirms that the
-  shared text matches the lock.
+- Commit, then `scripts/test.sh`, `scripts/check-docs.py` and `scripts/check-tests.py` must pass
+  on the branch's last commit, with nothing uncommitted (the guard, newly updated, refuses the
+  merge otherwise). The doc check also confirms that the shared text matches the lock.
 - Read the result once as the next session would: `CLAUDE.md` top to bottom, and each changed
   skill. Pointers must lead to sections that exist, and no project rule may be left inside a
   shared block.
 
 ## 6. Merge
 
-As in `/next-step`, step 5 (the merge and push and CI bullets), with the merge message starting
+As in `/next-step`, step 5 (the checks, merge and push and CI bullets), with the merge message starting
 "Template update: <template commit>" and listing the changes in a line each. No review agent and
 no fact-check agent: the template's text was reviewed where it was written. Delete the temporary
 clone. Tell the owner what changed, which checks ran, and any follow-ups now in the plan.

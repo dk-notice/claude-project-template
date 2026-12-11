@@ -199,5 +199,15 @@ for p in problems:
     print(p)
 print(f"{len(problems)} problem(s) in {len(markdown)} Markdown files." if problems
       else f"Docs check passed: {len(markdown)} Markdown files.")
+# A pass with nothing uncommitted records its commit: the guard lets a branch merge into main
+# only once its last commit passed (scripts/guard.py, rule 7).
+_marker = root / "build" / "check-docs-passed"
+_marker.unlink(missing_ok=True)
+_status = subprocess.run(["git", "-C", str(root), "status", "--porcelain"], capture_output=True,
+                         text=True)
+if not problems and _status.returncode == 0 and not _status.stdout:
+    _marker.parent.mkdir(exist_ok=True)
+    _marker.write_text(subprocess.run(["git", "-C", str(root), "rev-parse", "HEAD"],
+                                      capture_output=True, text=True).stdout)
 sys.exit(1 if problems else 0)
 # template:end report
