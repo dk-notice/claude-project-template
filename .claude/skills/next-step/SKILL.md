@@ -47,7 +47,9 @@ being built.
   right step, given what earlier steps found? Is there a simpler approach, or a standard technique
   the plan misses? Should an idea from `docs/ideas.md` join or replace part of it? What could go
   wrong? Is anything in the plan, `state.md` or the rules now out of date? If the step's section
-  has an "Owner asked … not yet agreed" line, put it to the owner in the proposal. Open the proposal with
+  has an "Owner asked … not yet agreed" line, ask about each in the proposal as an open
+  question, apart from the plan: "On Dec 10 you mentioned …: include it in this step?" Never
+  present it as already agreed; delete the line if the owner says no or leaves it. Open the proposal with
   **Recommended changes**, each with a one-line reason, or say plainly "None: the plan holds."
   Change the plan only when the owner agrees.
 - Explain the plan in plain language, briefly: what will change, what the owner will see when it's
@@ -147,5 +149,5 @@ Kind of session, from the arguments or the plan:
 - Before the session ends, anything the owner wished for or noticed after trying the step, and
   any advice given in answer (options, a recommendation), goes dated in `docs/ideas.md`,
   `docs/bugs.md` or `docs/tweaks.md`, committed on `main` with `state.md` if it changed; a wish
-  for a planned step also gets an "Owner asked … not yet agreed" line there. Otherwise it is lost
-  with the session.
+  for a planned step also gets an "Owner asked … not yet agreed" line there. Tell the owner in one
+  line where each went. Otherwise it is lost with the session.

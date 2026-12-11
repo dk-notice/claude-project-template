@@ -2,8 +2,8 @@
   "template_commit": "template",
   "files": {
     ".claude/skills/light-step/SKILL.md": "922f928a34a35a9b",
-    ".claude/skills/next-step/SKILL.md": "910d63489bb6fa11",
-    ".claude/skills/start-project/SKILL.md": "ec47168d7153fbc1",
+    ".claude/skills/next-step/SKILL.md": "52f065e98c3cf8a8",
+    ".claude/skills/start-project/SKILL.md": "af20ce36b990e633",
     ".claude/skills/update-from-template/SKILL.md": "93126c0859ec02ae",
     "docs/features/_template.md": "4796bd8bb6bf629e",
     "scripts/session-start.py": "c1ab77d79dd57b93",
@@ -11,7 +11,7 @@
   },
   "blocks": {
     ".gitignore#basics": "34cc84673669577c",
-    "CLAUDE.md#rules": "65311829e0dc289e",
+    "CLAUDE.md#rules": "3129f69948f6aa64",
     "docs/bugs.md#intro": "feda6a58e8311f15",
     "docs/features/README.md#intro": "62b96bd3c79873fa",
     "docs/howto.md#procedures": "5e9286a4be7e76fe",

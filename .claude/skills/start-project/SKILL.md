@@ -119,7 +119,8 @@ block, and a change every project would want goes under "Workflow changes to ups
 - `docs/plan.md`: Part 1 as agreed. `docs/how-it-works.md`: the folders and terms as far as they
   exist. `docs/testing.md`: what will be tested.
 - `README.md`: what it is, how to build and run (even if "not yet").
-- `state.md`: rewrite "Now", the project decisions (with today's date and "owner"), Part 1's
+- `state.md`: rewrite "Now", the project decisions (dated, and marked as the owner's own or a recommendation they OK'd:
+  `CLAUDE.md`, "How we work"), Part 1's
   "done" list, "Owner's direction", "Machine setup".
 - `ASSETS.md` if the project uses outside material: each item's source, license and whether it's
   committed or fetched.

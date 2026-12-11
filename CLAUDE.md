@@ -57,8 +57,9 @@ hold in every session, with or without it. Small work (tweaks, small bugs) start
   that it fits none, and why), and let the owner choose between a line in `docs/plan.md` and
   `docs/ideas.md`. A request from the owner that belongs to a later planned step is not built now and
   doesn't change that step yet: add one line under that step in `docs/plan.md`, "Owner asked
-  (date), not yet agreed: …", with what is still to settle; that step's proposal raises it, and
-  once agreed the line is rewritten into the step.
+  (date), not yet agreed: …", with what is still to settle, and tell the owner in one line that
+  it was noted and where. That step's proposal asks about it as an open question, not as part of
+  the plan; agreed, the line is rewritten into the step; declined or not taken up, it is deleted.
 - **Git:** `main` plus one branch per step, deleted after its merge (`git branch -d`). The guard
   (`scripts/guard.py`, `docs/howto.md`, "Guards") blocks force-push, `-D`, `--no-verify`, a
   push to `main` that no full `scripts/test.sh` pass covers, a merge into `main` before the
@@ -85,8 +86,10 @@ hold in every session, with or without it. Small work (tweaks, small bugs) start
   look it up online first and use it if a source is convincing, saying where it came from. Ask the
   owner only for decisions, or when sources conflict.
 - If a decision is needed that `state.md` doesn't settle, ask. Don't guess.
-- Record the owner's decisions with a date ("owner, 2026-12-04") where they're kept, so a later
-  session knows not to reopen them without a new reason.
+- Record the owner's decisions with a date where they're kept, so a later session knows not to
+  reopen them without a new reason, and say how each was made: "owner, 2026-12-04" only for what
+  the owner chose or said themself; "recommended, owner OK'd, 2026-12-04" for a recommendation
+  they accepted. A decision the owner doesn't remember making is open again if they ask.
 
 ## Code style
 
