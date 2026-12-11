@@ -140,7 +140,7 @@ block, and a change every project would want goes under "Workflow changes to ups
   (it also fails if shared text was edited) and `scripts/check-tests.py`, each as a command of
   its own, fixing what they find. The guard refuses the merge until all three passed on the
   branch's last commit.
-- Land it: `scripts/land.py step-0 "Step 0: project set up from template"`, as a command of its
+- Land it: `python3 scripts/land.py step-0 "Step 0: project set up from template"`, as a command of its
   own: it reruns the two checks, merges into `main`, pushes and deletes the branch, or says why
   it stopped (`/next-step`, step 5, "Land it").
 - With CI: wait for its first run on GitHub this once (`gh run watch`, or the owner looks at the Actions

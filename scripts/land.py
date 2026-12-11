@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Land a finished step branch on main: the end of /next-step, step 5, in one command.
 
-    scripts/land.py <branch> "Step NN: what it did"
+    python3 scripts/land.py <branch> "Step NN: what it did"
 
 Run in the main checkout, on the branch, with nothing uncommitted, after the full
 scripts/test.sh passed on its last commit. In order, stopping at the first problem with what to

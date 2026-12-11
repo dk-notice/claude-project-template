@@ -109,7 +109,7 @@ Kind of session, from the arguments or the plan:
 - Rewrite `state.md` (that list, its last items). If this step changed how we work in a way that
   isn't specific to this project, add a line under "Workflow changes to upstream" in `state.md`.
   Tell the owner in one line that `state.md` was updated. Commit.
-- **Land it:** `scripts/land.py <branch> "Step NN: …"`, as a command of its own, on the branch
+- **Land it:** `python3 scripts/land.py <branch> "Step NN: …"`, as a command of its own, on the branch
   with nothing uncommitted. It runs `scripts/check-docs.py` and `scripts/check-tests.py`, merges
   into `main` with `--no-ff` once the guard's merge check passes (both checks and a full test run
   on the branch's last commit), pushes, and deletes the branch. Keep check-tests' "Test cost"

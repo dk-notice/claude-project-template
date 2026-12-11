@@ -1,12 +1,12 @@
 {
   "template_commit": "template",
   "files": {
-    ".claude/skills/light-step/SKILL.md": "d7b5a809954abdfe",
-    ".claude/skills/next-step/SKILL.md": "92ac25e37e048d8e",
-    ".claude/skills/start-project/SKILL.md": "e0a5ee6fbdc83e9f",
-    ".claude/skills/update-from-template/SKILL.md": "dc3b3c79cdc9a0c8",
+    ".claude/skills/light-step/SKILL.md": "df8fc8ec3c4f138a",
+    ".claude/skills/next-step/SKILL.md": "5da245e1f5b45c5e",
+    ".claude/skills/start-project/SKILL.md": "f53491962dd32eeb",
+    ".claude/skills/update-from-template/SKILL.md": "88a4deec1a0b2b2d",
     "docs/features/_template.md": "4796bd8bb6bf629e",
-    "scripts/land.py": "b73baa825f8d36a9",
+    "scripts/land.py": "d2fbb56aa2c32355",
     "scripts/record-pass.py": "aa598712e4a59c45",
     "scripts/session-start.py": "c1ab77d79dd57b93",
     "scripts/template.py": "ea66b5d0e2668405"

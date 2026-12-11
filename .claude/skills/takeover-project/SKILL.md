@@ -123,7 +123,7 @@ needs: the template's workflow is set up around code that exists, not a blank pa
 - `TAKEOVER.md`'s Keep table and its "Files the project already had" are empty: anything left is
   placed or raised with the owner first.
 - `/start-project`, step 5, on `takeover`: the tests and both checks on its last commit, then
-  `scripts/land.py takeover "<message>"`: the message starts "Step 0: taken over from <old
+  `python3 scripts/land.py takeover "<message>"`: the message starts "Step 0: taken over from <old
   workflow>", and its body says where each kept fact went and what of the old CI and hooks
   changed. It merges, pushes and deletes the branch. If the owner chose in step 1 to merge by hand, give them the commands
   instead (`git checkout main`, `git merge --no-ff takeover -m …`, `git push origin main`,
