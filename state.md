@@ -19,6 +19,8 @@ Keeping it short without losing anything:
   page, `docs/plan.md`, `docs/ideas.md`, `docs/tweaks.md`).
 - At each batch end, a fresh agent lists stale or repeated lines (`docs/howto.md`, "Batch-end
   checks").
+- **"Workflow changes to upstream" holds only what the owner changed or agreed**, tagged as
+  decisions are: never a session's own lessons (those are for `/workflow-retro`).
 <!-- template:end state-rules -->
 
 ## Now

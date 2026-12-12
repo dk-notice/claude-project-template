@@ -74,9 +74,10 @@ project's. `scripts/template.py` explains how.
 
 ## Improving the template
 
-The workflow will change inside real projects. When a session changes a rule that isn't specific
-to its project (in `CLAUDE.md`'s "How we work", a skill, or `docs/howto.md`'s generic sections),
-`/next-step` notes it in `state.md` under "Workflow changes to upstream".
+The workflow will change inside real projects. When the owner changes or agrees a rule that
+isn't specific to its project (in a step, or in a `/workflow-retro`), the session notes it in
+`state.md` under "Workflow changes to upstream", tagged as decisions are. Sessions don't add
+lessons of their own there.
 
 To bring those lines back here, open a session in a clone of this repository, with the projects'
 folders beside it, and type **`/update-template`**. It reads each project's lines (from its
@@ -264,3 +265,17 @@ commit message; Decisions say why, not which test guards it. What is tested, per
 Nothing breaks before a project trims: the old sections are simply no longer kept up. In a light
 step when the owner chooses: per page, move the test files into "Files" and anything still true
 from "Not checked" into "Known limits", then delete both sections.
+
+### Workflow lessons only from the owner (December 2026)
+
+`/next-step` no longer writes its own lessons under "Workflow changes to upstream" at the end of a
+step (owner, 2026-12-11): sessions had filled the section with rules the owner never saw. "Is
+there a better way?" is asked once, before the proposal; how the workflow is going is for
+`/workflow-retro`. The section now holds only what the owner changed or agreed (`state.md`'s
+shared rules).
+
+At this update: delete every line under "Workflow changes to upstream" that the owner didn't
+make or agree (tagged "Claude's own reading", or untagged), and any line that asks "Is there a
+better way?" at the end of a step. List what was deleted for the owner, in one line each. (In a
+project whose `state.md` is near its size limit, the new shared line can tip it over until these
+lines are gone.)

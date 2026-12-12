@@ -44,7 +44,8 @@ being built.
 
 - Work on a new branch from `main` in the main checkout (worktrees: `CLAUDE.md`, "How we work").
 - **Is there a better way?** (The owner used to ask this every session, and it often paid off.)
-  Before proposing, challenge the step as written: is it still the
+  Ask it here, once, with the step read and before proposing, not at the end: how the workflow
+  itself is going is for `/workflow-retro`. Before proposing, challenge the step as written: is it still the
   right step, given what earlier steps found? Is there a simpler approach, or a standard technique
   the plan misses? Should an idea from `docs/ideas.md` join or replace part of it? What could go
   wrong? Is anything in the plan, `state.md` or the rules now out of date? If the step's section
@@ -105,9 +106,8 @@ Kind of session, from the arguments or the plan:
   only if a fix touched anything but docs (`NOT_READ_BY_TESTS`, `docs/howto.md`, "Guards").
   Give `/code-review` its level: `high` for a feature step or a bug fix (`/light-step` uses
   `medium`). `max` and `ultra` only when the owner asks: they cost much more.
-- Rewrite `state.md` (that list, its last items). If this step changed how we work in a way that
-  isn't specific to this project, add a line under "Workflow changes to upstream" in `state.md`.
-  Tell the owner in one line that `state.md` was updated. Commit.
+- Rewrite `state.md` (that list, its last items). Tell the owner in one line that `state.md` was
+  updated. Commit.
 - **Land it:** `python3 scripts/land.py <branch> "Step NN: …"`, as a command of its own, on the branch
   with nothing uncommitted. It runs `scripts/check-docs.py` and `scripts/check-tests.py`, merges
   into `main` with `--no-ff` once the guard's merge check passes (both checks and a full test run
