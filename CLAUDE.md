@@ -60,6 +60,13 @@ hold in every session, with or without it. Small work (tweaks, small bugs) start
   (date), not yet agreed: …", with what is still to settle, and tell the owner in one line that
   it was noted and where. That step's proposal asks about it as an open question, not as part of
   the plan; agreed, the line is rewritten into the step; declined or not taken up, it is deleted.
+- **New exposure is the owner's call.** A change that makes the project read files or data other
+  people made, accept connections (even a local server or socket), store a secret or personal
+  data, or run outside code (plugins, scripts, downloaded models) needs the owner's OK, even
+  inside an agreed step: say so in plain words, name the maintained library that handles the
+  hard part, and once agreed add a line to "Exposure" below. Never write our own cryptography,
+  login or session handling, or decoder for a format that comes from outside (images, archives,
+  documents).
 - **Git:** `main` plus one branch per step, deleted after its merge (`git branch -d`). The guard
   (`scripts/guard.py`, `docs/howto.md`, "Guards") blocks force-push, `-D`, `--no-verify`, a
   push to `main` that no full `scripts/test.sh` pass covers, a merge into `main` before the
@@ -84,8 +91,7 @@ hold in every session, with or without it. Small work (tweaks, small bugs) start
   session.
 - **Look facts up; ask for decisions.** When a fact is uncertain (a spec, an API, a measurement),
   look it up online first and use it if a source is convincing, saying where it came from. Ask the
-  owner only for decisions, or when sources conflict.
-- If a decision is needed that `state.md` doesn't settle, ask. Don't guess.
+  owner for decisions `state.md` doesn't settle (never guess one), or when sources conflict.
 - Record the owner's decisions with a date where they're kept, so a later session knows not to
   reopen them without a new reason, and say how each was made: "owner, 2026-12-04" only for what
   the owner chose or said themself; "recommended, owner OK'd, 2026-12-04" for a recommendation
@@ -165,6 +171,12 @@ The table's rules are enforced by a test: <!-- step 0: name the test, e.g.
 `tests/architecture_test.py`, which fails when a folder imports one it may not. --> A failure
 there means the change is in the wrong place, not that the test is wrong. A new folder or layer
 is added to the table and to the test in the same commit, with the owner's OK.
+
+## Exposure
+
+<!-- step 0: where the project meets the outside world (/start-project's interview), one line
+each with the library that handles the hard part and what is checked before use; or "None
+(owner, date): reads only its own files". -->
 
 ## Code style for this project
 

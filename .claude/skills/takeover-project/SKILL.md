@@ -89,6 +89,9 @@ needs: the template's workflow is set up around code that exists, not a blank pa
   hold: never delete or skip one to get a pass). Tests the old workflow disabled on purpose stay
   as they are: `scripts/check-tests.py` counts only newly skipped ones. Turning them back on, or
   removing them, is a later step agreed with the owner.
+- **Exposure** comes from the code, not memory: look for what opens outside files, listens on a
+  port or socket, stores secrets, or loads outside code. A project that grew without the
+  template likely has some nobody wrote down.
 - **Each kept fact's placement:** list the rows of `TAKEOVER.md`'s Keep table with the file and
   section each goes to, and which dangers become a guard or test.
 - **Files the project already had:** for each, how it merges with the template's (its sections

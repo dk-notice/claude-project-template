@@ -240,6 +240,12 @@ history, which catches faults that many step reviews pass.
      again. Points already on that list are dropped without a note.
 4. Say under "Batch-end checks" in `docs/plan.md` how many points came back and where each went.
 
+### Dependency audit
+
+When `CLAUDE.md`'s "Exposure" isn't "None" and the project has outside packages, run the
+language's audit tool (`pip-audit`, `npm audit`, `cargo audit`, …). A known flaw in a package is
+fixed by updating it, or raised with the owner, before the tag.
+
 ### Outside review (optional)
 
 A review by a different AI model breaks the blind spots one model family shares (it designed,

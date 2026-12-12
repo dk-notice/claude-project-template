@@ -35,6 +35,11 @@ ask what you can propose yourself: offer a recommendation and let the owner corr
   license that doesn't fit (e.g. GPL in an MIT project) is a source of ideas only. Record sources
   and licenses in an `ASSETS.md` (or similar) at step 0. Material measured from but not
   redistributed sits in a folder git ignores (e.g. `reference/`).
+- **Exposure:** does it open files, links or data made by other people? Can anything reach it
+  over a network or a local socket, even a server only for the owner's phone? Does it store
+  passwords, keys, accounts or personal data? Does it run outside code (plugins, scripts,
+  downloaded models)? All no: "None (owner, date)", and move on. Otherwise list each place in
+  plain words, with the maintained library that will handle it.
 - **How the owner checks results:** running an app, reading output files, a web page, an API.
   This decides "Checking it works".
 - **Driven without its interface?** Only for a project with a visual interface (a desktop or web
@@ -84,8 +89,8 @@ a shared rule doesn't fit this project, tell the owner; the project's own rule g
 block, and a change every project would want goes under "Workflow changes to upstream" in
 `state.md`. Keep `.template-lock.json`.
 
-- `CLAUDE.md`: the title, the description, "Architecture (fixed)", "Code style for this project"
-  and "Testing in this project". Record in Architecture whether actions run without the
+- `CLAUDE.md`: the title, the description, "Architecture (fixed)", "Exposure", "Code style for
+  this project" and "Testing in this project". Record in Architecture whether actions run without the
   interface, and where. Remove every `<!-- step 0 -->` comment.
 - **Static checks** in `scripts/test.sh`'s full run, before the tests: what the language's tools
   catch without running anything, as errors, not warnings (the stub's header lists examples).
@@ -109,7 +114,7 @@ block, and a change every project would want goes under "Workflow changes to ups
   budget the owner sets (a minute, say); the stub's header lists this. Make it executable. If the tool runs
   several test targets with a summary line each (SwiftPM does), add them all up, not just the last.
 - `docs/howto.md`: fill in "Build and run", "Tests", "Writing a test" and "Checking it works".
-  Add project-specific batch-end checks if any (e.g. a validation run, a dependency audit).
+  Add project-specific batch-end checks if any (e.g. a validation run).
   "Reading by kind of step" and "Project additions" start empty and grow with the project.
 - The guards' settings, at the top of each script: `TEST_TOOL` in `scripts/guard.py` (the
   commands that run the test tool directly, e.g. `^swift test\b`; not the build commands) and

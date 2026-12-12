@@ -2,8 +2,8 @@
   "template_commit": "template",
   "files": {
     ".claude/skills/light-step/SKILL.md": "d8d3dc32fc86c858",
-    ".claude/skills/next-step/SKILL.md": "7bf86d2a8e66635a",
-    ".claude/skills/start-project/SKILL.md": "d714e10e91c7ada8",
+    ".claude/skills/next-step/SKILL.md": "4ae5a146617089cb",
+    ".claude/skills/start-project/SKILL.md": "ed70a90bff402691",
     ".claude/skills/update-from-template/SKILL.md": "b666dc001334c51d",
     "docs/features/_template.md": "ec511b0311dc3e52",
     "scripts/land.py": "c564529913f84609",
@@ -13,10 +13,10 @@
   },
   "blocks": {
     ".gitignore#basics": "34cc84673669577c",
-    "CLAUDE.md#rules": "c4e61a0669814482",
+    "CLAUDE.md#rules": "0387f12e0d76aff4",
     "docs/bugs.md#intro": "feda6a58e8311f15",
     "docs/features/README.md#intro": "d5f539d923b1363c",
-    "docs/howto.md#procedures": "c784cd240ae3c18b",
+    "docs/howto.md#procedures": "a7f81d07589d32c1",
     "docs/howto.md#writing-a-test": "c59a59a297c651d7",
     "docs/ideas.md#intro": "759d5ccd096d7cf7",
     "docs/tweaks.md#intro": "df07e71b63473cdb",

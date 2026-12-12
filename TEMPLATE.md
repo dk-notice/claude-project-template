@@ -279,3 +279,19 @@ make or agree (tagged "Claude's own reading", or untagged), and any line that as
 better way?" at the end of a step. List what was deleted for the owner, in one line each. (In a
 project whose `state.md` is near its size limit, the new shared line can tip it over until these
 lines are gone.)
+
+### Exposure (December 2026)
+
+Security comes up at the start of a project and whenever a change adds exposure (owner,
+2026-12-12): reading files or data other people made, accepting connections (a local socket
+counts), storing a secret or personal data, running outside code. The real risk is a project
+that starts with none and picks some up mid-way. Arrives with the update: the rule in
+`CLAUDE.md`'s shared block ("New exposure is the owner's call"), the question in
+`/next-step`'s challenge and `/security-review` for steps that touch a listed exposure, the
+interview question in `/start-project`, and the dependency audit in `docs/howto.md`'s batch-end
+checks. The guard's secret scan is unchanged: it covers keys in commits, this covers design.
+
+By hand, at this update: add `## Exposure` to the project's own `CLAUDE.md`, after "Architecture
+(fixed)". Read the code for it first (what opens outside files, listens on a port or socket,
+stores secrets, loads outside code), then propose one line per place found, or "None", and ask
+the owner before writing it: don't assume a project has none.
