@@ -54,7 +54,7 @@ of the steps above. Its code and git history stay; its old agent tooling is repl
 | `docs/features/` | One page per feature, each with a "Decisions" section |
 | `docs/howto.md` | How to test, check on screen, write the docs for a step, hand big steps to helper agents, run batch-end checks |
 | `docs/testing.md`, `docs/how-it-works.md` | What's tested; terms and layout of the code |
-| `scripts/check-docs.py` | Mechanical doc checks: links, anchors, named files, no built ideas left parked, `state.md`'s size |
+| `scripts/check-docs.py` | Mechanical doc checks: links, anchors, named files, the plan and the ideas saying each thing once, `state.md`'s size |
 | `.github/workflows/ci.yml` | Optional CI: runs the tests and doc checks on GitHub for every push and pull request. Step 0 keeps it or deletes it. Skips the tests until step 0 |
 | `scripts/test.sh` | The one way to build and test. Until step 0 it runs the template's own tests |
 | `scripts/land.py` | Lands a finished step: both checks, merge into `main`, push, delete the branch, in one command that stops at the first problem. Shared |
@@ -317,3 +317,12 @@ By hand, at this update:
   step". Delete the sections of steps already in "Finished steps", after moving anything a later
   step still needs into that step.
 - List for the owner what moved and what was cut, one line each, and commit it on its own.
+
+### Checks for the plan and the ideas (December 2026)
+
+Three checks in `scripts/check-docs.py`'s shared block (check 3) hold the rules of the section
+above (owner, 2026-12-12: rules kept only in the instructions had drifted): no "Planned: step"
+in `ideas.md`, no section in `plan.md` for a step in "Finished steps", and each "Not taken" or
+"Not wanted" entry at most 250 characters. They arrive with the update, so the docs check (and
+CI, and the guard's merge rule) fails until the by-hand part of the section above is done: do
+both in the same update. Its messages list what is left, by line.

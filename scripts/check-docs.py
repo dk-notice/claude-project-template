@@ -31,8 +31,11 @@ STATE_LIMIT = 16_000
    with one of PATH_PREFIXES in front. Names in IGNORE, paths git ignores (local or generated
    files), bare extensions (`.json`), HTML comments and CLAUDE.md's shared rules (they name files
    only some projects have) are skipped.
-3. docs/ideas.md holds only ideas not yet built: no "**Planned: step N**" naming a step in the
-   finished-steps table of docs/plan.md, and no "**Done" or "**Built" marker.
+3. docs/plan.md and docs/ideas.md say each thing once: no "**Planned: step N**" in ideas.md (a
+   promoted idea moves into its step), no "**Done" or "**Built" marker there, no section in
+   plan.md for a step in its "Finished steps" table (a heading "### 28 — Name" or a line
+   "- **28 — Name**"), and each entry under ideas.md's "Not taken" and "Not wanted" at most
+   NOT_ENTRY_LIMIT characters (one line: what, a few words why, the tag).
 4. state.md is no bigger than STATE_LIMIT bytes, if the settings set one: every session reads it
    in full, so it mustn't turn into a second set of feature pages.
 5. The text shared with the template wasn't edited by hand (`scripts/template.py check`).
@@ -179,9 +182,10 @@ for md in current:
                 continue
             report(md, no, f"names a file that doesn't exist: {name}")
 
-# 3. No built ideas left in ideas.md.
+# 3. plan.md and ideas.md say each thing once.
+NOT_ENTRY_LIMIT = 250   # about two wrapped lines: room for the tag, too short for a paragraph
 plan, ideas = root / "docs" / "plan.md", root / "docs" / "ideas.md"
-if plan.exists() and ideas.exists():
+if plan.exists():
     finished = set()
     in_table = False
     for line in plan.read_text(encoding="utf-8").splitlines():
@@ -195,12 +199,36 @@ if plan.exists() and ideas.exists():
             for num, a, b in re.findall(r"(\d+)([a-z])[–-]([a-z])", cell):
                 finished |= {num + chr(c) for c in range(ord(a), ord(b) + 1)}
             finished |= set(re.findall(r"\d+[a-z]?(?:-\d+)?", cell))
+    for no, line in lines_outside_code(plan):
+        m = re.match(r"(?:#{2,4}\s+|\s*-\s+\*\*)(\d+[a-z]?(?:-\d+)?)\s+[—–]\s", line)
+        if m and m.group(1) in finished:
+            report(plan, no, f"step {m.group(1)} is finished: delete its section (its row stays)")
+if ideas.exists():
+    section, entry = None, None   # entry: [line number, text so far]
+    def end_entry():
+        if entry and len(entry[1]) > NOT_ENTRY_LIMIT:
+            report(ideas, entry[0], f"{section} entry is {len(entry[1])} characters, over "
+                   f"{NOT_ENTRY_LIMIT}: cut it to one line (longer reasoning: the feature page)")
     for no, line in lines_outside_code(ideas):
-        for step in re.findall(r"\*\*Planned: step (\d+[a-z]?(?:-\d+)?)", line):
-            if step in finished:
-                report(ideas, no, f"idea planned for finished step {step}: delete it")
+        if re.search(r"\*\*Planned: step", line):
+            report(ideas, no, "promoted idea left in ideas.md: move its details into its step "
+                   "in plan.md and delete it")
         if re.search(r"\*\*(Done|Built)\b", line):
             report(ideas, no, "built idea left in ideas.md: delete it")
+        if line.startswith("#"):
+            end_entry()
+            entry = None
+            section = next((s for s in ("Not taken", "Not wanted") if line.startswith("## " + s)),
+                           None)
+        elif section and line.startswith("- "):
+            end_entry()
+            entry = [no, line[2:].strip()]
+        elif section and entry and line.strip():
+            entry[1] += " " + line.strip()
+        elif not line.strip():
+            end_entry()
+            entry = None
+    end_entry()
 
 # 4. state.md within its size limit.
 state = root / "state.md"

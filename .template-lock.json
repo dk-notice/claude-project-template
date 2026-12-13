@@ -20,7 +20,7 @@
     "docs/howto.md#writing-a-test": "c59a59a297c651d7",
     "docs/ideas.md#intro": "8494d04ded1b156b",
     "docs/tweaks.md#intro": "df07e71b63473cdb",
-    "scripts/check-docs.py#main": "ad828034629d9c06",
+    "scripts/check-docs.py#main": "623c6f5c5891c475",
     "scripts/check-docs.py#report": "df864719f1ec6f8e",
     "scripts/check-tests.py#check-tests": "77f1ef4d5925eb50",
     "scripts/guard.py#guard": "fd6bfd956771e519",
