@@ -19,8 +19,7 @@ First, start from GitHub's latest (`CLAUDE.md`, "How we work"). Then, every step
 - The step's own section of `docs/plan.md` and the top of its part (how batches work).
   (`CLAUDE.md` is already in the session's context: don't read it again.)
 - The feature pages in `docs/features/` for the areas the step touches (their "Decisions" say why
-  things are as they are), the `docs/ideas.md` entries the step comes from (they often hold
-  measurements and sources), and `docs/bugs.md` for an open bug in the same area.
+  things are as they are), and `docs/bugs.md` for an open bug in the same area.
 - The code the step touches. Name the files you read in the plan.
 
 Only when the step is of that kind:

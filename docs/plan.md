@@ -35,6 +35,6 @@ How it works (keep this; adjust with the owner):
   noted under "Batch-end checks" above.
 - Start a step's session with `/next-step`.
 
-Batches are chosen from the owner's wishes and `docs/ideas.md` (marked "Planned: step N" there;
-the details stay in that file). The batches after the current one are outlines: before starting
+Batches are chosen from the owner's wishes and `docs/ideas.md` (a chosen idea moves here with its
+details, and leaves that file). The batches after the current one are outlines: before starting
 each, re-read it with the owner after they've used the result, and adjust.

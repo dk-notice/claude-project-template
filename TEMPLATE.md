@@ -295,3 +295,25 @@ By hand, at this update: add `## Exposure` to the project's own `CLAUDE.md`, aft
 (fixed)". Read the code for it first (what opens outside files, listens on a port or socket,
 stores secrets, loads outside code), then propose one line per place found, or "None", and ask
 the owner before writing it: don't assume a project has none.
+
+### Planned ideas move to the plan; short "Not" lists; finished steps leave their batch (December 2026)
+
+An idea in both `docs/ideas.md` (marked "Planned: step N") and `docs/plan.md` was said twice
+(owner, 2026-12-12). A promoted idea now moves: its details go into the step's section of
+`plan.md`, and its line leaves `ideas.md`. "Not taken" and "Not wanted" hold one line each:
+what, a few words why, the decision's tag (owner, 2026-12-12: entries had grown to 10–15 lines
+of measurements and sources). Arrives with the update: `ideas.md`'s intro, `/next-step`'s
+reading list (no longer reads `ideas.md` for the step), the batch-end review's "one line".
+
+By hand, at this update:
+- Each "Planned: step N" entry in `ideas.md`: move what the step's section of `plan.md` doesn't
+  already say into it, then delete the entry. The same for tweaks or bugs the project marks
+  "Planned". In `plan.md`'s Part 2 intro, replace "(marked "Planned: step N" there; the details
+  stay in that file)" with "(a chosen idea moves here with its details, and leaves that file)".
+- "Not taken" and "Not wanted": cut each entry to one line, keeping its tag. Reasoning worth
+  keeping (a measurement, a source) goes in the feature page's "Decisions", if it isn't there.
+- A finished step's section now leaves its batch at the step's merge, not at the batch end
+  (owner, 2026-12-12: long batches kept every finished step twice): `docs/howto.md`, "Docs for a
+  step". Delete the sections of steps already in "Finished steps", after moving anything a later
+  step still needs into that step.
+- List for the owner what moved and what was cut, one line each, and commit it on its own.

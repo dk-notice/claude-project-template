@@ -70,10 +70,11 @@ Every step leaves the docs as true as the code (`CLAUDE.md`). Before merging:
    mistake goes in the "Decisions" section of its feature page: the choice, the reason, the number
    or the rejected alternative, and the step number, in one to four lines. When a later step
    changes a decision, rewrite the entry; don't add a second one. Add a row to `docs/plan.md`'s
-   table of finished steps (not for a `/light-step` session: it isn't a step). What was built and
-   how it was tested go in the merge commit's message (start it "Step NN: …"). A count of things
-   in the code ("51 settings") goes stale unseen: write one only where a test or
-   `scripts/check-docs.py` holds it, or say what to count. In the plan, name the thing, not the
+   table of finished steps and delete the step's section from its batch (anything in it a later
+   step still needs moves to that step first). Not for a `/light-step` session: it isn't a step.
+   What was built and how it was tested go in the merge commit's message (start it "Step NN: …").
+   A count of things in the code ("51 settings") goes stale unseen: write one only where a test
+   or `scripts/check-docs.py` holds it, or say what to count. In the plan, name the thing, not the
    number.
 6. **One-off checks** leave nothing in the repository: a fault planted to prove a test catches it,
    a before/after comparison, a timing, a throwaway test. Each answers one question once: say
@@ -236,7 +237,7 @@ history, which catches faults that many step reviews pass.
 3. Check every point against the code. Then sort them:
    - real and small: fix now, with a test where one fits, before the tag;
    - real and bigger: propose a step to the owner, or park it in `docs/ideas.md` with the reason;
-   - not taken: add it to "Not taken" in `docs/ideas.md` with the reason, so it isn't raised
+   - not taken: add one line to "Not taken" in `docs/ideas.md` with the reason, so it isn't raised
      again. Points already on that list are dropped without a note.
 4. Say under "Batch-end checks" in `docs/plan.md` how many points came back and where each went.
 
@@ -269,8 +270,8 @@ and the rules a step must respect. Without this pass, both files only grow.
    nowhere else gets a home first, then is deleted; a pointer-style line moves to "Where things
    are". Rule sections ("Decisions that steer future work", "Owner decided") are never cut to save
    space: a rule there changes only when it is no longer true, and the owner is told.
-3. In `docs/plan.md`, cut each finished step's section to its one-line row in "Finished steps":
-   its detail is in its merge commit and on its feature page.
+3. In `docs/plan.md`, any finished step that still has a section in its batch: delete it (its
+   row in "Finished steps" stays; its detail is in its merge commit and on its feature page).
 4. Note under "Batch-end checks" in `docs/plan.md` the line counts of both files before and after,
    and where the moved lines went.
 
