@@ -95,6 +95,7 @@ The folders `/update-template` reads, beside this repository's clone:
 | `antikythera` | `dk-notice/antikythera` |
 | `foldscape` | `dk-notice/foldscape` |
 | `lepine` | `dk-notice/lepine` |
+| `parley` | `dk-notice/parley` |
 
 ### Considered, not adopted
 
