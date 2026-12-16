@@ -49,7 +49,8 @@ of the steps above. Its code and git history stay; its old agent tooling is repl
 | `scripts/guard.py` | Before every Bash command: blocks force-push, `git branch -D`, `--no-verify`, a test run or merge chained to another command, an untested push to `main`, the test tool run by hand, and a commit that holds a key or token. `docs/howto.md`, "Guards" |
 | `scripts/session-start.py` | When a session starts: reports whether `main` is behind or diverged from GitHub, uncommitted changes, and the last CI run. Changes nothing |
 | `scripts/check-tests.py` | In CI and before each merge: fails when tests were removed or newly skipped |
-| `docs/plan.md` | Finished steps, the current batch, outlines of later batches |
+| `docs/plan.md` | The work ahead: the current batch, outlines of later batches |
+| `docs/finished.md` | History: finished batches, finished steps (the key to "step N" in the docs and code), batch-end checks |
 | `docs/ideas.md`, `docs/bugs.md`, `docs/tweaks.md` | Parked ideas, known bugs, tiny changes. Nothing here is built mid-step |
 | `docs/features/` | One page per feature, each with a "Decisions" section |
 | `docs/howto.md` | How to test, check on screen, write the docs for a step, hand big steps to helper agents, run batch-end checks |

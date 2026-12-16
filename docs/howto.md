@@ -66,12 +66,13 @@ Every step leaves the docs as true as the code (`CLAUDE.md`). Before merging:
    code say that, and a paraphrase of every test goes stale with every step). Name only tests
    that exist.
 4. **`docs/how-it-works.md`** for any change to terms, folders or layers.
-5. **Decisions and the plan's table.** Every choice of the step that a later change could undo by
+5. **Decisions and the step's row.** Every choice of the step that a later change could undo by
    mistake goes in the "Decisions" section of its feature page: the choice, the reason, the number
    or the rejected alternative, and the step number, in one to four lines. When a later step
-   changes a decision, rewrite the entry; don't add a second one. Add a row to `docs/plan.md`'s
-   table of finished steps and delete the step's section from its batch (anything in it a later
-   step still needs moves to that step first). Not for a `/light-step` session: it isn't a step.
+   changes a decision, rewrite the entry; don't add a second one. Add a row to "Finished steps"
+   in `docs/finished.md` and delete the step's section from its batch in `docs/plan.md` (anything
+   in it a later step still needs moves to that step first). Not for a `/light-step` session: it
+   isn't a step.
    What was built and how it was tested go in the merge commit's message (start it "Step NN: …").
    A count of things in the code ("51 settings") goes stale unseen: write one only where a test
    or `scripts/check-docs.py` holds it, or say what to count. In the plan, name the thing, not the
@@ -83,7 +84,7 @@ Every step leaves the docs as true as the code (`CLAUDE.md`). Before merging:
 7. **Fact-check:** run `scripts/check-docs.py`, then a separate agent reads every changed doc
    against the code and lists what's wrong or missing; fix the real ones. (In the project this
    workflow came from, it found real errors in nearly every session.) A `/light-step` session skips
-   the agent when only `tweaks.md`, `bugs.md`, `ideas.md` or `plan.md` changed.
+   the agent when only `tweaks.md`, `bugs.md`, `ideas.md`, `plan.md` or `finished.md` changed.
 8. **`state.md`:** rewrite it by the rules at its top.
 9. **This project's own items**, if any: "Project additions" below.
 
@@ -204,7 +205,8 @@ step gains little: each helper reads its files from scratch.
 ## Batch-end checks
 
 Before tagging a batch (`docs/plan.md`, Part 2). Note what each found under "Batch-end checks" in
-`docs/plan.md`. The checks below are run with helpers ("Helpers" above).
+`docs/finished.md`, and add the batch's row to its "Finished batches". The checks below are run
+with helpers ("Helpers" above).
 
 ### Is the part done?
 
@@ -217,10 +219,10 @@ the owner before tagging.
 
 Fresh Sonnet helpers, each given one group of docs (for example the README and `how-it-works.md`; a
 few feature pages each; `testing.md` and `howto.md`) and told to read only those docs and the code:
-no `state.md`, no `plan.md`. Each lists every place where a doc and the code disagree, with the file
-and line on both sides. Run `scripts/check-docs.py` first, so the helpers needn't check links and
-names. Check each finding against the code, fix the docs (or note a code fault in `docs/bugs.md`),
-and commit before the tag. Then one more helper checks the corrections themselves, after all other
+no `state.md`, no `plan.md`, no `finished.md`. Each lists every place where a doc and the code
+disagree, with the file and line on both sides. Run `scripts/check-docs.py` first, so the
+helpers needn't check links and names. Check each finding against the code, fix the docs (or
+note a code fault in `docs/bugs.md`), and commit before the tag. Then one more helper checks the corrections themselves, after all other
 doc edits (the lead's included): corrections are often wrong or loose.
 
 ### Fresh-eyes code review
@@ -229,7 +231,8 @@ The review of each step looks at that step's changes; this one looks at the whol
 history, which catches faults that many step reviews pass.
 
 1. Start one fresh Opus helper with the repository only: the code, the README and `CLAUDE.md`
-   (so it knows the fixed architecture). No `state.md`, `docs/plan.md` or `docs/ideas.md`.
+   (so it knows the fixed architecture). No `state.md`, `docs/plan.md`, `docs/finished.md` or
+   `docs/ideas.md`.
 2. Ask for at most ten points, most serious first, each with the file and line, what could go
    wrong (a concrete case) and a suggested fix: places where a future change breaks something
    silently, rules that live in the wrong layer, code that two places must keep in step by hand,
@@ -239,7 +242,7 @@ history, which catches faults that many step reviews pass.
    - real and bigger: propose a step to the owner, or park it in `docs/ideas.md` with the reason;
    - not taken: add one line to "Not taken" in `docs/ideas.md` with the reason, so it isn't raised
      again. Points already on that list are dropped without a note.
-4. Say under "Batch-end checks" in `docs/plan.md` how many points came back and where each went.
+4. Say under "Batch-end checks" in `docs/finished.md` how many points came back and where each went.
 
 ### Dependency audit
 
@@ -271,9 +274,10 @@ and the rules a step must respect. Without this pass, both files only grow.
    are". Rule sections ("Decisions that steer future work", "Owner decided") are never cut to save
    space: a rule there changes only when it is no longer true, and the owner is told.
 3. In `docs/plan.md`, any finished step that still has a section in its batch: delete it (its
-   row in "Finished steps" stays; its detail is in its merge commit and on its feature page).
-4. Note under "Batch-end checks" in `docs/plan.md` the line counts of both files before and after,
-   and where the moved lines went.
+   row in `docs/finished.md` stays; its detail is in its merge commit and on its feature page).
+   `docs/plan.md` holds only the work ahead; `docs/finished.md` is history and isn't trimmed.
+4. Note under "Batch-end checks" in `docs/finished.md` the line counts of `state.md` and
+   `docs/plan.md` before and after, and where the moved lines went.
 
 ### Tests still lean
 
@@ -314,7 +318,7 @@ Nothing is removed without the owner's OK.
 5. Stop. Agreed changes are a light step. Each sped-up test is proven safe: the same results
    before and after, and a planted fault it still catches ("Writing a test"). Each removed test
    is named under "Removed with the owner's OK" in `docs/testing.md`. Note under "Batch-end
-   checks" in `docs/plan.md` the time and count before and after.
+   checks" in `docs/finished.md` the time and count before and after.
 
 <!-- template:end procedures -->
 

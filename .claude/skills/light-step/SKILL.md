@@ -75,11 +75,11 @@ works"), ask for it in the same message, and request it as soon as the owner app
   - Update any doc the change makes wrong (`docs/howto.md`, "Docs for a step", says which).
   - Run `scripts/check-docs.py`.
   - The separate fact-check agent runs **only if** a doc other than `tweaks.md`, `bugs.md`,
-    `ideas.md` or `plan.md` changed (a feature page, the README, `how-it-works.md`,
+    `ideas.md`, `plan.md` or `finished.md` changed (a feature page, the README, `how-it-works.md`,
     `testing.md`).
   - `state.md`: update only if something in it is no longer true. Tell the owner in one line if
     it changed.
-- No row in `docs/plan.md`'s finished-steps table: light sessions aren't steps.
+- No row in `docs/finished.md`'s "Finished steps": light sessions aren't steps.
 
 ## 6. Merge
 
