@@ -196,6 +196,7 @@ class CheckTestsTest(unittest.TestCase):
                    "- `test_a`: the copy in test_two\n\n"
                    "```\n# a shell comment, not a heading\n```\n")
         self.write("docs/plan.md", "Step 3 added `test_b`.\n")   # history: not read
+        self.write("docs/finished.md", "| 3 | Added `test_b` |\n")   # history: not read
         self.write("tests/unit/test_two.py", "def test_a():\n    pass\n")   # a second test_a
         self.commit("docs")
         self.git("checkout", "-q", "main")
@@ -210,6 +211,7 @@ class CheckTestsTest(unittest.TestCase):
         self.assertNotIn("testing.md:4", result.stdout)    # prose, not a code span
         self.assertNotIn("testing.md:11", result.stdout)   # under a subheading of the agreed list
         self.assertNotIn("docs/plan.md", result.stdout)
+        self.assertNotIn("docs/finished.md", result.stdout)
         self.check("--base", "HEAD")                       # CI's comparison records no pass
         self.assertFalse((self.repo / "build" / "check-tests-passed").exists())
         self.assertFalse((self.repo / "build" / "check-tests-passed").exists())

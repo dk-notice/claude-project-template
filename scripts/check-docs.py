@@ -2,7 +2,7 @@
 # This project's settings for the shared checks below (the project's own: an update never changes
 # them).
 # Docs in docs/ that name files not written yet, or files of other projects: check 2 skips them.
-NOT_CURRENT = {"plan.md", "ideas.md", "references.md", "_template.md"}
+NOT_CURRENT = {"plan.md", "finished.md", "ideas.md", "references.md", "_template.md"}
 # Paths that tools write and git ignores, so the docs may name them before they exist.
 GENERATED = ("build/",)
 # Folders a path in the docs may leave out at its start (e.g. "src/" for `model/Scene.py`).
@@ -26,16 +26,19 @@ STATE_LIMIT = 16_000
    names with a known extension, and slash paths that start in a top-level folder of the
    repository. Generated paths (GENERATED, e.g. `build/`) are skipped. Checked in the current
    docs only: the README, CLAUDE.md, docs/*.md and docs/features/, except NOT_CURRENT (the plan
-   and the ideas list name files not written yet; so does state.md's "Next", so it's left out). Placeholders (`X.swift`, `<name>`) are skipped. A bare file
+   and the ideas list name files not written yet; so does state.md's "Next", so it's left out) and
+   docs/finished.md (history: it names files that have since moved). Placeholders (`X.swift`, `<name>`) are skipped. A bare file
    name passes if any tracked file has that name; a path passes if it exists beside the doc or
    with one of PATH_PREFIXES in front. Names in IGNORE, paths git ignores (local or generated
    files), bare extensions (`.json`), HTML comments and CLAUDE.md's shared rules (they name files
    only some projects have) are skipped.
 3. docs/plan.md and docs/ideas.md say each thing once: no "**Planned: step N**" in ideas.md (a
    promoted idea moves into its step), no "**Done" or "**Built" marker there, no section in
-   plan.md for a step in its "Finished steps" table (a heading "### 28 — Name" or a line
+   plan.md for a step in the "Finished steps" table (a heading "### 28 — Name" or a line
    "- **28 — Name**"), and each entry under ideas.md's "Not taken" and "Not wanted" at most
-   NOT_ENTRY_LIMIT characters (one line: what, a few words why, the tag).
+   NOT_ENTRY_LIMIT characters (one line: what, a few words why, the tag). The table is read from
+   docs/finished.md, or from plan.md in a project that hasn't moved its history yet; with both,
+   plan.md's copy is reported (the history belongs in finished.md).
 4. state.md is no bigger than STATE_LIMIT bytes, if the settings set one: every session reads it
    in full, so it mustn't turn into a second set of feature pages.
 5. The text shared with the template wasn't edited by hand (`scripts/template.py check`).
@@ -52,7 +55,9 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parent.parent
 # A project's settings section may lack a setting an older template didn't have.
-NOT_CURRENT = globals().get("NOT_CURRENT", {"plan.md", "ideas.md", "references.md", "_template.md"})
+# finished.md is history whatever the settings say: older settings sections predate it.
+NOT_CURRENT = set(globals().get("NOT_CURRENT", {"plan.md", "ideas.md", "references.md",
+                                                "_template.md"})) | {"finished.md"}
 GENERATED = tuple(globals().get("GENERATED", ("build/",)))
 PATH_PREFIXES = tuple(globals().get("PATH_PREFIXES", ()))
 IGNORE = set(globals().get("IGNORE", set()))
@@ -185,20 +190,33 @@ for md in current:
 # 3. plan.md and ideas.md say each thing once.
 NOT_ENTRY_LIMIT = 250   # about two wrapped lines: room for the tag, too short for a paragraph
 plan, ideas = root / "docs" / "plan.md", root / "docs" / "ideas.md"
-if plan.exists():
-    finished = set()
-    in_table = False
-    for line in plan.read_text(encoding="utf-8").splitlines():
+history = root / "docs" / "finished.md"
+
+
+def finished_steps(doc):
+    """Step numbers in doc's "## Finished steps" table, and the heading's line (None: no table)."""
+    steps, heading, in_table = set(), None, False
+    for no, line in enumerate(doc.read_text(encoding="utf-8").splitlines(), 1):
         if line.startswith("## Finished steps"):
-            in_table = True
+            in_table, heading = True, no
         elif line.startswith("#"):
             in_table = False
         elif in_table and line.startswith("|"):
             cell = line.split("|")[1].strip()
             # "15", "27a", "27a–c" (27a, 27b and 27c), "34c-2", "31a, 31b".
             for num, a, b in re.findall(r"(\d+)([a-z])[–-]([a-z])", cell):
-                finished |= {num + chr(c) for c in range(ord(a), ord(b) + 1)}
-            finished |= set(re.findall(r"\d+[a-z]?(?:-\d+)?", cell))
+                steps |= {num + chr(c) for c in range(ord(a), ord(b) + 1)}
+            steps |= set(re.findall(r"\d+[a-z]?(?:-\d+)?", cell))
+    return steps, heading
+
+
+if plan.exists():
+    finished, plan_table = finished_steps(plan)
+    if history.exists():
+        if plan_table:
+            report(plan, plan_table, "finished steps belong in docs/finished.md: move this "
+                   "section there (and \"Finished batches\" and \"Batch-end checks\", if here)")
+        finished |= finished_steps(history)[0]
     for no, line in lines_outside_code(plan):
         m = re.match(r"(?:#{2,4}\s+|\s*-\s+\*\*)(\d+[a-z]?(?:-\d+)?)\s+[—–]\s", line)
         if m and m.group(1) in finished:

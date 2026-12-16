@@ -1,5 +1,6 @@
 """scripts/check-docs.py in a scratch repository: file paths named in the docs must exist, and
-plan.md and ideas.md say each thing once."""
+plan.md and ideas.md say each thing once, with the finished steps in finished.md or (before
+the move) in plan.md."""
 import shutil
 import subprocess
 import sys
@@ -73,6 +74,27 @@ class CheckDocsTest(unittest.TestCase):
         self.assertIn("plan.md:14: step 1 is finished", result.stdout)
         self.assertIn("plan.md:18: step 2b is finished", result.stdout)
         self.assertNotIn("step 3", result.stdout)
+
+    def test_finished_steps_read_from_finished_md(self):
+        # A project that moved its history: plan.md holds only the work ahead.
+        plan_ahead = PLAN.split("## Finished steps")[0] + "## Batch 1" + PLAN.split("## Batch 1")[1]
+        repo, check = scratch_repo(self, plan=plan_ahead)
+        history = ("# Finished work\n\n## Finished steps\n\n| Step | What it built |\n|---|---|\n"
+                   "| 1 | Skeleton |\n\n## Batch-end checks\n\nOld path: `src/gone.py`.\n")
+        (repo / "docs" / "finished.md").write_text(history)
+        result = check()   # an old file name in the history is fine
+        self.assertEqual(result.returncode, 0, result.stdout)
+        (repo / "docs" / "plan.md").write_text(plan_ahead + "\n### 1 — Skeleton\n\nThe window.\n")
+        result = check()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("plan.md:7: step 1 is finished", result.stdout)
+
+    def test_finished_steps_left_in_plan_md_after_the_move_fails(self):
+        repo, check = scratch_repo(self)
+        (repo / "docs" / "finished.md").write_text("# Finished work\n\n## Finished steps\n")
+        result = check()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("plan.md:3: finished steps belong in docs/finished.md", result.stdout)
 
     def test_long_not_wanted_entry_fails(self):
         repo, check = scratch_repo(self)
