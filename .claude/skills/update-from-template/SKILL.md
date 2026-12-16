@@ -102,6 +102,9 @@ In plain words, grouped, not as diffs:
 - **New settings** that a shared script reads from its top, outside its block (e.g.
   `NOT_READ_BY_TESTS` in `scripts/guard.py`, the template's `TEMPLATE.md` says which are new): propose
   this project's value. Until it is set, the script keeps its safe default.
+- **History still in the plan:** if `docs/finished.md` doesn't exist and `docs/plan.md` has any
+  of "Finished batches", "Finished steps" or "Batch-end checks", they move (step 5). Say how many
+  lines `plan.md` has now and will have after.
 - **Now shared:** project text that only repeats a rule the template has adopted (often a
   project's own workflow fix that went upstream), with a recommendation to delete it.
 - **Suggestions** from the comparison in step 3.
@@ -115,6 +118,17 @@ In plain words, grouped, not as diffs:
   the template's text.
 - Run the script again with `--apply`. Add `--force` only when every conflict it lists is one the
   owner agreed to overwrite.
+- **History out of the plan** (once per project, when step 4 found it): create
+  `docs/finished.md` with the template's intro (its copy in `$TMP/template/docs/finished.md`),
+  then move the sections "Finished batches", "Finished steps" and "Batch-end checks" from
+  `docs/plan.md` into it, in that order, word for word: headings, intro lines and every row. A
+  section the project lacks gets the template's empty one. Then fix the project's own pointers
+  to them: `plan.md`'s intro and Part 2 lines ("listed in the table below", "noted under
+  'Batch-end checks' above"), `state.md`'s "Where things are" row for `docs/plan.md` plus a row
+  for `docs/finished.md`, and any link to `plan.md#finished-steps` or a similar anchor
+  (`grep -rn "Finished steps\|Finished batches\|Batch-end checks\|plan.md#" --include='*.md' .`).
+  Check nothing was lost: the moved sections' line count in `finished.md` equals what left
+  `plan.md`. Commit it on its own ("Step history moves to docs/finished.md").
 - Project text that only repeats a rule the template now holds (a project's own copy of a
   workflow change, now shared): list it in step 4 and, with the owner's OK, delete it here.
 - Make any project-side changes the owner agreed to (moved pieces, follow-ups written into

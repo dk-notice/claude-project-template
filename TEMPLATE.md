@@ -49,7 +49,8 @@ of the steps above. Its code and git history stay; its old agent tooling is repl
 | `scripts/guard.py` | Before every Bash command: blocks force-push, `git branch -D`, `--no-verify`, a test run or merge chained to another command, an untested push to `main`, the test tool run by hand, and a commit that holds a key or token. `docs/howto.md`, "Guards" |
 | `scripts/session-start.py` | When a session starts: reports whether `main` is behind or diverged from GitHub, uncommitted changes, and the last CI run. Changes nothing |
 | `scripts/check-tests.py` | In CI and before each merge: fails when tests were removed or newly skipped |
-| `docs/plan.md` | Finished steps, the current batch, outlines of later batches |
+| `docs/plan.md` | The work ahead: the current batch, outlines of later batches |
+| `docs/finished.md` | History: finished batches, finished steps (the key to "step N" in the docs and code), batch-end checks |
 | `docs/ideas.md`, `docs/bugs.md`, `docs/tweaks.md` | Parked ideas, known bugs, tiny changes. Nothing here is built mid-step |
 | `docs/features/` | One page per feature, each with a "Decisions" section |
 | `docs/howto.md` | How to test, check on screen, write the docs for a step, hand big steps to helper agents, run batch-end checks |
@@ -327,3 +328,17 @@ in `ideas.md`, no section in `plan.md` for a step in "Finished steps", and each 
 "Not wanted" entry at most 250 characters. They arrive with the update, so the docs check (and
 CI, and the guard's merge rule) fails until the by-hand part of the section above is done: do
 both in the same update. Its messages list what is left, by line.
+
+### Step history moves to `docs/finished.md` (December 2026)
+
+`docs/plan.md` holds only the work ahead (owner, 2026-12-16): in Antikythera, 190 of its 287
+lines were history. "Finished batches", "Finished steps" and "Batch-end checks" move to a new
+`docs/finished.md`, unchanged. It stays the key to the "step N" that docs and code comments
+cite, and a step's record is still its row there plus its merge commit. Arrives with the update:
+the shared rules that say where a row or a batch-end note goes, and `scripts/check-docs.py`,
+which reads the finished steps from `finished.md` (from `plan.md` until the move) and reports a
+table left in `plan.md` after it. `finished.md` is history to both doc checks, like `plan.md`.
+
+By hand, at this update: `/update-from-template` does the move itself (step 5, "History out of
+the plan") and fixes the project's own pointers to the moved sections. Do it in the same update:
+the new shared text names `docs/finished.md`, so the docs check fails until the file exists.

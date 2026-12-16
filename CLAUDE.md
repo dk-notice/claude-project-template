@@ -113,8 +113,8 @@ hold in every session, with or without it. Small work (tweaks, small bugs) start
   session is the second reader. Update a doc in the same commit as the change that would make it
   wrong.
 - Which doc a step must update, how decisions are recorded, and the fact-check before merging:
-  `docs/howto.md`, "Docs for a step". There are no per-step notes: the merge commit's message is
-  the step's record.
+  `docs/howto.md`, "Docs for a step". There are no per-step notes: a step's record is its row in
+  `docs/finished.md` and its merge commit's message. `docs/plan.md` holds only the work ahead.
 - Name only tests that exist (`scripts/check-tests.py` catches a removed or renamed one still
   named), and label guesses as guesses.
 - Writing style: short, plain language, an example instead of a paragraph. Delete out-of-date text

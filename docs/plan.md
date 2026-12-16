@@ -1,20 +1,12 @@
 # Build plan
 
 What gets built, in order. Each step ends with something the owner can see or try (or a measured
-result), committed. Finished steps are listed in the table below. How each feature works now, how
-it was checked and why it is built that way (its "Decisions") is on its page in
-`docs/features/`; the detail of a step is in its merge commit (`git log --grep "Step 7"`).
+result), committed. This file holds only the work ahead: finished batches, steps and batch-end
+checks are in `docs/finished.md`. How each feature works now and why it is built that way (its
+"Decisions") is on its page in `docs/features/`; the detail of a step is in its merge commit
+(`git log --grep "Step 7"`).
 
 **Status:** not started; step 0 (`/start-project`) is next.
-
-## Finished steps
-
-| Step | What it built |
-|---|---|
-
-## Batch-end checks
-
-One line per check: when, what it covered, how many points came back and where each went.
 
 # Part 1 — a first working version
 
@@ -32,7 +24,8 @@ How it works (keep this; adjust with the owner):
   `/next-step` ("Kind of session"); tweaks and small bugs run through `/light-step`.
 - **Versions:** tag `main` at the end of each batch (`v1.1`, `v1.2`, …).
 - **End of a batch:** before tagging, the batch-end checks in `docs/howto.md`. What each found is
-  noted under "Batch-end checks" above.
+  noted under "Batch-end checks" in `docs/finished.md`, and the batch gets a row in its
+  "Finished batches".
 - Start a step's session with `/next-step`.
 
 Batches are chosen from the owner's wishes and `docs/ideas.md` (a chosen idea moves here with its

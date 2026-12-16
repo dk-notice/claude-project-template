@@ -68,7 +68,8 @@ PASS_MARKER = root / "build" / "check-tests-passed"
 # `#expect` and `#if` have none). Block comments aren't stripped: `/*` inside a string (a glob
 # like "**/*.swift") would hide everything up to the next `*/`.
 COMMENT_LINE = re.compile(r"^[ \t]*(?://|# ).*$", re.MULTILINE)
-HISTORY_DOCS = {"docs/plan.md", "docs/ideas.md", "docs/bugs.md", "docs/tweaks.md"}
+HISTORY_DOCS = {"docs/plan.md", "docs/finished.md", "docs/ideas.md", "docs/bugs.md",
+                "docs/tweaks.md"}
 TEST_FILES = tuple(globals().get("TEST_FILES", ()))
 TEST_PATTERN = globals().get("TEST_PATTERN", "")
 SKIP_PATTERN = globals().get("SKIP_PATTERN", "")
