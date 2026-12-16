@@ -126,7 +126,7 @@ In plain words, grouped, not as diffs:
   to them: `plan.md`'s intro and Part 2 lines ("listed in the table below", "noted under
   'Batch-end checks' above"), `state.md`'s "Where things are" row for `docs/plan.md` plus a row
   for `docs/finished.md`, and any link to `plan.md#finished-steps` or a similar anchor
-  (`grep -rn "Finished steps\|Finished batches\|Batch-end checks\|plan.md#" --include=*.md .`).
+  (`grep -rn "Finished steps\|Finished batches\|Batch-end checks\|plan.md#" --include='*.md' .`).
   Check nothing was lost: the moved sections' line count in `finished.md` equals what left
   `plan.md`. Commit it on its own ("Step history moves to docs/finished.md").
 - Project text that only repeats a rule the template now holds (a project's own copy of a

@@ -340,4 +340,5 @@ which reads the finished steps from `finished.md` (from `plan.md` until the move
 table left in `plan.md` after it. `finished.md` is history to both doc checks, like `plan.md`.
 
 By hand, at this update: `/update-from-template` does the move itself (step 5, "History out of
-the plan") and fixes the project's own pointers to the moved sections.
+the plan") and fixes the project's own pointers to the moved sections. Do it in the same update:
+the new shared text names `docs/finished.md`, so the docs check fails until the file exists.
