@@ -328,3 +328,16 @@ in `ideas.md`, no section in `plan.md` for a step in "Finished steps", and each 
 "Not wanted" entry at most 250 characters. They arrive with the update, so the docs check (and
 CI, and the guard's merge rule) fails until the by-hand part of the section above is done: do
 both in the same update. Its messages list what is left, by line.
+
+### Step history moves to `docs/finished.md` (December 2026)
+
+`docs/plan.md` holds only the work ahead (owner, 2026-12-16): in Antikythera, 190 of its 287
+lines were history. "Finished batches", "Finished steps" and "Batch-end checks" move to a new
+`docs/finished.md`, unchanged. It stays the key to the "step N" that docs and code comments
+cite, and a step's record is still its row there plus its merge commit. Arrives with the update:
+the shared rules that say where a row or a batch-end note goes, and `scripts/check-docs.py`,
+which reads the finished steps from `finished.md` (from `plan.md` until the move) and reports a
+table left in `plan.md` after it. `finished.md` is history to both doc checks, like `plan.md`.
+
+By hand, at this update: `/update-from-template` does the move itself (step 5, "History out of
+the plan") and fixes the project's own pointers to the moved sections.
