@@ -9,7 +9,7 @@ Claude decides *how*, and keeps the repository organized for the next Claude ses
 1. On GitHub: **Use this template → Create a new repository**.
 2. Create a Claude Code environment for the new repository.
 3. In the first session, type **`/start-project`**. It interviews you about the project, fills in
-   the placeholders (`CLAUDE.md`'s architecture, the test command, `docs/plan.md`'s first steps,
+   the placeholders (`AGENTS.md`'s architecture, the test command, `docs/plan.md`'s first steps,
    `state.md`), deletes this file and commits the result as step 0.
 4. From then on, start a step with **`/next-step`**, and small work (tweaks, small bugs) with
    **`/light-step`**: it reads the lists, offers a menu, and you pick.
@@ -37,7 +37,8 @@ of the steps above. Its code and git history stay; its old agent tooling is repl
 
 | File | What it holds |
 |---|---|
-| `CLAUDE.md` | The rules every session follows: how we work, architecture (filled in at step 0), code style, docs, testing |
+| `AGENTS.md` | The rules every session follows, whichever coding agent runs it: how we work, architecture (filled in at step 0), code style, docs, testing |
+| `CLAUDE.md` | One line that loads `AGENTS.md` into Claude Code, which reads `CLAUDE.md` when a project has one. Shared |
 | `state.md` | A current snapshot: where things stand, decisions that steer future work, open questions. Rewritten, never appended |
 | `.claude/skills/start-project/` | Step 0: turns the template into a project |
 | `.claude/skills/harvest-project/`, `.claude/skills/takeover-project/` | Step 0 for an existing project: report what is worth keeping from its old workflow, then replace that workflow with this one. Not shared; deleted at step 0 |
@@ -66,8 +67,8 @@ of the steps above. Its code and git history stay; its old agent tooling is repl
 ## Shared text
 
 Some text is the template's in every project: the skills (all but `update-template`),
-`scripts/template.py`, `scripts/session-start.py`, `docs/features/_template.md`, blocks inside
-other files between `template:start NAME` and `template:end NAME` markers (most of `CLAUDE.md`,
+`scripts/template.py`, `scripts/session-start.py`, `docs/features/_template.md`, `CLAUDE.md`, blocks inside
+other files between `template:start NAME` and `template:end NAME` markers (most of `AGENTS.md`,
 the procedures in `docs/howto.md`, the rules at the top of `state.md`, the logic of
 `scripts/guard.py` and `scripts/check-tests.py`, and others), and the `hooks` key of
 `.claude/settings.json` (JSON has no comments for markers, so the template owns the key). `/update-from-template` replaces it; everything else is the
@@ -131,7 +132,7 @@ Lepine were made. Their next `/update-from-template` brings in:
 - the `hooks` key of `.claude/settings.json` (their own `permissions` stay as they are);
 - `scripts/session-start.py`, and `scripts/guard.py` and `scripts/check-tests.py` with empty
   settings (new files, so they arrive whole);
-- the shortened rules in `CLAUDE.md` and the skills, and "Guards" in `docs/howto.md`.
+- the shortened rules in `AGENTS.md` and the skills, and "Guards" in `docs/howto.md`.
 
 Each project then adds by hand, in the same update:
 
@@ -184,7 +185,7 @@ From a review of the template by another AI model, each checked against the code
   `docs/testing.md` (`- \`old\` -> \`new\`: why`), no OK needed. Each new skip needs its own new
   line in "Removed with the owner's OK": one agreed skip no longer lets later ones through.
 - **`scripts/guard.py`:** blocks deleting `main` on GitHub and `git reset --hard` on `main`.
-- **`scripts/check-docs.py`:** checks file paths in `CLAUDE.md` too (outside the shared rules);
+- **`scripts/check-docs.py`:** checks file paths in `AGENTS.md` too (outside the shared rules);
   skips HTML comments and paths git ignores. Not `state.md`: its next steps name files not
   written yet.
 - **`scripts/record-pass.py`**, new and shared: the pass record moves out of each project's own
@@ -199,7 +200,7 @@ has no "Renamed" heading adds it with its first rename.
 ### Lighter steps (December 2026)
 
 From a review of `/next-step`'s ceremony, measured against ten Antikythera steps: `/next-step`
-no longer reads `CLAUDE.md` (already in context) and reads "Tests" and "Docs for a step" when it
+no longer reads `AGENTS.md` (already in context) and reads "Tests" and "Docs for a step" when it
 gets there; the code review and the docs fact-check run at the same time; and the end of a step
 is one command, `scripts/land.py` (new, shared), instead of six. Nothing by hand. Set aside:
 merging the review and the fact-check into one pass (they look for different things), fewer
@@ -222,7 +223,7 @@ code:
   clones the template's whole history, so the hand edits since the project's last update show.
 - **Static checks:** `scripts/test.sh`'s stub names a slot for compiler and lint checks as
   errors; `/start-project` asks which.
-- `/light-step` no longer reads `CLAUDE.md` (already in context).
+- `/light-step` no longer reads `AGENTS.md` (already in context).
 
 By hand, in the same update: delete `TEST_INPUTS` from the top of the project's
 `scripts/guard.py` (no longer read), and add `NOT_READ_BY_TESTS` only if a test reads a doc.
@@ -288,12 +289,12 @@ Security comes up at the start of a project and whenever a change adds exposure 
 2026-12-12): reading files or data other people made, accepting connections (a local socket
 counts), storing a secret or personal data, running outside code. The real risk is a project
 that starts with none and picks some up mid-way. Arrives with the update: the rule in
-`CLAUDE.md`'s shared block ("New exposure is the owner's call"), the question in
+`AGENTS.md`'s shared block ("New exposure is the owner's call"), the question in
 `/next-step`'s challenge and `/security-review` for steps that touch a listed exposure, the
 interview question in `/start-project`, and the dependency audit in `docs/howto.md`'s batch-end
 checks. The guard's secret scan is unchanged: it covers keys in commits, this covers design.
 
-By hand, at this update: add `## Exposure` to the project's own `CLAUDE.md`, after "Architecture
+By hand, at this update: add `## Exposure` to the project's own `AGENTS.md`, after "Architecture
 (fixed)". Read the code for it first (what opens outside files, listens on a port or socket,
 stores secrets, loads outside code), then propose one line per place found, or "None", and ask
 the owner before writing it: don't assume a project has none.
@@ -342,3 +343,32 @@ table left in `plan.md` after it. `finished.md` is history to both doc checks, l
 By hand, at this update: `/update-from-template` does the move itself (step 5, "History out of
 the plan") and fixes the project's own pointers to the moved sections. Do it in the same update:
 the new shared text names `docs/finished.md`, so the docs check fails until the file exists.
+
+### Rules move to `AGENTS.md` (December 2026)
+
+The rules are in `AGENTS.md`, and `CLAUDE.md` is one line that imports it (owner, 2026-12-22):
+Codex and Antigravity were writing code in the projects, and both read `AGENTS.md`, not
+`CLAUDE.md`. One file means the agents' rules can't drift apart. What was looked up (2026-12-22):
+
+- **Claude Code** reads `CLAUDE.md` when a project has one, and then ignores `AGENTS.md` unless
+  `CLAUDE.md` imports it with an `@AGENTS.md` line; Anthropic's docs recommend that layout
+  (code.claude.com/docs/en/memory). So `CLAUDE.md` stays, as the import.
+- **Codex** reads `AGENTS.md` from the repository root down, up to 32 KiB for all its instruction
+  files together, and cuts off the rest.
+- **Antigravity** reads `AGENTS.md` too, and cuts a single rules file off at 24,000 bytes
+  (antigravity.google/docs/rules-workflows). That is the tightest limit, so
+  `scripts/check-docs.py` can hold `AGENTS.md` to it (`RULES_LIMIT`).
+- **Not done:** Codex and Antigravity look for skills in `.agents/skills/`, Claude Code in
+  `.claude/skills/`. The skills stay where they are; `AGENTS.md` tells an agent without the
+  commands to read `.claude/skills/<name>/SKILL.md`. The guard and the session-start report are
+  Claude Code hooks, so they don't run for other agents: `AGENTS.md` says what those agents do
+  instead, and `scripts/land.py` runs the guard's merge and push checks for any agent.
+
+Arrives with the update: `scripts/template.py` moves a project's `CLAUDE.md` to `AGENTS.md`, text
+unchanged, replaces the shared rules there and writes the one-line `CLAUDE.md`.
+
+By hand, at this update (`/update-from-template`, steps 4 and 5, "Rules move to `AGENTS.md`"):
+the project's own pointers to `CLAUDE.md`, the title of `AGENTS.md`, `RULES_LIMIT = 24_000` at
+the top of `scripts/check-docs.py`, and, where `AGENTS.md` is over that, moving detail out of
+the project's sections. A project that already had an `AGENTS.md` merges it into `CLAUDE.md`
+first; the script stops and says so.

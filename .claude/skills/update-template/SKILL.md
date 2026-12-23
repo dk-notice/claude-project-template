@@ -21,12 +21,12 @@ This skill is a maintainer's tool: it is not in `WHOLE_FILES`, so no project rec
 
 - Check the session is in the template: `.template-lock.json` says `"template_commit":
   "template"` and `TEMPLATE.md` exists. Otherwise stop and tell the owner.
-- Start from GitHub's latest (`CLAUDE.md`, "How we work"). `git status --short` must be empty and
+- Start from GitHub's latest (`AGENTS.md`, "How we work"). `git status --short` must be empty and
   the branch `main`; `scripts/template.py check` must pass. Otherwise stop and tell the owner.
 - Read `TEMPLATE.md`: "Projects made from this template" (the folders to read) and "Considered,
   not adopted" (lines already turned down; don't propose them again unless the project reworded
   them with a new reason).
-- Read the shared text the lessons may land in: `CLAUDE.md`'s `rules` block, the skills,
+- Read the shared text the lessons may land in: `AGENTS.md`'s `rules` block, the skills,
   `docs/howto.md`'s blocks, the other blocks (`grep -rn "template:start" .`).
 
 Rename the session "Template upstream".
@@ -43,7 +43,7 @@ git -C ../<folder> show main:state.md
 Take the lines under "Workflow changes to upstream" (not the section's two-line intro). Also
 `git -C ../<folder> log -1 --format=%h main`, for the record. A missing folder, or a `main`
 without the section, is reported, not guessed at. If a line points at project text for details
-(a section of its `CLAUDE.md` or `docs/howto.md`, a skill of its own), read that too with
+(a section of its `AGENTS.md` or `docs/howto.md`, a skill of its own), read that too with
 `git show main:<path>`.
 
 ## 3. Sort

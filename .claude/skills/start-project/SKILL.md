@@ -1,6 +1,6 @@
 ---
 name: start-project
-description: Turn this template into a real project (step 0) - interview the owner about what they want to build, fill in CLAUDE.md's architecture and style, set up the test script, write the first part of docs/plan.md and seed state.md, then commit. Use when the owner types /start-project, or when TEMPLATE.md still exists at the start of a session and TAKEOVER.md doesn't (then it's /takeover-project, part 2).
+description: Turn this template into a real project (step 0) - interview the owner about what they want to build, fill in AGENTS.md's architecture and style, set up the test script, write the first part of docs/plan.md and seed state.md, then commit. Use when the owner types /start-project, or when TEMPLATE.md still exists at the start of a session and TAKEOVER.md doesn't (then it's /takeover-project, part 2).
 ---
 
 # Start project (step 0)
@@ -14,7 +14,7 @@ session. The owner decides what; Claude proposes how.
 
 ## 1. Read
 
-`TEMPLATE.md`, `CLAUDE.md`, `.claude/skills/next-step/SKILL.md`, `state.md`, `docs/plan.md`,
+`TEMPLATE.md`, `AGENTS.md`, `.claude/skills/next-step/SKILL.md`, `state.md`, `docs/plan.md`,
 `docs/howto.md`. These are the workflow you're setting up; keep its rules, fill in its blanks.
 If the owner pointed at existing code or another repository to start from, read it too.
 
@@ -63,7 +63,7 @@ ask what you can propose yourself: offer a recommendation and let the owner corr
 In plain language, briefly:
 
 - **Architecture:** the layers or modules and the one rule that keeps each apart, as the table in
-  `CLAUDE.md` expects. Keep it small: a structure that can grow, not one built for a future that
+  `AGENTS.md` expects. Keep it small: a structure that can grow, not one built for a future that
   may not come. Say how a test will enforce it (which folder may not import which), and, if the
   owner chose it, where the commands live that run without the interface.
 - **Recommended changes to the brief**, each with a one-line reason, or "None". Challenge the
@@ -89,18 +89,18 @@ a shared rule doesn't fit this project, tell the owner; the project's own rule g
 block, and a change every project would want goes under "Workflow changes to upstream" in
 `state.md`. Keep `.template-lock.json`.
 
-- `CLAUDE.md`: the title, the description, "Architecture (fixed)", "Exposure", "Code style for
+- `AGENTS.md`: the title, the description, "Architecture (fixed)", "Exposure", "Code style for
   this project" and "Testing in this project". Record in Architecture whether actions run without the
   interface, and where. Remove every `<!-- step 0 -->` comment.
 - **Static checks** in `scripts/test.sh`'s full run, before the tests: what the language's tools
   catch without running anything, as errors, not warnings (the stub's header lists examples).
   Ask the owner which, recommending the strictest the tool offers that the skeleton passes;
-  name them in `CLAUDE.md`'s "Testing in this project". None is a choice too: record it.
+  name them in `AGENTS.md`'s "Testing in this project". None is a choice too: record it.
 - **The architecture test:** a test, run by `scripts/test.sh`, that reads the project's source
   files and fails when a folder imports one the table forbids. It passes on the skeleton and is
-  named in `CLAUDE.md`'s Architecture section. Prove once that it catches a violation (add a
+  named in `AGENTS.md`'s Architecture section. Prove once that it catches a violation (add a
   forbidden import, see it fail, remove it) and say so in the step's commit message.
-- CI: record the choice in `CLAUDE.md`'s "Testing in this project". Without CI, delete
+- CI: record the choice in `AGENTS.md`'s "Testing in this project". Without CI, delete
   `.github/workflows/ci.yml`. With it, `.github/workflows/ci.yml`: replace the toolchain step with what the project needs (setting up
   the language and its dependencies).
 - `scripts/test.sh`: replace the stub with the real wrapper. Its header says how to run all, one
@@ -129,7 +129,7 @@ block, and a change every project would want goes under "Workflow changes to ups
   exist. `docs/testing.md`: what will be tested.
 - `README.md`: what it is, how to build and run (even if "not yet").
 - `state.md`: rewrite "Now", the project decisions (dated, and marked as the owner's own or a recommendation they OK'd:
-  `CLAUDE.md`, "How we work"), Part 1's
+  `AGENTS.md`, "How we work"), Part 1's
   "done" list, "Owner's direction", "Machine setup".
 - `ASSETS.md` if the project uses outside material: each item's source, license and whether it's
   committed or fetched.

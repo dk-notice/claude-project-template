@@ -108,7 +108,16 @@ class CheckDocsTest(unittest.TestCase):
         self.assertIn("ideas.md:10: Not wanted entry is", result.stdout)
         self.assertNotIn("ideas.md:9:", result.stdout)
 
-    def test_paths_in_claude_md_must_exist(self):
+    def test_agents_md_over_its_size_limit_fails(self):
+        repo, check = scratch_repo(self)
+        (repo / "AGENTS.md").write_text("# Rules\n\n" + "A rule that is short.\n" * 1000)
+        self.assertEqual(check().returncode, 0, "under the limit")
+        (repo / "AGENTS.md").write_text("# Rules\n\n" + "A rule that is short.\n" * 1200)
+        result = check()
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("AGENTS.md:1: AGENTS.md is 26,409 bytes, over 24,000", result.stdout)
+
+    def test_paths_in_agents_md_must_exist(self):
         repo = Path(tempfile.mkdtemp())
         self.addCleanup(shutil.rmtree, repo)
         (repo / "scripts").mkdir()
@@ -116,10 +125,10 @@ class CheckDocsTest(unittest.TestCase):
         (repo / "src").mkdir()
         (repo / "src" / "app.py").write_text("")
         (repo / ".gitignore").write_text("build/\nlocal.json\n")
-        claude = ("# Rules\n\n<!-- template:start rules -->\nIf `TAKEOVER.md` exists, take over.\n"
+        rules = ("# Rules\n\n<!-- template:start rules -->\nIf `TAKEOVER.md` exists, take over.\n"
                   "<!-- template:end rules -->\n\nThe app is `src/app.py`. <!-- e.g.\n"
                   "`tests/arch_test.py`, once written -->\nSettings: `local.json`.\n")
-        (repo / "CLAUDE.md").write_text(claude)
+        (repo / "AGENTS.md").write_text(rules)
         (repo / "state.md").write_text("# State\n\nNext: `src/app.py`.\n")
         def check():
             subprocess.run(["git", "-C", str(repo), "add", "-A"], check=True)
@@ -132,10 +141,10 @@ class CheckDocsTest(unittest.TestCase):
 
         (repo / "state.md").write_text("# State\n\nNext: write `src/export.py`.\n")   # not yet
         self.assertEqual(check().returncode, 0)
-        (repo / "CLAUDE.md").write_text(claude + "Old: `src/gone.py`. <!-- unclosed `src/x.py`\n")
+        (repo / "AGENTS.md").write_text(rules + "Old: `src/gone.py`. <!-- unclosed `src/x.py`\n")
         result = check()
         self.assertEqual(result.returncode, 1)
-        self.assertIn("CLAUDE.md:10: names a file that doesn't exist: src/gone.py", result.stdout)
+        self.assertIn("AGENTS.md:10: names a file that doesn't exist: src/gone.py", result.stdout)
         self.assertNotIn("src/x.py", result.stdout)
 
 

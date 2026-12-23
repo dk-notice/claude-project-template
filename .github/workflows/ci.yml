@@ -1,5 +1,5 @@
 # CI: runs the project's checks on GitHub's machines for every push to main and every pull
-# request, so "the tests pass" doesn't rest on a Claude session's word (CLAUDE.md, "Testing").
+# request, so "the tests pass" doesn't rest on a Claude session's word (AGENTS.md, "Testing").
 # /start-project fills in the toolchain step. Until then scripts/test.sh runs the template's own
 # tests (tests/template/).
 name: CI
