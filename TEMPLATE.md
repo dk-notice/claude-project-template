@@ -402,6 +402,12 @@ Also from their answers, in `AGENTS.md`: an agent that isn't Claude Code starts 
 doesn't have (a review, a helper's model); the project's rules win over an agent's user-level
 ones; the step's branch is created after the owner agrees.
 
+Corrected a day later (2026-12-23), from Antigravity's account of a slow step: the first wording
+mapped a "Sonnet helper" to the agent's cheaper model, and that model's requests timed out three
+times (5 minutes each) in one fact-check; and listing and renaming sessions cost it three
+permission prompts at every session start. A helper now runs on the session's own model, and
+those session chores are skipped where they need a permission.
+
 By hand, at this update (`/update-from-template`, steps 4 and 5): `git config core.hooksPath
 .githooks` in each clone of the project; `scripts/session-start.py` says when a clone lacks it.
 A project with git hooks of its own decides what happens to each. In Foldscape, the template's
