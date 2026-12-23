@@ -1,0 +1,60 @@
+#!/usr/bin/env python3
+"""Git's pre-push hook: the push rules of scripts/guard.py for every agent and every terminal,
+not only Claude Code (whose own hook checks the command before git even runs).
+
+Turned on once per clone:
+
+    git config core.hooksPath .githooks
+
+Refuses a push that deletes `main`, one that rewrites it (a force-push: GitHub's `main` has
+commits the pushed one doesn't build on), and one that the last full `scripts/test.sh` pass
+doesn't cover. That last rule is the guard's own (`untested_change`), loaded from there so the
+two can't differ. Pushes to other branches aren't checked. `--no-verify` skips this hook: the
+rules forbid it (AGENTS.md, "Git"), and only Claude Code's guard can block it.
+
+(Started as Foldscape's hook, written there for Antigravity.)
+"""
+import importlib.util
+import subprocess
+import sys
+from pathlib import Path
+
+ZERO = "0" * 40
+
+
+def main():
+    root = Path(subprocess.check_output(["git", "rev-parse", "--show-toplevel"], text=True).strip())
+    sys.dont_write_bytecode = True   # no scripts/__pycache__ left behind as an untracked folder
+    spec = importlib.util.spec_from_file_location("guard", root / "scripts" / "guard.py")
+    guard = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(guard)
+    marker = root / guard.MARKER
+    passed = marker.read_text(encoding="utf-8").strip() if marker.is_file() else ""
+
+    # One line per ref being pushed: local ref, local commit, remote ref, remote commit.
+    for line in sys.stdin:
+        parts = line.split()
+        if len(parts) < 4 or parts[2] != "refs/heads/main":
+            continue
+        local, remote = parts[1], parts[3]
+        if local == ZERO:
+            why = "it deletes main on GitHub. Never delete main; tell the owner what you meant to do."
+        elif remote != ZERO and guard.run_git(root, "merge-base", "--is-ancestor", remote,
+                                              local) is None:
+            why = ("GitHub's main has commits this one doesn't build on, so the push would "
+                   "rewrite its history. Never force-push: fetch, and if main has diverged, "
+                   "stop and tell the owner.")
+        else:
+            reason = guard.untested_change(root, passed, local)
+            why = reason and (
+                f"{guard.MARKER} doesn't cover the commit being pushed ({local[:12]}; last full "
+                f"pass: {passed[:12] or 'none'}; {reason}). Run scripts/test.sh on main as a "
+                "command of its own, read that it passed, then push.")
+        if why:
+            print(f"Blocked by .githooks/pre-push: push to main, but {why}", file=sys.stderr)
+            return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

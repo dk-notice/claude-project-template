@@ -11,9 +11,10 @@
 
 What the template owns, and a project doesn't edit:
 
-- **Whole files** listed in WHOLE_FILES below (the skills, this script, the feature page
-  template, and `CLAUDE.md`, which only imports `AGENTS.md`). An update replaces them. A project may delete one (e.g. the start-project skill
-  after step 0); an update then leaves it deleted.
+- **Whole files** listed in WHOLE_FILES below (the skills, this script, the git hooks, the
+  feature page template, and `CLAUDE.md`, which only imports `AGENTS.md`). An update replaces
+  them. A project may delete one (e.g. the start-project skill after step 0); an update then
+  leaves it deleted.
 - **Blocks** of text inside other files, between a start and an end marker:
 
       <!-- template:start NAME -->          # template:start NAME
@@ -52,6 +53,8 @@ from pathlib import Path
 
 WHOLE_FILES = [
     "CLAUDE.md",
+    ".githooks/pre-commit",
+    ".githooks/pre-push",
     ".claude/skills/next-step/SKILL.md",
     ".claude/skills/light-step/SKILL.md",
     ".claude/skills/start-project/SKILL.md",

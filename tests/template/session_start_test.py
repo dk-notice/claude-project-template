@@ -48,6 +48,17 @@ class SessionStartTest(unittest.TestCase):
         self.assertIn("no uncommitted changes", out)
         self.assertIn("No CI in this project", out)
 
+    def test_git_hooks_not_turned_on_is_reported(self):
+        self.assertNotIn("Git hooks", self.report(self.here))   # a project without .githooks/
+        (self.here / ".githooks").mkdir()
+        (self.here / ".githooks" / "pre-push").write_text("#!/bin/sh\n")
+        git(self.here, "add", "-A")
+        git(self.here, "commit", "-q", "-m", "hooks")
+        git(self.here, "push", "-q", "origin", "main")
+        self.assertIn("Git hooks are not turned on in this clone", self.report(self.here))
+        git(self.here, "config", "core.hooksPath", ".githooks")
+        self.assertNotIn("Git hooks", self.report(self.here))
+
     def test_behind_is_reported_and_not_pulled(self):
         git(self.tmp / "other", "commit", "-q", "--allow-empty", "-m", "elsewhere")
         git(self.tmp / "other", "push", "-q", "origin", "main")
