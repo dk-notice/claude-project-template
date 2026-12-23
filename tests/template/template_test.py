@@ -89,6 +89,20 @@ class TemplateKeysTest(unittest.TestCase):
         self.assertEqual(self.update("--apply").returncode, 0)
         self.assertEqual(self.settings(self.project), {"hooks": HOOKS})
 
+    def test_projects_own_file_at_a_path_the_template_takes_is_a_conflict(self):
+        self.assertEqual(self.update("--apply").returncode, 0)   # the project now has a lock
+        for repo, text in ((self.template, "the template's\n"), (self.project, "our lint\n")):
+            (repo / ".githooks").mkdir()
+            (repo / ".githooks" / "pre-commit").write_text(text)
+        self.assertEqual(run(["scripts/template.py", "stamp"], self.template).returncode, 0)
+        result = self.update("--apply")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("CONFLICT .githooks/pre-commit: the project has its own", result.stdout)
+        self.assertEqual((self.project / ".githooks" / "pre-commit").read_text(), "our lint\n")
+        self.assertEqual(self.update("--apply", "--force").returncode, 0)
+        self.assertEqual((self.project / ".githooks" / "pre-commit").read_text(),
+                         "the template's\n")
+
     def test_update_keeps_a_new_scripts_executable_bit(self):
         (self.template / "scripts" / "land.py").write_text("#!/usr/bin/env python3\n")
         (self.template / "scripts" / "land.py").chmod(0o755)

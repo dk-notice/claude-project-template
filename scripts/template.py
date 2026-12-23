@@ -290,6 +290,9 @@ def cmd_update(root, source, apply, force):
         elif rel in p_files_old and digest(here) != p_files_old[rel]:
             conflicts.append(rel)
             print(f"CONFLICT {rel}: edited here since the last update")
+        elif not first and rel not in p_files_old:   # a path the template has newly taken
+            conflicts.append(rel)
+            print(f"CONFLICT {rel}: the project has its own; the template's would replace it")
         else:
             print(f"update   {rel}")
         if rel not in moved:

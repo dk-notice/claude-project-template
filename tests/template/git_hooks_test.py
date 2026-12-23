@@ -82,6 +82,13 @@ class GitHooksTest(unittest.TestCase):
         self.assertEqual(git(self.here, "commit", "-am", "fine", check=False).returncode, 0)
         self.assertEqual(git(self.here, "status", "--porcelain").stdout, "")   # nothing left behind
 
+    def test_a_hook_that_fails_says_so_and_lets_git_through(self):
+        (self.here / "scripts" / "guard.py").write_text("raise RuntimeError('broken')\n")
+        result = git(self.here, "commit", "-am", "guard broken", check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertIn(".githooks/pre-commit failed", result.stderr)
+        self.assertIn("not checked", result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()

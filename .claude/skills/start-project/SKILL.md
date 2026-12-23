@@ -117,7 +117,9 @@ block, and a change every project would want goes under "Workflow changes to ups
   Add project-specific batch-end checks if any (e.g. a validation run).
   "Reading by kind of step" and "Project additions" start empty and grow with the project.
 - The git hooks, on in this clone: `git config core.hooksPath .githooks` (`docs/howto.md`,
-  "Guards": they carry the guard's push and secret rules to every agent).
+  "Guards": they carry the guard's push and secret rules to every agent). That switches off
+  hooks in `.git/hooks`: if the project will use Git LFS, which installs its own there, ask
+  the owner first.
 - The guards' settings, at the top of each script: `TEST_TOOL` in `scripts/guard.py` (the
   commands that run the test tool directly, e.g. `^swift test\b`; not the build commands) and
   `NOT_READ_BY_TESTS` (files no test reads; the default, docs, is right unless a test reads a

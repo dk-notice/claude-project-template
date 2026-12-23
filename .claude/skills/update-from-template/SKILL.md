@@ -99,11 +99,15 @@ In plain words, grouped, not as diffs:
   writes the pass marker the guard refuses every push to `main`, this update's included.
 - **Git hooks brought in for the first time** (the update adds `.githooks/pre-commit`): they
   carry the guard's push and secret rules to every agent, not only Claude Code. They do nothing
-  until turned on in each clone, which step 5 does for this one. If the project already has
-  git hooks (`git config core.hooksPath`, files in `.git/hooks` without `.sample`, a hooks
-  tool): say what each does and what happens to it. A `.githooks/pre-push` of the project's
-  own that only checks for an untested push to `main` is replaced by the template's, which
-  does that and more; anything else is the owner's call.
+  until turned on in each clone, which step 5 does for this one. Turning them on switches off
+  every hook in `.git/hooks`, so look first: `git config core.hooksPath`, files in `.git/hooks`
+  without `.sample` (Git LFS installs its own there: `git lfs ls-files` lists anything it
+  tracks), a hooks tool. Say what each does and what happens to it; a hook that must keep
+  running (Git LFS's) is copied into `.githooks/` under a name of its own and called from a
+  line the project adds, or the hooks stay off, the owner's call. A project file already at
+  `.githooks/pre-push` or `.githooks/pre-commit` shows as a CONFLICT: one that only checks
+  for an untested push to `main` (Foldscape's) is replaced by the template's, which does that
+  and more; anything else is the owner's call.
 - **Hand edits** that the template's `TEMPLATE.md` lists in its dated sections ("By hand") added
   since this project's last update: `git -C "$TMP/template" diff <template_commit> -- TEMPLATE.md`
   shows them. For example a line in the project's own `scripts/test.sh`: each with what it

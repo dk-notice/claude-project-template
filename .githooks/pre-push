@@ -57,4 +57,8 @@ def main():
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    try:
+        sys.exit(main())
+    except Exception as e:   # as in scripts/guard.py: a bug here must not block every push
+        print(f".githooks/pre-push failed ({e!r}): not checked.", file=sys.stderr)
+        sys.exit(0)

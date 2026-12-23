@@ -116,7 +116,7 @@ needs: the template's workflow is set up around code that exists, not a blank pa
   (Claude Code through `CLAUDE.md`, which only imports it). A tool that reads another file (a
   Cursor rule, say) gets a thin one that points to `AGENTS.md` instead of repeating it.
 - The template's git hooks, on in this clone: `git config core.hooksPath .githooks`. Git runs
-  one hooks folder, so a git hook the project kept moves into `.githooks/` (a file of its own,
+  one hooks folder, so a git hook the project kept (Git LFS's in `.git/hooks` included) moves into `.githooks/` (a file of its own,
   called from the template's hook of the same name if there is one, in a line outside it).
 - CI or hooks the project kept: each stays, is replaced by a guard, or is dropped with the
   owner's OK, named in the merge message.

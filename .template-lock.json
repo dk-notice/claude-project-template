@@ -3,16 +3,16 @@
   "files": {
     ".claude/skills/light-step/SKILL.md": "bf757d4ffd6ae816",
     ".claude/skills/next-step/SKILL.md": "4b20eb4c4c033376",
-    ".claude/skills/start-project/SKILL.md": "37ff5b2591e247dc",
-    ".claude/skills/update-from-template/SKILL.md": "bf7a02bee1624320",
-    ".githooks/pre-commit": "015ee6d1afdacb76",
-    ".githooks/pre-push": "214d1a9bcb87c389",
+    ".claude/skills/start-project/SKILL.md": "08c14bba83c6e515",
+    ".claude/skills/update-from-template/SKILL.md": "808df130d8268db3",
+    ".githooks/pre-commit": "e21e21a99a3ffa8d",
+    ".githooks/pre-push": "139d1c9ee1a84ebc",
     "CLAUDE.md": "3cff18b7cb046618",
     "docs/features/_template.md": "6bff258d1a95c174",
     "scripts/land.py": "c564529913f84609",
     "scripts/record-pass.py": "1e69648c293568a7",
     "scripts/session-start.py": "54827b1f546aafc3",
-    "scripts/template.py": "992ce7c714cb8e65"
+    "scripts/template.py": "8b257e933c41c806"
   },
   "blocks": {
     ".gitignore#basics": "34cc84673669577c",
