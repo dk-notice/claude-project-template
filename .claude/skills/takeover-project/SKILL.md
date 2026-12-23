@@ -26,7 +26,7 @@ machine or with their write access, never on a clone someone else owns.
 
 - The project: `git status --short` empty, up to date with its remote, and no other session
   working in it (the app's session list, if there is one). Else stop and tell the owner.
-- The template: start from GitHub's latest (`CLAUDE.md`, "How we work"), with nothing
+- The template: start from GitHub's latest (`AGENTS.md`, "How we work"), with nothing
   uncommitted: `install` copies the template as committed and refuses otherwise.
 - A harvest report for this project (`build/harvest/<project>.md`), with the owner's answers to
   its questions. None: run `/harvest-project` first, and stop for the owner's OK on it. The owner
@@ -85,7 +85,7 @@ needs: the template's workflow is set up around code that exists, not a blank pa
   the later step in `docs/plan.md` that fixes it, and fails on any new one. Each fix step
   removes its entry.
 - **Testing** wraps the tests the project has. Run them once (ask first if they touch a real
-  service), and follow what the owner chose in step 1 if some fail (`CLAUDE.md`'s test rules
+  service), and follow what the owner chose in step 1 if some fail (`AGENTS.md`'s test rules
   hold: never delete or skip one to get a pass). Tests the old workflow disabled on purpose stay
   as they are: `scripts/check-tests.py` counts only newly skipped ones. Turning them back on, or
   removing them, is a later step agreed with the owner.
@@ -96,7 +96,7 @@ needs: the template's workflow is set up around code that exists, not a blank pa
   section each goes to, and which dangers become a guard or test.
 - **Files the project already had:** for each, how it merges with the template's (its sections
   and shared blocks added in place, the project's text kept).
-- **Other tools** that stay in use: what goes in `AGENTS.md`.
+- **Other tools** that stay in use: which of them need a thin file pointing to `AGENTS.md`.
 - **Part 1 of the plan** starts with the report's In flight items.
 
 **Stop and wait for the owner's OK.**
@@ -112,10 +112,9 @@ needs: the template's workflow is set up around code that exists, not a blank pa
   file; the template's sections the workflow points to ("Checking it works", "Docs for a step",
   ...) are added. `scripts/test.sh` keeps or gains the pass marker. `scripts/template.py check`
   passes afterwards.
-- **Other tools:** `AGENTS.md` with the facts every tool needs (dangers, how it runs, commands,
-  domain lessons) and a pointer to `state.md` and `docs/plan.md`. `CLAUDE.md` starts with an
-  `@AGENTS.md` line; our workflow rules follow it. Thin files for the other tools (a Cursor rule,
-  say) point to `AGENTS.md` instead of repeating it.
+- **Other tools:** the rules and the kept facts are in `AGENTS.md`, which most tools read
+  (Claude Code through `CLAUDE.md`, which only imports it). A tool that reads another file (a
+  Cursor rule, say) gets a thin one that points to `AGENTS.md` instead of repeating it.
 - CI or hooks the project kept: each stays, is replaced by a guard, or is dropped with the
   owner's OK, named in the merge message.
 - Delete, as `/start-project` does, `TEMPLATE.md`, `.claude/skills/update-template/` and

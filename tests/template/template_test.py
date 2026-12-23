@@ -1,5 +1,6 @@
 """scripts/template.py owning the "hooks" key of .claude/settings.json: an update brings the
 template's hooks in and leaves the project's permissions alone; a hand edit is caught."""
+import hashlib
 import json
 import os
 import shutil
@@ -95,6 +96,66 @@ class TemplateKeysTest(unittest.TestCase):
         result = self.update("--apply")
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertTrue(os.access(self.project / "scripts" / "land.py", os.X_OK))
+
+
+class MovedRulesTest(unittest.TestCase):
+    """The rules moved from CLAUDE.md to AGENTS.md: an update moves a project's copy the same
+    way, keeps the project's own text, and updates the shared block in its new place."""
+
+    def setUp(self):
+        self.tmp = Path(tempfile.mkdtemp())
+        self.addCleanup(shutil.rmtree, self.tmp)
+        self.template, self.project = self.tmp / "template", self.tmp / "project"
+        for repo in (self.template, self.project):
+            git_repo(repo)
+        (self.template / "scripts").mkdir()
+        shutil.copy(SCRIPT, self.template / "scripts" / "template.py")
+        (self.template / "AGENTS.md").write_text(self.rules("# T", "new rule"))
+        (self.template / "CLAUDE.md").write_text("@AGENTS.md\n")
+        self.assertEqual(run(["scripts/template.py", "stamp"], self.template).returncode, 0)
+        # The project as an earlier update left it: rules in CLAUDE.md, the lock naming them there.
+        self.mine = self.rules("# Mine", "old rule") + "\n## Architecture\n\nmine\n"
+        (self.project / "CLAUDE.md").write_text(self.mine)
+        old_hash = hashlib.sha256(b"old rule").hexdigest()[:16]
+        (self.project / ".template-lock.json").write_text(json.dumps(
+            {"template_commit": "abc", "files": {}, "blocks": {"CLAUDE.md#rules": old_hash}}))
+
+    def rules(self, title, rule):
+        return f"{title}\n\n<!-- template:start rules -->\n{rule}\n<!-- template:end rules -->\n"
+
+    def update(self, *extra):
+        return run([str(self.template / "scripts" / "template.py"), "update", "--from",
+                    str(self.template), "--to", str(self.project), *extra], self.project)
+
+    def test_update_moves_the_rules_and_keeps_the_projects_text(self):
+        dry = self.update()
+        self.assertEqual(dry.returncode, 0, dry.stdout + dry.stderr)
+        self.assertIn("move     CLAUDE.md -> AGENTS.md", dry.stdout)
+        self.assertFalse((self.project / "AGENTS.md").exists())   # a dry run writes nothing
+
+        result = self.update("--apply")
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+        self.assertEqual((self.project / "AGENTS.md").read_text(),
+                         self.mine.replace("old rule", "new rule"))
+        self.assertEqual((self.project / "CLAUDE.md").read_text(), "@AGENTS.md\n")
+        self.assertEqual(run(["scripts/template.py", "check"], self.project).returncode, 0)
+        self.assertIn("Nothing to change", self.update().stdout)
+
+    def test_hand_edit_of_the_rules_is_still_a_conflict_after_the_move(self):
+        (self.project / "CLAUDE.md").write_text(self.mine.replace("old rule", "my own rule"))
+        result = self.update("--apply")
+        self.assertEqual(result.returncode, 1)
+        self.assertIn("CONFLICT AGENTS.md: block rules", result.stdout)
+        self.assertFalse((self.project / "AGENTS.md").exists())
+        self.assertIn("my own rule", (self.project / "CLAUDE.md").read_text())
+
+    def test_project_with_text_in_both_files_stops(self):
+        (self.project / "AGENTS.md").write_text("facts for other tools\n")
+        result = self.update("--apply")
+        self.assertNotEqual(result.returncode, 0)
+        self.assertIn("both hold text", result.stderr)
+        self.assertEqual((self.project / "CLAUDE.md").read_text(), self.mine)
+        self.assertEqual((self.project / "AGENTS.md").read_text(), "facts for other tools\n")
 
 
 class InstallTest(unittest.TestCase):

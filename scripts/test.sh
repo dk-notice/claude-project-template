@@ -15,7 +15,7 @@
 # language's tools catch without running anything, as errors, and a failure fails the run. For
 # example `swift build -Xswiftc -warnings-as-errors`, `ruff check` and `mypy --strict`,
 # `tsc --noEmit` and `eslint`, `cargo clippy -- -D warnings`, `go vet`. Which ones:
-# CLAUDE.md, "Testing in this project".
+# AGENTS.md, "Testing in this project".
 #
 # Pass record (every real test.sh keeps it): a full run (no arguments) calls
 # scripts/record-pass.py before the tests and again once every test passed; it records the commit

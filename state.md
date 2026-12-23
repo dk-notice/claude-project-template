@@ -4,7 +4,7 @@ Updated: <date> (<what just finished>)
 
 <!-- template:start state-rules -->
 A current snapshot, rewritten at the end of every step, never appended to. How a feature behaves
-belongs on its page in `docs/features/`; working rules are in `CLAUDE.md` and `docs/plan.md`.
+belongs on its page in `docs/features/`; working rules are in `AGENTS.md` and `docs/plan.md`.
 Don't repeat those here: point to them.
 
 Keeping it short without losing anything:
@@ -34,7 +34,7 @@ Only what a step in any area must respect, one line each, with who decided and w
 ### Project
 
 <!-- step 0: project-level decisions (with "owner, date"). Git and worktree rules are in
-`CLAUDE.md`, "How we work"; don't repeat them here. -->
+`AGENTS.md`, "How we work"; don't repeat them here. -->
 
 ### Rules a step in any area can break
 

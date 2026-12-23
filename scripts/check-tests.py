@@ -13,7 +13,7 @@ TEST_PATTERN = r""
 SKIP_PATTERN = r""
 
 # template:start check-tests
-"""Fail when tests were removed or skipped (CLAUDE.md, "Testing": never delete or skip a test to
+"""Fail when tests were removed or skipped (AGENTS.md, "Testing": never delete or skip a test to
 make a check pass). It reads the test source, it doesn't run anything:
 
     scripts/check-tests.py                 # compare with where this branch left main
@@ -33,7 +33,7 @@ Compared with the base, it fails when
    new skip, so one agreed skip doesn't let later ones through. A test file renamed since the
    base keeps its old count. Only the first name on a line is agreed ("- `oldTest`: replaced by
    `newTest`" agrees to removing `oldTest` only); a Renamed line's new name must be a new test.
-3. a test that disappeared (removed or renamed) is still named in a doc (CLAUDE.md: name only
+3. a test that disappeared (removed or renamed) is still named in a doc (AGENTS.md: name only
    tests that exist). The plan and the parking lists (ideas, bugs, tweaks) are history and
    aren't read; neither are the two lists in `docs/testing.md`.
 
@@ -283,7 +283,7 @@ def main():
         print(f"Tests check: {p}")
     if problems:
         print(f"Tests may be removed or skipped only with the owner's OK, named in "
-              f"docs/testing.md under \"{AGREED_HEADING}\" (CLAUDE.md, \"Testing\"); and docs "
+              f"docs/testing.md under \"{AGREED_HEADING}\" (AGENTS.md, \"Testing\"); and docs "
               "name only tests that exist.")
         return 1
     print(f"Tests check passed: {sum(new_tests.values())} tests "

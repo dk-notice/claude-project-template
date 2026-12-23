@@ -66,7 +66,7 @@ Keep only what a new session can't learn from the code itself. Four kinds:
 
 | Kind | Example | Its home in the template |
 |---|---|---|
-| **Danger** | never push to the production branch; this script moves real money; where the secrets live (never their values) | a guard or test if a script can check it, else `CLAUDE.md`'s project sections |
+| **Danger** | never push to the production branch; this script moves real money; where the secrets live (never their values) | a guard or test if a script can check it, else `AGENTS.md`'s project sections |
 | **How it really runs** | the deploy path, which machine does what, release steps, outside services | `docs/howto.md` ("Build and run", "Project additions"), `README.md` |
 | **Domain lesson** | "the exchange API returns X when Y"; a test that flakes for reason Z | its feature page's "Decisions", or `state.md` |
 | **In flight** | a half-done release, a branch someone counts on, promised work | `docs/plan.md` |
@@ -114,8 +114,8 @@ template clone (`build/` is ignored), or the scratchpad. Plain language, for a s
 2. **Keep:** a table, one row per fact: kind, the fact, why it exists, source, new home.
 3. **Questions for the owner:** each with the options and a recommendation.
 4. **Drop:** grouped by reason, each line short, so the owner can check nothing is lost.
-5. **Other tools:** which stay in use. If any do, the takeover writes their shared facts to
-   `AGENTS.md` and `CLAUDE.md` imports it (`@AGENTS.md`, as Anthropic's docs recommend).
+5. **Other tools:** which stay in use. The template's rules are in `AGENTS.md`, which most
+   tools read; one that reads another file gets a thin pointer to it in the takeover.
 6. **In flight:** branches, pull requests, releases half done.
 
 7. **Check against the sources:** every file from step 2 and where its content went (kept rows,
