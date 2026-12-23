@@ -1,7 +1,8 @@
 # Claude project template
 
 A starting point for a project built with Claude Code, taken from the Foldscape workflow
-(`dk-notice/foldscape`, steps 0–34). The owner decides *what* gets built and checks the results;
+(`dk-notice/foldscape`, steps 0–34). Other coding agents (Codex, Antigravity) can work in such a
+project under the same rules, which are in `AGENTS.md`. The owner decides *what* gets built and checks the results;
 Claude decides *how*, and keeps the repository organized for the next Claude session.
 
 ## Starting a project from it
@@ -48,6 +49,7 @@ of the steps above. Its code and git history stay; its old agent tooling is repl
 | `.claude/skills/update-template/` | The maintainer's tool, run in this repository only: copies the projects' workflow lessons into the shared text. Not shared; `/start-project` deletes it |
 | `.claude/settings.json` | Its `hooks` (the template's) run the guards below; its `permissions` (the project's) deny MCP servers a coding project doesn't need, to keep context small |
 | `scripts/guard.py` | Before every Bash command: blocks force-push, `git branch -D`, `--no-verify`, a test run or merge chained to another command, an untested push to `main`, the test tool run by hand, and a commit that holds a key or token. `docs/howto.md`, "Guards" |
+| `.githooks/pre-push`, `.githooks/pre-commit` | Git's own hooks, for every agent and terminal once turned on in a clone (`git config core.hooksPath .githooks`): the guard's rules on pushes to `main` and on secrets in a commit. Shared |
 | `scripts/session-start.py` | When a session starts: reports whether `main` is behind or diverged from GitHub, uncommitted changes, and the last CI run. Changes nothing |
 | `scripts/check-tests.py` | In CI and before each merge: fails when tests were removed or newly skipped |
 | `docs/plan.md` | The work ahead: the current batch, outlines of later batches |
@@ -67,7 +69,8 @@ of the steps above. Its code and git history stay; its old agent tooling is repl
 ## Shared text
 
 Some text is the template's in every project: the skills (all but `update-template`),
-`scripts/template.py`, `scripts/session-start.py`, `docs/features/_template.md`, `CLAUDE.md`, blocks inside
+`scripts/template.py`, `scripts/session-start.py`, `docs/features/_template.md`, `CLAUDE.md`, the
+git hooks in `.githooks/`, blocks inside
 other files between `template:start NAME` and `template:end NAME` markers (most of `AGENTS.md`,
 the procedures in `docs/howto.md`, the rules at the top of `state.md`, the logic of
 `scripts/guard.py` and `scripts/check-tests.py`, and others), and the `hooks` key of
@@ -117,6 +120,16 @@ Lines from the projects that `/update-template` set aside, so later runs don't p
 - Release tags, so `/update-from-template` takes the latest tagged release instead of the
   latest `main` (template, 2026-12-11): owner, 2026-12-11, dropped. Updates are run after a
   batch is finished, so a half-pushed change hasn't reached a project.
+- A claim file, written by an agent when it starts a step and reported by the session-start
+  script, so agents of different tools see each other in one checkout (template, 2026-12-22):
+  owner, 2026-12-22, dropped. The owner decides which agent works when, and doesn't have two
+  write code at once.
+- A rules file per agent (a Codex one beside Antigravity's `.agents/rules/`), asked for by Codex
+  (template, 2026-12-22): a second place for rules is how they drift apart. What an agent
+  without Claude Code's commands does instead is in `AGENTS.md`, for all of them.
+- The skills also in `.agents/skills/`, where Codex and Antigravity look (template,
+  2026-12-22): both found and followed the files in `.claude/skills/` from the line in
+  `AGENTS.md`, and a link or copy is upkeep for a convention that is still moving.
 
 When this repository's shared text changes (a block, a file in `WHOLE_FILES` or a key in
 `OWNED_KEYS` in `scripts/template.py`), run `scripts/template.py stamp` and commit `.template-lock.json` with the
@@ -372,3 +385,25 @@ the project's own pointers to `CLAUDE.md`, the title of `AGENTS.md`, `RULES_LIMI
 the top of `scripts/check-docs.py`, and, where `AGENTS.md` is over that, moving detail out of
 the project's sections. A project that already had an `AGENTS.md` merges it into `CLAUDE.md`
 first; the script stops and says so.
+
+### Git hooks for every agent (December 2026)
+
+Asked of Codex and Antigravity after the move to `AGENTS.md` (2026-12-22), both named the same
+gap: the guard is a Claude Code hook, so nothing stopped them from pushing untested work to
+`main` or committing a key. Git's own hooks run whichever agent or terminal calls git, so
+`.githooks/pre-push` and `.githooks/pre-commit` now carry those rules, loading them from
+`scripts/guard.py` so the two can't differ (recommended, owner OK'd, 2026-12-22; the pre-push
+hook started as Foldscape's, written there for Antigravity). Git has no hook for the guard's
+other rules (`--no-verify`, `git branch -D`, `git reset --hard`): for those agents they stay
+rules to follow.
+
+Also from their answers, in `AGENTS.md`: an agent that isn't Claude Code starts with
+`python3 scripts/session-start.py`; what to do where a rule names a Claude Code command it
+doesn't have (a review, a helper's model); the project's rules win over an agent's user-level
+ones; the step's branch is created after the owner agrees.
+
+By hand, at this update (`/update-from-template`, steps 4 and 5): `git config core.hooksPath
+.githooks` in each clone of the project; `scripts/session-start.py` says when a clone lacks it.
+A project with git hooks of its own decides what happens to each. In Foldscape, the template's
+`.githooks/pre-push` replaces its own, and `.agents/rules/foldscape.md` can lose what
+`AGENTS.md` now says.
