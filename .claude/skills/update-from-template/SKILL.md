@@ -33,7 +33,9 @@ Rename the session "Template update".
 **`.template-lock.json` exists:** a regular update. Go to step 3.
 
 **It doesn't:** the project was made before the template had shared blocks, so this is its first
-move to that layout. Do this first, and show it to the owner as part of step 4:
+move to that layout. Do this first, and show it to the owner as part of step 4. Its rules are
+still in `CLAUDE.md`: where the steps below say `AGENTS.md`, rearrange `CLAUDE.md`, and don't
+create an `AGENTS.md` by hand. The script moves the file in step 5.
 
 1. Compare each file that has blocks in the template (`grep -rl "template:start"` there, plus
    `AGENTS.md`) with the project's copy. Find what is the project's own inside the parts that will

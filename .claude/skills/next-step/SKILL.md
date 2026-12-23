@@ -17,7 +17,9 @@ First, start from GitHub's latest (`AGENTS.md`, "How we work"). Then, every step
 
 - `state.md` in full: current status, decisions, open questions, known limits.
 - The step's own section of `docs/plan.md` and the top of its part (how batches work).
-  (`AGENTS.md` is already in the session's context: don't read it again.)
+  (`AGENTS.md` is already in the session's context: don't read it again. The
+  exception: an agent whose tool cut the file off or didn't load it reads it in full. Its last
+  section is "Testing in this project".)
 - The feature pages in `docs/features/` for the areas the step touches (their "Decisions" say why
   things are as they are), and `docs/bugs.md` for an open bug in the same area.
 - The code the step touches. Name the files you read in the plan.

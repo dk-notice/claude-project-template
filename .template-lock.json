@@ -1,10 +1,10 @@
 {
   "template_commit": "template",
   "files": {
-    ".claude/skills/light-step/SKILL.md": "3f43e1b1869033c0",
-    ".claude/skills/next-step/SKILL.md": "08b0c242d55406c6",
+    ".claude/skills/light-step/SKILL.md": "bf757d4ffd6ae816",
+    ".claude/skills/next-step/SKILL.md": "8e941eb4844d0635",
     ".claude/skills/start-project/SKILL.md": "862dcdeb02d602d1",
-    ".claude/skills/update-from-template/SKILL.md": "c5beca7db4579b2a",
+    ".claude/skills/update-from-template/SKILL.md": "3450e643fce6ec69",
     "CLAUDE.md": "3cff18b7cb046618",
     "docs/features/_template.md": "6bff258d1a95c174",
     "scripts/land.py": "c564529913f84609",

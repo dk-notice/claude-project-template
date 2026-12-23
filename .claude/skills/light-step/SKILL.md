@@ -16,7 +16,9 @@ If `TEMPLATE.md` still exists, run `/start-project` instead.
 ## 1. Read (short)
 
 - First, start from GitHub's latest (`AGENTS.md`, "How we work").
-- `state.md`. (`AGENTS.md` is already in the session's context: don't read it again.)
+- `state.md`. (`AGENTS.md` is already in the session's context: don't read it again. The
+  exception: an agent whose tool cut the file off or didn't load it reads it in full. Its last
+  section is "Testing in this project".)
 - `docs/tweaks.md`, `docs/bugs.md`, `docs/ideas.md` (skim for anything one session could do).
 - `docs/plan.md`: the status line and any "Owner asked … not yet agreed" lines.
 - `git status` and `git log --oneline -10`, to see where things stand.
