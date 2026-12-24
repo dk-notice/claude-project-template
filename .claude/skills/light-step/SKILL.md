@@ -69,9 +69,9 @@ works"), ask for it in the same message, and request it as soon as the owner app
 
 - **Check it works** only for changes a user would see, by `docs/howto.md`, "Checking it works".
   List anything the owner should try by hand.
-- **Review:** the full `scripts/test.sh` first (skipped as above), then `/code-review`
-  at `medium` on the branch's changes, flagging also new tests that duplicate another or are
-  slow; fix what's real, and re-run the tests if a fix touched something they read.
+- **Review:** `/code-review` at `medium` on the branch's changes, flagging also new tests that
+  duplicate another or are slow; fix what's real. Then the full `scripts/test.sh`, once
+  (skipped as above): after the fixes, not before, since a fix would need it run again.
 - **Docs:**
   - Delete each finished item from `docs/tweaks.md` or `docs/bugs.md` in the commit that does it.
   - Update any doc the change makes wrong (`docs/howto.md`, "Docs for a step", says which).
