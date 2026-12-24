@@ -108,10 +108,11 @@ Kind of session, from the arguments or the plan:
   Give `/code-review` its level: `high` for a feature step or a bug fix (`/light-step` uses
   `medium`). `max` and `ultra` only when the owner asks: they cost much more. A step that
   touches a place listed under `AGENTS.md`'s "Exposure" also gets `/security-review`.
-- **Then the full `scripts/test.sh`, once,** on the branch with the fixes committed; all must
-  pass. It comes after the review, not before: the merge needs a full pass on the last commit
-  that changed anything but docs (`NOT_READ_BY_TESTS`, `docs/howto.md`, "Guards"), so a pass
-  before the review is thrown away by its first fix. If it fails, fix and run it again; a fix
+- **Then the full `scripts/test.sh`, once,** when the review and the fact-check are both done
+  and their fixes committed; all must pass (not for a step that changed only files no test
+  reads: step 3). It comes after the review, not before: the merge needs a full pass on the
+  last commit that changed anything but docs (`NOT_READ_BY_TESTS`, `docs/howto.md`, "Guards"),
+  so a pass before the review is thrown away by its first fix to anything but docs. If it fails, fix and run it again; a fix
   of more than a line or two gets a second look (a fresh helper reads that fix's diff for
   bugs) before landing.
 - Rewrite `state.md` (that list, its last items). Tell the owner in one line that `state.md` was

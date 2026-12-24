@@ -419,7 +419,7 @@ A project with git hooks of its own decides what happens to each. In Foldscape, 
 A step used to run the full `scripts/test.sh` before its review and again when the review led
 to a code fix. The merge needs a full pass on the last commit that changed anything but docs,
 so the first run was thrown away whenever the review found something real. In Foldscape a full
-run after a shader edit took 135 to 461 s (44 s without one, measured 2026-12-23), and one step
+run after a shader edit took 135 to 1,163 s (44 s without one; 287 s measured 2026-12-23), and one step
 paid it twice. Now `/next-step` and `/light-step` review first, on the tests run while
 building, and run the full tests once after the review's fixes. If that run fails, a fix of
 more than a line or two gets a second look before landing (recommended, owner OK'd,
